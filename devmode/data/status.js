@@ -4,7 +4,7 @@
 window.DM_STATUS = {
   default: { status: 'ready', since: 'v1.0' },
   pages: {
-    loan: { status: 'changed', since: 'v1-20261117-n1' },
+    loan: { status: 'changed', since: 'v1-20261130-n1' },
     plan: { status: 'changed', since: 'v1-20261116-n4' },
     withdraw: { status: 'changed', since: 'v1-20261117-n1' },
     home: { status: 'changed', since: 'v1-20261117-n1' },
@@ -13,7 +13,8 @@ window.DM_STATUS = {
     account: { status: 'changed', since: 'v1-20261117-n1' },
     amount: { status: 'changed', since: 'v1-20261117-n1' },
     picker: { status: 'changed', since: 'v1-20261117-n1' },
-    method: { status: 'changed', since: 'v1-20261117-n1' },
+    method: { status: 'changed', since: 'v1-20261130-n1' },
+    rebind: { status: 'changed', since: 'v1-20261130-n1' },
     order: { status: 'changed', since: 'v1-20261117-n1' },
     coupons: { status: 'changed', since: 'v1-20261117-n1' },
     pay: { status: 'changed', since: 'v1-20261117-n1' },
@@ -26,6 +27,8 @@ window.DM_STATUS = {
     permission: { status: 'changed', since: 'v1-20261117-n1' }
   },
   components: {
+    CardRebind: { status: 'changed', since: 'v1-20261130-n1' },
+    OrderSubmit: { status: 'changed', since: 'v1-20261130-n1' },
     'APP.WdHero': { status: 'changed', since: 'v1-20261117-n1' },
     Card: { status: 'changed', since: 'v1-20261116-n1' },
     PaymentCard: { status: 'changed', since: 'v1-20261117-n1' },

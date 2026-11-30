@@ -42,7 +42,9 @@ window.DM_PAGES = (function () {
         { name: '一张券', en: 'One coupon', js: "APP.loanCheck({ amount: 3000, term: 6, disc: 'd20', lim: null })" },
         { name: '两张券（左右滑）', en: 'Two coupons (swipe)', js: "APP.loanCheck({ amount: 3000, term: 6, disc: 'd20', lim: 'l5' })" }] },
       { id: 'plan', name: '还款计划', en: 'Repayment plan', kind: 'sheet', q: A, page: 'loan', js: "(function t() { if (APP.S.L) APP.open('plan'); else setTimeout(t, 50); })()", note: '借款页的数据就绪后打开（要用到这笔借款的金额和期数）', noteEn: 'Opens once the loan page has its loan (it needs the amount and the terms)' },
-      { id: 'banks', name: '选择银行', en: 'Choose your bank', kind: 'sheet', q: A, page: 'method', js: sheet('banks') }] },
+      { id: 'banks', name: '选择银行', en: 'Choose your bank', kind: 'sheet', q: A, page: 'method', js: sheet('banks') },
+      { id: 'rebind', name: '换绑卡成功', en: 'New card linked', q: A, page: 'method', js: "APP.set({ rebinding: { then: function () { APP.back(); } } })",
+        note: '收款方式选 Online bank → Continue 后播放：三行文字（各约 2 秒）→ 对勾，然后回到借款页', noteEn: 'Plays after Online bank → Continue: three lines (about 2 s each) → the tick, then back to the loan page' }] },
     { id: 'repay', name: '还款', en: 'Repay', pages: [
       { id: 'payment', name: '还款', en: 'Repay', q: A, tab: 'payment', states: [
         { name: '还款中', en: 'Repaying', q: A }, { name: '逾期', en: 'Overdue', q: 'user=approved&loan=overdue' }, { name: '没有待还', en: 'Nothing to repay', q: 'user=approved&loan=none' }, { name: '未登录', en: 'Logged out', q: 'user=guest' }] },

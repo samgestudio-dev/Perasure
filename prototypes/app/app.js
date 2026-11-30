@@ -12,7 +12,7 @@ window.APP = (function () {
   var subs = [], uid = 1;
   var S = {
     stack: [{ name: 'opening', key: 'k0', params: {} }], dir: 0, tab: 'home',
-    sheet: null, tip: null, toast: null, toasts: [], busy: false, otp: null, submitting: false, intro: false,
+    sheet: null, tip: null, toast: null, toasts: [], busy: false, otp: null, submitting: false, rebinding: false, intro: false,
     user: T.user || 'approved', loan: T.loan || 'active',
     repay: CS.current && /^(active|today|overdue)$/.test(CS.current.state) ? (CS.current.state === 'today' ? 'active' : CS.current.state) : null,   /* the loan being repaid: it stays when another one is ordered */
     seenScam: false, rated: false,
@@ -109,6 +109,9 @@ window.APP = (function () {
         onChange: function () { set({ otp: null }); go('phone-old'); },
         onVerified: function () { var cb = S.otp && S.otp.then; set({ otp: null }); if (cb) cb(); } }),
       h(PS.Overlay, { open: S.submitting }, S.submitting ? h(PS.OrderSubmit, { onDone: function () { var cb = S.submitting.then; set({ submitting: false }); if (cb) cb(); } }) : null),
+      /* a new bank card being linked (Change bank card): Order submit's coin with its own lines, then straight back to the loan request — the page
+         goes back under the overlay first, so the overlay fades out onto the loan request, not the page it came from */
+      h(PS.Overlay, { open: S.rebinding }, S.rebinding ? h(PS.CardRebind, { onDone: function () { var cb = S.rebinding.then; if (cb) cb(); set({ rebinding: false }); } }) : null),
       h(PS.Overlay, { open: S.busy }, h(PS.Loader, { fill: true })),
       h(PS.Tooltip, { open: !!S.tip, anchor: S.tip ? S.tip.anchor : null, width: S.tip ? S.tip.width : null, icon: S.tip && S.tip.icon, big: S.tip && S.tip.big, text: S.tip ? S.tip.text : '', onClose: function () { set({ tip: null }); } }),
       /* the toast: at the top, under the header's bar (owner) */

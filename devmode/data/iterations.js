@@ -15,6 +15,27 @@
    The page ids are devmode/data/pages.js's; the component names are PS.<Name> without "PS.". */
 window.DM_ITERATIONS = [
   {
+    id: 'v1-20261130-n1', label: 'v1 · 2026-11-30 · 无 Jira 单号', major: 1, date: '2026-11-30', jira: null,
+    title: { zh: '换绑卡成功页：沿用 Submitting loan 动画，换文案，结束后回到借款页', en: 'Change bank card: Submitting loan’s animation with its own lines, then back to the loan page' },
+    summary: { zh: '换绑银行卡（自拍上传通过后）新增一个成功页动画：直接用 Submitting loan 的金币和逐字文字动画，只换三行文案并加快前两步（各约 2 秒），对勾出现后自动回到借款页继续下单，顶部 toast 提示新的收款账户。新组件 CardRebind；OrderSubmit 多一个 lastHoldMs（最后一行单独的停留时长），默认行为不变。',
+      en: 'Changing your bank card (after the selfie) now ends with a success animation: Submitting loan’s coin and letter-by-letter lines, with its own three lines and quicker first two steps (about 2 s each). After the tick it goes straight back to the loan page to carry on, and a toast names the new account. New component CardRebind; OrderSubmit gains lastHoldMs (the last line’s own hold) and otherwise works as before.' },
+    changes: [
+      { type: 'motion', action: 'add', pages: ['rebind', 'method'], components: ['CardRebind'],
+        title: { zh: '新增 CardRebind：三行文案 + 金币 → 对勾', en: 'New CardRebind: three lines + the coin landing on the tick' },
+        detail: { zh: '文案：Checking your details… → Almost there...（三个点循环）→ Your new card is all set.；第 1 行停留 1500 → 300 ms、第 2 行 3000 → 450 ms（进出场仍是 560 / 400 ms、每字 16 ms），每步约 2 s；最后一行停留 1500 ms 且对勾播完后 onDone。布局、字号（Title/md-medium 20/28）、颜色（fg/accent）、背景（bg/page-subtle）与 Submitting loan 相同。',
+          en: 'Lines: Checking your details… → Almost there... (the three dots keep counting) → Your new card is all set. Line 1 held 1500 → 300 ms, line 2 3000 → 450 ms (in / out still 560 / 400 ms, 16 ms a letter), about 2 s a step; onDone once the last line has held 1500 ms and the tick has played. Layout, type (Title/md-medium 20/28), colour (fg/accent) and background (bg/page-subtle) as Submitting loan.' },
+        figma: ['11203:17057', '15390:24461', '15395:24670', '15390:24485'] },
+      { type: 'ui', action: 'edit', pages: ['method', 'loan'], components: [],
+        title: { zh: '收款方式：选银行卡后播放换绑动画，再回到借款页', en: 'Withdrawal method: a bank card plays the animation, then the loan page' },
+        detail: { zh: 'Online bank → Continue：以前直接返回并弹 toast；现在先全屏播放 CardRebind，在遮罩下返回借款页，再淡出遮罩并弹 toast（不会闪回收款方式页）。E-Wallet 不变。',
+          en: 'Online bank → Continue: before, it went straight back with a toast; now CardRebind plays over the whole screen, the loan page comes back under it, then it fades out and the toast shows (the method page never flashes back). E-wallets work as before.' } },
+      { type: 'motion', action: 'edit', pages: [], components: ['OrderSubmit'],
+        title: { zh: 'OrderSubmit：新增 lastHoldMs', en: 'OrderSubmit: new lastHoldMs' },
+        detail: { zh: '最后一行的停留时长可单独设置（默认 = holdMs，即 1500 ms）；逐字动画抽成共用函数，Submitting loan 的效果和时长不变。',
+          en: 'The last line’s hold can be set on its own (default = holdMs, 1500 ms); the letter motion moved into a shared helper, and Submitting loan looks and times the same.' } }
+    ]
+  },
+  {
     id: 'v1-20261117-n1', label: 'v1 · 2026-11-17 · 无 Jira 单号', major: 1, date: '2026-11-17', jira: null,
     overview: 'iterations/v1-20261117-n1/', doc: 'devmode/iterations/v1-20261117-n1/README.md', tokens: '2026.11.17',
     title: { zh: '全局组件：数字字体换 Reddit Sans，导航栏去掉渐进模糊、按页面层级换色', en: 'Global components: Reddit Sans numbers, bars without progressive blur, coloured by page level' },

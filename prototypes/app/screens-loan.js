@@ -272,7 +272,9 @@
     R.useEffect(function () { if (S.pickedBank) { set({ kind: 'bank', id: S.pickedBank[0], name: S.pickedBank[1], err: null }); APP.set({ pickedBank: null }); } }, [S.pickedBank]);
     function save() {
       if (!/^\d{10,16}$/.test(st.acct)) { set({ err: 'Enter your account number (10–16 digits).' }); return; }
-      APP.run(function () { APP.set({ method: { kind: st.kind, id: st.id, name: st.name, last4: st.acct.slice(-4) }, loan: APP.S.loan === 'failed' ? 'reviewing' : APP.S.loan }); APP.back(); APP.say('We’ll send your money to ' + st.name + ' ending in ' + st.acct.slice(-4) + '.'); });
+      var done = function () { APP.set({ method: { kind: st.kind, id: st.id, name: st.name, last4: st.acct.slice(-4) }, loan: APP.S.loan === 'failed' ? 'reviewing' : APP.S.loan }); APP.back(); APP.say('We’ll send your money to ' + st.name + ' ending in ' + st.acct.slice(-4) + '.'); };
+      /* a bank card: it's linked (PS.CardRebind — checking, linking, linked) and the page goes straight back to the loan request; an e-wallet: as before */
+      if (st.kind === 'bank') APP.set({ rebinding: { then: done } }); else APP.run(done);
     }
     return h(APP.Page, { title: 'Withdrawal methods', bottom: h(PS.BottomBar, null, h(PS.Button, { block: true, onClick: save }, 'Continue')) },
       h(APP.Head, { title: 'Choose how you get money', body: 'Your money will be sent to this account' }),

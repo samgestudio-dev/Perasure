@@ -1,5 +1,5 @@
 /* PeraSure UI — the motion pieces of the earlier demos as shared components (the demo pages themselves stay as they are):
-   OrderSubmit (prototypes/order-submit) · OtpSheet (prototypes/otp-sheet-morph) · CreditLimitIntro (prototypes/credit-limit-coins,
+   OrderSubmit (prototypes/order-submit) + CardRebind (its Change bank card version) · OtpSheet (prototypes/otp-sheet-morph) · CreditLimitIntro (prototypes/credit-limit-coins,
    hosted as it ships) · the Loading page is PS.Loader (feedback.js). Needs core.js, layout.js, feedback.js, form.js. */
 (function () {
   'use strict';
@@ -12,8 +12,38 @@
      · the coin starts changing to the tick halfway through the last line's entrance, but only at the end of its turn (no deadline);
      · it is over — onDone — only when the last line has come in and held 1500 ms AND the tick has finished playing. Never earlier:
        the page that follows (home) waits for the animation.
-     lines (three texts) · holdMs (1500) · submitMs (3000) · onDone. Fills its box (use inside PS.Overlay). */
+     lines (three texts) · holdMs (1500: line 1, and the last line unless lastHoldMs) · submitMs (3000) · lastHoldMs · onDone.
+     Fills its box (use inside PS.Overlay). */
   var IN = 'cubic-bezier(0.34, 0.02, 0.2, 1)', OUT = 'cubic-bezier(0.4, 0.05, 0.6, 0.4)', IN_MS = 560, OUT_MS = 400, STAGGER = 16, GAP = 120, RISE = 12, EXIT = 10, BLUR = 5;
+  /* the letters of a line: each in its own span (data-i: its place; data-dot: 1–3 for the counting dots when dotted) */
+  function letterWords(t, dotted) {
+    var n = 0, dot = 0;
+    return t.split(' ').map(function (w, wi, all) {
+      return h(R.Fragment, { key: wi }, h('span', { className: 'ps-osub__w' }, w.split('').map(function (c) {
+        return h('span', { key: n, className: 'ps-osub__l', 'data-i': n++, 'data-dot': dotted && c === '.' ? ++dot : 0 }, c); })), wi < all.length - 1 ? ' ' : null);
+    });
+  }
+  /* the letters rise in / out one by one (Order submit's numbers) */
+  function riseLetters(root, dir) {
+    var els = root ? [].slice.call(root.querySelectorAll('[data-i]')) : [];
+    if (!els.length || PS.reduce || !els[0].animate) return;
+    var starts = dir === 'out' ? els.map(function (el) { return parseFloat(getComputedStyle(el).opacity) || 0; }) : null;   /* a dot may be mid-count */
+    els.forEach(function (el) { el.getAnimations().forEach(function (a) { a.cancel(); }); });
+    var soft = 'blur(' + BLUR + 'px)', sharp = 'blur(0px)';
+    els.forEach(function (el, k) {
+      var o = starts ? starts[k] : 1;
+      el.animate(dir === 'in' ? [
+        { transform: 'translateY(' + RISE + 'px)', filter: soft, opacity: 0, offset: 0 },
+        { transform: 'translateY(' + RISE * 0.42 + 'px)', filter: 'blur(' + BLUR * 0.5 + 'px)', opacity: 0.28, offset: 0.4 },
+        { transform: 'translateY(' + RISE * 0.12 + 'px)', filter: 'blur(' + BLUR * 0.16 + 'px)', opacity: 0.72, offset: 0.7 },
+        { transform: 'translateY(0)', filter: sharp, opacity: 1, offset: 1 }] : [
+        { transform: 'translateY(0)', filter: sharp, opacity: o, offset: 0 },
+        { transform: 'translateY(' + -EXIT * 0.2 + 'px)', filter: 'blur(' + BLUR * 0.3 + 'px)', opacity: o * 0.5, offset: 0.3 },
+        { transform: 'translateY(' + -EXIT * 0.5 + 'px)', filter: 'blur(' + BLUR * 0.7 + 'px)', opacity: o * 0.1, offset: 0.6 },
+        { transform: 'translateY(' + -EXIT + 'px)', filter: soft, opacity: 0, offset: 1 }],
+        { duration: dir === 'in' ? IN_MS : OUT_MS, easing: dir === 'in' ? IN : OUT, fill: 'both', delay: +el.getAttribute('data-i') * STAGGER });
+    });
+  }
   PS.OrderSubmit = function OrderSubmit(p) {
     var lines = p.lines || ['Submitting your loan request…', 'Confirming your loan details…', 'Your loan request has been submitted.'];
     var s = R.useState(0), step = s[0], ok = R.useState(false), ref = R.useRef(null), done = R.useRef(p.onDone), fin = R.useRef({ text: false, coin: false, sent: false });
@@ -21,26 +51,7 @@
     function text(i) { return i === 1 ? lines[1].replace(/(…|\.\.\.)$/, '...') : lines[i]; }
     function tail(i) { return STAGGER * Math.max(0, text(i).replace(/ /g, '').length - 1); }
     function finish() { var f = fin.current; if (f.text && f.coin && !f.sent) { f.sent = true; if (done.current) done.current(); } }
-    function letters() { return ref.current ? [].slice.call(ref.current.querySelectorAll('[data-i]')) : []; }
-    function animate(dir) {
-      var els = letters(); if (!els.length || PS.reduce || !els[0].animate) return;
-      var starts = dir === 'out' ? els.map(function (el) { return parseFloat(getComputedStyle(el).opacity) || 0; }) : null;   /* a dot may be mid-count */
-      els.forEach(function (el) { el.getAnimations().forEach(function (a) { a.cancel(); }); });
-      var soft = 'blur(' + BLUR + 'px)', sharp = 'blur(0px)';
-      els.forEach(function (el, k) {
-        var o = starts ? starts[k] : 1;
-        el.animate(dir === 'in' ? [
-          { transform: 'translateY(' + RISE + 'px)', filter: soft, opacity: 0, offset: 0 },
-          { transform: 'translateY(' + RISE * 0.42 + 'px)', filter: 'blur(' + BLUR * 0.5 + 'px)', opacity: 0.28, offset: 0.4 },
-          { transform: 'translateY(' + RISE * 0.12 + 'px)', filter: 'blur(' + BLUR * 0.16 + 'px)', opacity: 0.72, offset: 0.7 },
-          { transform: 'translateY(0)', filter: sharp, opacity: 1, offset: 1 }] : [
-          { transform: 'translateY(0)', filter: sharp, opacity: o, offset: 0 },
-          { transform: 'translateY(' + -EXIT * 0.2 + 'px)', filter: 'blur(' + BLUR * 0.3 + 'px)', opacity: o * 0.5, offset: 0.3 },
-          { transform: 'translateY(' + -EXIT * 0.5 + 'px)', filter: 'blur(' + BLUR * 0.7 + 'px)', opacity: o * 0.1, offset: 0.6 },
-          { transform: 'translateY(' + -EXIT + 'px)', filter: soft, opacity: 0, offset: 1 }],
-          { duration: dir === 'in' ? IN_MS : OUT_MS, easing: dir === 'in' ? IN : OUT, fill: 'both', delay: +el.getAttribute('data-i') * STAGGER });
-      });
-    }
+    function animate(dir) { riseLetters(ref.current, dir); }
     function loopDots() {
       if (PS.reduce || !ref.current) return;
       [0.25, 0.5, 0.75].forEach(function (on, i) {
@@ -58,16 +69,22 @@
       at += IN_MS + tail(1) + sub; later(function () { animate('out'); }, at);
       at += OUT_MS + tail(1) + GAP; later(function () { s[1](2); }, at);
       later(function () { ok[1](true); }, at + (IN_MS + tail(2)) / 2);
-      later(function () { fin.current.text = true; finish(); }, at + IN_MS + tail(2) + hold);
+      later(function () { fin.current.text = true; finish(); }, at + IN_MS + tail(2) + (p.lastHoldMs == null ? hold : p.lastHoldMs));
       return function () { ts.forEach(clearTimeout); };
     }, []);
-    var n = 0, dot = 0, t = text(step), words = t.split(' ').map(function (w, wi, all) {
-      return h(R.Fragment, { key: wi }, h('span', { className: 'ps-osub__w' }, w.split('').map(function (c) {
-        return h('span', { key: n, className: 'ps-osub__l', 'data-i': n++, 'data-dot': step === 1 && c === '.' ? ++dot : 0 }, c); })), wi < all.length - 1 ? ' ' : null);
-    });
+    var words = letterWords(text(step), step === 1);
     return h('div', { className: 'ps-stage ps-osub', role: 'status', 'aria-live': 'polite', 'aria-label': lines[step] },
       h('span', { className: 'ps-stage__icon' }, h(PS.Coin, { size: 72, state: ok[0] ? 'success' : 'loading', onDone: function () { fin.current.coin = true; finish(); } })),
       h('div', { className: 'ps-stage__text' }, h('p', { key: step, ref: ref, className: 'ps-osub__line', 'aria-hidden': true }, words)));
+  };
+
+  /* CardRebind: Change bank card, after the selfie (Figma 11203:17057) — Order submit exactly (the coin, three lines letter by letter, the tick),
+     with its own words and quicker steps (owner 2026-11-30): lines 1 and 2 take 2 s each, in and out (line 1 held 300 ms, line 2 450 ms — a line's letters take the rest);
+     the last line holds 1500 ms with the tick, then onDone — the page goes straight back to the loan request (下单页) to carry on.
+     lines · holdMs (300) · submitMs (450) · lastHoldMs (1500) · onDone. Fills its box (use inside PS.Overlay). */
+  PS.CardRebind = function CardRebind(p) {
+    return h(PS.OrderSubmit, Object.assign({ lines: ['Checking your details…', 'Almost there…', 'Your new card is all set.'],
+      holdMs: 300, submitMs: 450, lastHoldMs: 1500 }, p));
   };
 
   /* OtpSheet: "Verify it's you" → "Enter code" in one sheet that changes height (OTP sheet morph).
