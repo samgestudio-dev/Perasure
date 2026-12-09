@@ -214,8 +214,8 @@
           ['Scam strip', function () { return h(PS.ScamStrip, { onClick: noop }, 'Beware of scams. Contact in‑app customer service to verify transaction requests from outside the app.'); }],
           ['Nothing picked', function () { return h(PS.PayBar, { total: 0, disabled: true, onPay: noop }); }],
           ['Docked', function () { return frame(200, h(PS.PayDock, null, h(PS.PayBar, { total: 2050, onPay: noop }))); }]] },
-      { name: 'Repayment coupons', desc: 'Coupons that take money off a payment: the coupon line on a ticked payment, the coupon line in the dock, the coupons for one payment, and the coupons sheet (one coupon per payment).',
-        props: 'Installment: coupon { state applied | pick | none · value · saved · count · onClick } — PayDock: tall — RepayCouponBar: state applied | available | none · count · saved · onClick — RepayCouponSheet: title · sub { label, value } · onClose · onBack · none { on, onPick } · children (CouponOption: save · note) — RepayCouponPlan: rows [{ id, month, day, tone, value, saved, none }] · saved · onRow · onBest · bestOn · onDone · onClose',
+      { name: 'Repayment coupons', desc: 'Coupons that take money off a payment: the coupon line on a ticked payment, and the coupons for one payment (one coupon per payment).',
+        props: 'Installment: coupon { state applied | pick | none · value · saved · count · onClick } — RepayCouponSheet: title · sub { label, value } · onClose · none { on, onPick } · children (CouponOption: save · note)',
         states: [
           ['Payment · coupon on', function () { return h(PS.Installment, { month: 'OCT', day: '25', amount: 1343.75, tone: 'negative', sub: 'Overdue 18 days', note: 'Includes ₱62.50 penalty', noteIcon: 'info', on: true, onToggle: noop, onDetail: noop,
             coupon: { state: 'applied', value: '100% OFF · Late payment fee', saved: 62.5, onClick: noop } }); }],
@@ -223,19 +223,12 @@
             coupon: { state: 'pick', count: 2, onClick: noop } }); }],
           ['Payment · none fits', function () { return h(PS.Installment, { month: 'NOV', day: '09', amount: 1350, tone: 'negative', sub: 'Overdue 3 days', note: 'Pay by 11:59 PM to avoid a ₱62.50 penalty', noteIcon: 'info', on: true, onToggle: noop, onDetail: noop,
             coupon: { state: 'none' } }); }],
-          ['Dock · coupons on', function () { return frame(240, h(PS.PayDock, { tall: true }, h(PS.RepayCouponBar, { state: 'applied', count: 2, saved: 120, onClick: noop }), h(PS.PayBar, { total: 3880, was: 4000, onPay: noop }))); }],
-          ['Dock · available', function () { return frame(240, h(PS.PayDock, { tall: true }, h(PS.RepayCouponBar, { state: 'available', count: 3, onClick: noop }), h(PS.PayBar, { total: 4000, onPay: noop }))); }],
-          ['Dock · none', function () { return frame(240, h(PS.PayDock, { tall: true }, h(PS.RepayCouponBar, { state: 'none' }), h(PS.PayBar, { total: 1350, onPay: noop }))); }],
           ['One payment\'s coupons', function () { return h(InSheet, { kind: 'page', height: 620, render: function (close) { return h(Stateful, { first: 'r50', render: function (v, set) {
             function opt(id, o) { return h(PS.CouponOption, Object.assign({ key: id, state: v === id ? 'selected' : 'default', onPick: function () { set(id); } }, o)); }
             return h(PS.RepayCouponSheet, { title: 'Choose a coupon', sub: { label: 'Nov 24 payment', value: '₱1,350.00' }, onClose: close, none: { on: !v, onPick: function () { set(null); } } },
               opt('r50', { value: '₱50 OFF', label: 'Interest and service fee', save: '−₱50.00' }),
               opt('r20', { value: '20% OFF', label: 'Interest and service fee', save: '−₱20.00', note: 'On your Nov 9 payment', expiresAt: Date.now() + 20 * 3600e3 }),
               h(PS.CouponOption, { key: 'rw', value: '100% OFF', label: 'Late payment fee', state: 'unavailable', rule: 'Only for payments with a late payment fee' }));
-          } }); } }); }],
-          ['Coupons sheet', function () { return h(InSheet, { kind: 'page', height: 620, render: function (close) { return h(Stateful, { first: false, render: function (best, set) {
-            return h(PS.RepayCouponPlan, { rows: [{ id: 'p1', month: 'OCT', day: '25', tone: 'negative', value: '100% OFF', saved: 62.5 }, { id: 'p2', month: 'NOV', day: '09', tone: 'negative', none: true },
-              { id: 'p3', month: 'NOV', day: '24', value: best ? '₱100 OFF' : '₱50 OFF', saved: best ? 100 : 50 }], saved: best ? 162.5 : 112.5, onRow: noop, onBest: function () { set(true); }, bestOn: best, onDone: close, onClose: close });
           } }); } }); }]] },
       { name: 'RepayCard · InsetRows · QrPanel · PayTimer · Accordion', desc: 'What to pay and how: a button to the e‑wallet, the reference rows, or a QR code; then an example that opens.',
         props: 'RepayCard: amount · due · onCopy · children — InsetRows: rows — QrPanel: merchant · onSave — PayTimer: seconds — Accordion: title · open · children',

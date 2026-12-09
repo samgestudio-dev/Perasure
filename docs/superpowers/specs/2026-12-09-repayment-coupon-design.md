@@ -98,7 +98,7 @@ TOTAL REPAYMENT AMOUNT
 - 数据：新建还款券数据和规则（例如 `prototypes/app/repay-coupons-data.js`），包含样例券、门槛判断 `fits(coupon, due)` / 原因 `why()`、抵扣计算 `save(coupon, due)`、最优分配 `assign(dues, coupons)`、默认勾选 `defaultSelection()`。和 `coupons-data.js`（借款券）分开。
 - 组件（`shared/ps-ui/`，进组件 gallery）：还款券卡片（含可用 / 不可用 / 已绑其他期 / 已选状态）、期次卡片上的券行（`PS.Installment` 加一个可选的 coupon 行）、单期选券弹窗、统一选券弹窗、PayBar 上方的券入口行。
 - 页面：`prototypes/app/screens-pay.js` 的 Payment tab、`paydetail`、`pay`。
-- Tune：`Repayment coupon UI`（Per instalment / One sheet）；`Repayment coupons`（0 / 1 / 3 / 6 张 / 只有不能用的券），覆盖：没券、少于期数、多于逾期期数、多于剩余期数、全部不可用。
+- Tune：~~`Repayment coupon UI`（Per instalment / One sheet）~~（2026-12-09 试用后去掉 One sheet，只保留每期选券）；`Repayment coupons`（0 / 1 / 3 / 6 张 / 只有不能用的券），覆盖：没券、少于期数、多于逾期期数、多于剩余期数、全部不可用。
 - **罚息场景**：现在的数据里没有任何一期产生罚息（Tune → Loan「Overdue」正好是宽限期最后一天，罚息为 0，且只有 1 期逾期），减罚息 / 免罚息券永远用不上。在 Tune → Loan 里**新增一个全 app 共用的状态「Overdue with penalty」**（例如借款 33 天前：第 1 期逾期 18 天已罚息、第 2 期逾期 3 天还在宽限期），在 `coupons-data.js` 的 `current` 里按同一套规则算出来，所有页面读同一组数。现有状态不变。（我的默认）
 - 文案按 perasure-tone-of-voice。
 

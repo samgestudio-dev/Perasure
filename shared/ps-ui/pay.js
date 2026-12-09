@@ -199,55 +199,21 @@
   };
   /* PayDock: the frosted panel at the bottom of Payment (Figma 52:7925 "payment nav", 162 tall) — rounded top, it holds the PayBar and sits
      behind the tab bar · children (the PayBar). Goes in the Screen's overlay. */
-  /* PayDock: the glass dock above the tab bar · tall (it holds the RepayCouponBar too) · children */
-  PS.PayDock = function PayDock(p) { return h('div', { className: PS.cx('ps-paydock', p.tall && 'ps-paydock--tall') }, p.children); };
+  PS.PayDock = function PayDock(p) { return h('div', { className: 'ps-paydock' }, p.children); };
 
   /* ---- Repayment coupons (spec docs/superpowers/specs/2026-12-09-repayment-coupon-design.md): one coupon per payment, they take money off
-     interest + service fee or the late payment fee. Not the loan coupons of coupon.js. ---- */
-  /* RepayCouponBar: the coupon line in the dock, above PayBar (the "One sheet" way of choosing) · state applied | available | none
-     count (applied: coupons on; available: coupons that fit) · saved (₱, applied) · onClick (opens the coupons sheet; none: no tap) */
-  PS.RepayCouponBar = function RepayCouponBar(p) {
-    var st = p.state || 'none', on = st === 'applied', none = st === 'none';
-    var kids = [h(PS.Icon, { key: 'i', name: 'coupon', size: 16, color: none ? 'placeholder' : on ? 'positive' : 'brand' }),
-      h('span', { key: 'l', className: 'ps-t-label-sm-light ps-grow' }, 'Coupons'),
-      on ? h('span', { key: 'v', className: 'ps-rcbar__val ps-t-label-sm ps-c-positive' }, p.count + ' applied ·', h(PS.Amount, { value: -p.saved }))
-        : h('span', { key: 'v', className: PS.cx('ps-rcbar__val', 'ps-t-label-sm-light', none ? 'ps-c-disabled' : 'ps-c-brand') }, none ? 'None for these payments' : p.count + ' available'),
-      none ? null : h(PS.Icon, { key: 'c', name: 'chevron-right', size: 12, color: 'tertiary' })];
-    if (none) return h('div', { className: 'ps-rcbar is-none' }, kids);
-    return h(m.button, Object.assign({ type: 'button', className: PS.cx('ps-rcbar', 'is-' + st), onClick: p.onClick }, PS.press()), kids);
-  };
+     interest + service fee or the late payment fee. Not the loan coupons of coupon.js. Chosen per payment (owner 2026-12-09: the "One sheet"
+     way was dropped). ---- */
   /* RepayCouponSheet: the content of a page sheet (PS.Sheet kind="page"): the coupons for one payment · title · sub { label, value } (the payment)
-     onClose · onBack (inside the coupons sheet: back to its list) · none { on, onPick } ("Don’t use a coupon") · children (PS.CouponOption each:
+     onClose · none { on, onPick } ("Don’t use a coupon") · children (PS.CouponOption each:
      save = what it takes off this payment, note = the payment it is on now, unavailable with its rule) */
   PS.RepayCouponSheet = function RepayCouponSheet(p) {
     return h(R.Fragment, null,
-      h('div', { className: 'ps-sheet__head' }, p.onBack ? h(PS.Back, { onClick: p.onBack }) : null,
+      h('div', { className: 'ps-sheet__head' },
         h('p', { className: 'ps-t-title-sm ps-grow ps-ellipsis' }, p.title), h(PS.Close, { onClick: p.onClose })),
       h('div', { className: 'ps-sheet__body' },
         p.sub ? h('div', { className: 'ps-picker__intro' }, h('div', { className: 'ps-picker__loan' }, h('span', { className: 'ps-t-body-md ps-c-tertiary' }, p.sub.label),
           h('span', { className: 'ps-t-label-md' }, p.sub.value))) : null,
         h('div', { className: 'ps-list' }, p.none ? h(PS.CouponOption, { key: 'none', value: 'Don’t use a coupon', state: p.none.on ? 'selected' : 'default', onPick: p.none.onPick }) : null, p.children)));
-  };
-  /* RepayCouponPlan: the coupons sheet (page sheet content) — one row per ticked payment with its coupon · rows [{ id, month, day, tone
-     (negative | brand), value ('₱50 OFF'; none: no coupon), saved, none (no coupon fits: muted, no tap) }] · saved (₱ in all) · onRow(id)
-     onBest ("Use best": the most taken off) · bestOn (already the best: the button is off) · onDone · onClose */
-  PS.RepayCouponPlan = function RepayCouponPlan(p) {
-    return h(R.Fragment, null,
-      h('div', { className: 'ps-sheet__head' }, h('p', { className: 'ps-t-title-sm ps-grow' }, 'Coupons'), h(PS.Close, { onClick: p.onClose })),
-      h('div', { className: 'ps-sheet__body' },
-        h('div', { className: 'ps-picker__intro' }, h('p', { className: 'ps-t-body-md' }, 'One coupon per payment. Tap a payment to change its coupon.')),
-        h('div', { className: 'ps-list' }, p.rows.map(function (r) {
-          var kids = [h('span', { key: 'd', className: 'ps-inst__date' }, h('span', null, r.month), h('b', null, r.day)),
-            h('span', { key: 't', className: 'ps-rcrow__text' },
-              h('span', { className: PS.cx('ps-t-label-md', 'ps-ellipsis', !r.value && 'ps-c-tertiary') }, r.value || 'No coupon'),
-              r.value ? h('span', { className: 'ps-t-caption-sm ps-c-positive' }, h(PS.Amount, { value: -r.saved })) : r.none ? h('span', { className: 'ps-t-caption-sm ps-c-disabled' }, 'None fits this payment') : null),
-            r.none ? null : h(PS.Icon, { key: 'c', name: 'chevron-right', size: 12, color: 'tertiary' })];
-          var cls = PS.cx('ps-rcrow', r.tone === 'negative' && 'is-negative', r.tone === 'brand' && 'is-brand', r.none && 'is-none');
-          return r.none ? h('div', { key: r.id, className: cls }, kids)
-            : h(m.button, Object.assign({ key: r.id, type: 'button', className: cls, onClick: function () { p.onRow(r.id); } }, PS.press()), kids);
-        }))),
-      h('div', { className: 'ps-sheet__foot ps-rcplan__foot' },
-        h('div', { className: 'ps-rcplan__sum' }, h('span', { className: 'ps-t-body-md ps-c-tertiary' }, 'You save'), h(PS.Amount, { value: p.saved, className: 'ps-t-label-md ps-c-positive' })),
-        h(PS.ButtonRow, null, h(PS.Button, { variant: 'outline', size: 'lg', disabled: p.bestOn, onClick: p.onBest }, 'Use best'), h(PS.Button, { onClick: p.onDone }, 'Done'))));
   };
 })();

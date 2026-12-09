@@ -48,14 +48,11 @@ window.DM_PAGES = (function () {
     { id: 'repay', name: '还款', en: 'Repay', pages: [
       { id: 'payment', name: '还款', en: 'Repay', q: A, tab: 'payment', states: [
         { name: '还款中', en: 'Repaying', q: A }, { name: '逾期', en: 'Overdue', q: 'user=approved&loan=overdue' }, { name: '逾期已罚息', en: 'Overdue with penalty', q: 'user=approved&loan=penalty' },
-        { name: '还款券 · 底部统一入口', en: 'Repayment coupons · one sheet', q: 'user=approved&loan=penalty&repayCoupons=6&repayUi=sheet' }, { name: '没有还款券', en: 'No repayment coupons', q: 'user=approved&repayCoupons=0' },
+        { name: '还款券 · 6 张', en: 'Repayment coupons · six', q: 'user=approved&loan=penalty&repayCoupons=6' }, { name: '没有还款券', en: 'No repayment coupons', q: 'user=approved&repayCoupons=0' },
         { name: '没有待还', en: 'Nothing to repay', q: 'user=approved&loan=none' }, { name: '未登录', en: 'Logged out', q: 'user=guest' }] },
       { id: 'repaycoupon', name: '选择还款券（单期）', en: 'Choose a coupon (one payment)', kind: 'sheet', q: 'user=approved&loan=penalty&repayCoupons=6', tab: 'payment',
         js: "(function t() { var e = document.querySelector('.ps-instc:not(.is-none)'); if (e) e.click(); else setTimeout(t, 50); })()",
-        note: '每期一行券：点期次卡片上的券行打开', noteEn: 'Per instalment: opens from a payment’s coupon line' },
-      { id: 'repaycoupons', name: '还款券（统一入口）', en: 'Repayment coupons (one sheet)', kind: 'sheet', q: 'user=approved&loan=penalty&repayCoupons=6&repayUi=sheet', tab: 'payment',
-        js: "(function t() { var e = document.querySelector('.ps-rcbar:not(.is-none)'); if (e) e.click(); else setTimeout(t, 50); })()",
-        note: '底部统一入口：点还款栏上方的券行打开', noteEn: 'One sheet: opens from the coupon line in the dock' },
+        note: '点期次卡片上的券行打开', noteEn: 'Opens from a payment’s coupon line' },
       { id: 'pay', name: '支付页', en: 'Pay', q: A, page: 'pay', states: [
         { name: 'App 支付', en: 'App', q: A, js: "APP.go('pay', { total: 2000, method: { name: 'GCash', kind: 'app' } })" },
         { name: '二维码', en: 'QR code', q: A, js: "APP.go('pay', { total: 2000, method: { name: 'GCash', kind: 'qr' } })" },
