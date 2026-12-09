@@ -25,12 +25,8 @@
         onPick: r.why ? undefined : function () { pick(c.id); } });
     });
   }
-  /* bind one coupon (null: none) and say so when it came off another payment */
-  function rebind(binding, d, id, list, done) {
-    var r = RC.bind(binding, d.id, id);
-    done(r.binding);
-    if (r.movedFrom) APP.say('Moved the coupon from your ' + short(byDue(list, r.movedFrom)) + ' payment.');
-  }
+  /* bind one coupon (null: none); one on another payment moves here, silently (owner 2026-12-09: no repayment coupon toasts) */
+  function rebind(binding, d, id, done) { done(RC.bind(binding, d.id, id).binding); }
   function startPay(total) {
     var next = function () { APP.open('paymethods', { total: total }); };
     if (!APP.S.seenScam) APP.open('scams', { then: next }); else next();
@@ -100,8 +96,8 @@
     var q = p.params, d = q.due;
     function done(b) { q.onPick(b); APP.close(); }
     return h(PS.RepayCouponSheet, { title: 'Choose a coupon', onClose: APP.close,
-      none: { on: !q.binding[d.id], onPick: function () { rebind(q.binding, d, null, q.list, done); } } },
-      couponOptions(d, q.binding, q.coupons, q.list, function (id) { rebind(q.binding, d, id, q.list, done); }));
+      none: { on: !q.binding[d.id], onPick: function () { rebind(q.binding, d, null, done); } } },
+      couponOptions(d, q.binding, q.coupons, q.list, function (id) { rebind(q.binding, d, id, done); }));
   } });
 
   /* Anti-scam: three cards, once before the first payment (and from the strip) */
