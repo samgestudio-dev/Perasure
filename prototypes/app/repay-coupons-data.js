@@ -77,11 +77,12 @@ window.RC = (function () {
   }
 
   /* defaultSelection: how many payments (from the first) the Payment tab ticks — the old default (every overdue one, at least one), then
-     one more at a time while the added payment gets a coupon in the best match (owner: as many as there are coupons, but never one that
-     would get none) */
+     one more at a time while the best match then uses one more coupon (owner: as many as there are coupons, but every payment ticked for
+     a coupon really uses one more — not one that only takes a coupon off an earlier payment) */
+  function nUsed(map) { return Object.keys(map).length; }
   function defaultSelection(dues, list) {
     var n = Math.min(dues.length, Math.max(1, dues.filter(function (d) { return d.late > 0; }).length));
-    while (n < dues.length && assign(dues.slice(0, n + 1), list)[dues[n].id]) n++;
+    while (n < dues.length && nUsed(assign(dues.slice(0, n + 1), list)) > nUsed(assign(dues.slice(0, n), list))) n++;
     return n;
   }
   /* release: unticking keeps only the coupons of the first `count` payments */
@@ -90,11 +91,12 @@ window.RC = (function () {
     dues.slice(0, count).forEach(function (d) { if (binding[d.id]) out[d.id] = binding[d.id]; });
     return out;
   }
-  /* fill: each ticked payment without a coupon, in order, gets the free coupon that takes off the most there (tie: expires sooner) */
-  function fill(binding, count, dues, list) {
+  /* fill: each ticked payment from `from` (default 0) without a coupon, in order, gets the free coupon that takes off the most there (tie:
+     expires sooner). The Payment tab passes the first newly ticked one, so payments the user left without a coupon stay that way (spec) */
+  function fill(binding, count, dues, list, from) {
     var out = Object.assign({}, binding), busy = {};
     Object.keys(out).forEach(function (k) { busy[out[k]] = true; });
-    dues.slice(0, count).forEach(function (d) {
+    dues.slice(from || 0, count).forEach(function (d) {
       if (out[d.id]) return;
       var top = null, topV = 0;
       list.forEach(function (c) {

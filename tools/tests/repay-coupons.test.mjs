@@ -50,6 +50,15 @@ test('defaultSelection caps at all dues', () => {
   const C = ['g1', 'g2', 'g3', 'g4', 'g5', 'g6'].map((id) => c(id, { type: 'amount', off: 50 }));
   assert.equal(RC.defaultSelection(D, C), 4);
 });
+test('defaultSelection: an added due must add a coupon, not take one from an earlier due', () => {
+  /* the first payment's interest is lower (loan coupon): a 20% coupon saves more on the second, but ticking it uses no extra coupon */
+  const Q = [due('q1', { interest: 56.25 }), due('q2')];
+  assert.equal(RC.defaultSelection(Q, [c('r', { type: 'percent', pct: 20, when: 'onTime' })]), 1);
+});
+test('fill from: newly ticked dues get a coupon, a due the user emptied stays empty', () => {
+  const C = [c('a', { type: 'amount', off: 50 }), c('b', { type: 'amount', off: 60 })];
+  assert.deepEqual(plain(RC.fill({ p2: 'b' }, 3, D, C, 2)), { p2: 'b', p3: 'a' });
+});
 test('release drops bindings of unticked dues', () => assert.deepEqual(plain(RC.release({ p1: 'a', p3: 'b' }, 2, D)), { p1: 'a' }));
 test('fill gives new dues the best free coupon only', () => {
   const C = [c('a', { type: 'amount', off: 30 }), c('b', { type: 'amount', off: 60 }), c('k', { type: 'amount', off: 90 })];
