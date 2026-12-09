@@ -214,14 +214,14 @@
           ['Scam strip', function () { return h(PS.ScamStrip, { onClick: noop }, 'Beware of scams. Contact in‑app customer service to verify transaction requests from outside the app.'); }],
           ['Nothing picked', function () { return h(PS.PayBar, { total: 0, disabled: true, onPay: noop }); }],
           ['Docked', function () { return frame(200, h(PS.PayDock, null, h(PS.PayBar, { total: 2050, onPay: noop }))); }]] },
-      { name: 'Repayment coupons', desc: 'Coupons that take money off a payment: the coupon line on a ticked payment, and the coupons for one payment (one coupon per payment).',
+      { name: 'Repayment coupons', desc: 'Coupons that take money off a payment: the coupon line on a ticked payment (hidden when you have no coupons), and the coupons for one payment (one coupon per payment).',
         props: 'Installment: coupon { state applied | pick | none · value · saved · count · onClick } — RepayCouponSheet: title · onClose · none { on, onPick } · children (CouponOption: save · note)',
         states: [
           ['Payment · coupon on', function () { return h(PS.Installment, { month: 'OCT', day: '25', amount: 1343.75, tone: 'negative', sub: 'Overdue 18 days', note: 'Includes ₱62.50 penalty', noteIcon: 'info', on: true, onToggle: noop, onDetail: noop,
             coupon: { state: 'applied', value: '100% OFF · Late payment fee', saved: 62.5, onClick: noop } }); }],
           ['Payment · choose', function () { return h(PS.Installment, { month: 'NOV', day: '24', amount: 1350, sub: 'Due in 12 days', note: 'Loan from Oct 10, 2026', noteIcon: 'order', on: true, onToggle: noop, onDetail: noop,
             coupon: { state: 'pick', count: 2, onClick: noop } }); }],
-          ['Payment · none fits', function () { return h(PS.Installment, { month: 'NOV', day: '09', amount: 1350, tone: 'negative', sub: 'Overdue 3 days', note: 'Pay by 11:59 PM to avoid a ₱62.50 penalty', noteIcon: 'info', on: true, onToggle: noop, onDetail: noop,
+          ['Payment · you have coupons, none fits', function () { return h(PS.Installment, { month: 'NOV', day: '09', amount: 1350, tone: 'negative', sub: 'Overdue 3 days', note: 'Pay by 11:59 PM to avoid a ₱62.50 penalty', noteIcon: 'info', on: true, onToggle: noop, onDetail: noop,
             coupon: { state: 'none' } }); }],
           ['One payment\'s coupons', function () { return h(InSheet, { kind: 'page', height: 620, render: function (close) { return h(Stateful, { first: 'r50', render: function (v, set) {
             function opt(id, o) { return h(PS.CouponOption, Object.assign({ key: id, state: v === id ? 'selected' : 'default', onPick: function () { set(id); } }, o)); }

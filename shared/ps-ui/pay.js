@@ -13,7 +13,8 @@
      on (ticked: part of what is paid now) · onToggle · note (footer line) · noteIcon (12 px) · onDetail
      coupon (repayment coupon line under the top, only while ticked; null: none, the card as before) — { state: applied | pick | none,
        value ('₱50 OFF', applied) · saved (₱ taken off, applied) · count (free coupons that fit, pick) · onClick }. Pass the amount after the coupon. */
-  /* the coupon line: applied (green: the coupon and what it takes off) · pick (a coupon fits: choose one) · none (nothing fits: muted, no tap).
+  /* the coupon line: applied (green: the coupon and what it takes off) · pick (a coupon fits: choose one) · none (you have coupons but none fits this payment: muted, no tap;
+     with no coupons at all leave coupon out and the line is hidden).
      Its text is Caption/sm in every state (owner 2026-12-09; the applied coupon was Label/sm); the saving stays Label/sm */
   function InstCoupon(c) {
     var st = c.state || 'none', on = st === 'applied', none = st === 'none';
