@@ -9,11 +9,11 @@
   var R = window.React, PS = window.PS, h = R.createElement, m = PS.m;
 
   /* loanQuote(amount, term, cfg): the loan maths of the app's "Your loan estimate" (prototypes/app/coupons-data.js → calc), with the landing
-     page's own figures (owner, 2026-11-25: they match the hero): per 15-day term, interest 3 % and service fee 0.75 % of the amount = 0.25 % a
-     day; 4 / 6 / 8 terms (owner, 2026-11-25); ₱500–₱90,000. Principal = amount / terms.
+     page's own figures (owner, 2026-11-26: 0.25 % a day = interest 0.1 % + service fee 0.15 %, they match the hero): per 15-day term,
+     interest 1.5 % and service fee 2.25 % of the amount = 3.75 % a term; 4 / 6 / 8 terms (owner, 2026-11-25); ₱500–₱90,000. Principal = amount / terms.
      disc (optional, a coupon as in the app: { pct | off, scope 'first' | 'all' }): what it takes off, worked out as the app's calc does.
      → { principal, interest, fee, per, daily, was (before the coupon), save, total, cost, rate (daily cost as a share of the amount) } */
-  var LOAN = PS.LANDING_LOAN = { min: 500, max: 90000, step: 100, terms: [4, 6, 8], term: 6, amount: 50000,   /* the calculator opens on ₱50,000 over 6 terms (owner) */ days: 15, interest: 0.03, fee: 0.0075 };
+  var LOAN = PS.LANDING_LOAN = { min: 500, max: 90000, step: 100, terms: [4, 6, 8], term: 6, amount: 50000,   /* the calculator opens on ₱50,000 over 6 terms (owner) */ days: 15, interest: 0.015, fee: 0.0225 };   /* a day: interest 0.1 %, service fee 0.15 % */
   function r2(n) { return Math.round(n * 100) / 100; }
   PS.loanQuote = function (amount, term, cfg, disc) {
     var c = cfg || LOAN, I = r2(amount * c.interest), F = r2(amount * c.fee), P = r2(amount / term), was = r2(amount + term * (I + F)), save = 0;

@@ -1,8 +1,8 @@
 /* SMS landing page — a standalone page in React, its interaction in Framer Motion (vendor/motion@14.4.0 = Motion for React, the successor
    of Framer Motion: drag, motion values, springs). The looks are shared pieces: landing.js (nav, hero, sections, calculator, steps, Play button,
    sticky bar, plan sheet) and the app's AmountCard, TrustCard and Legal.
-   Copy: perasure-tone-of-voice (campaign landing page). Numbers: PS.LANDING_LOAN (owner, 2026-11-25): ₱500–₱90,000, 4 / 6 / 8 terms of 15 days,
-   3 % interest + 0.75 % service fee per term (0.25 % a day) — the hero's fee and amount are worked out from it.
+   Copy: perasure-tone-of-voice (campaign landing page). Numbers: PS.LANDING_LOAN (owner, 2026-11-25; rate 2026-11-26): ₱500–₱90,000, 4 / 6 / 8 terms of 15 days,
+   a day 0.1 % interest + 0.15 % service fee (0.25 % a day; 1.5 % + 2.25 % per term) — the hero's fee and amount are worked out from it.
 
    How the page moves (owner):
    · The hero is one screen. Dragging it is a Framer Motion drag: it follows the finger as a GPU transform, and the page after it (the
@@ -54,11 +54,19 @@
     return s[0];
   }
 
-  /* the screen's height in layout px (the hero's travel), kept up to date */
+  /* the hero's travel height: the small viewport (100svh, as the hero's own min-height), not innerHeight — a phone's toolbar hiding or
+     showing while the page scrolls changes innerHeight but not svh, so the page never re-lays out (or jumps) under the finger;
+     only a real change (rotation, a desktop window) updates it */
+  function svh() {
+    var p = document.createElement('div');
+    p.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
+    document.body.appendChild(p); var v = p.getBoundingClientRect().height; p.remove();
+    return v || window.innerHeight;
+  }
   function useScreenH() {
-    var s = R.useState(window.innerHeight);
+    var s = R.useState(svh);
     R.useEffect(function () {
-      function on() { s[1](window.innerHeight); }
+      function on() { var v = svh(); s[1](function (o) { return Math.abs(v - o) >= 1 ? v : o; }); }
       window.addEventListener('resize', on); return function () { window.removeEventListener('resize', on); };
     }, []);
     return s[0];
@@ -74,15 +82,22 @@
       var target = show ? 0 : -Hr.current, sp = PS.MT.stretch(Hr.current, null, 1.5);
       open[1](show);
       if (show) window.scrollTo(0, 0);
-      run.current = PS.reduce ? (y.set(target), null) : M.animate(y, target, { type: 'spring', stiffness: sp.stiffness, damping: sp.damping, mass: sp.mass, velocity: v || 0, restDelta: 0.5, restSpeed: 5 });
+      if (PS.reduce) { y.set(target); run.current = null; return; }
+      var a = run.current = M.animate(y, target, { type: 'spring', stiffness: sp.stiffness, damping: sp.damping, mass: sp.mass, velocity: v || 0, restDelta: 0.5, restSpeed: 5 });
+      a.then(function () { if (run.current === a) run.current = null; });   /* done: a later height change may move it again */
     }
     /* the page under the hero doesn't scroll while the hero covers it */
     R.useEffect(function () {
       var root = document.documentElement;
       if (open[0]) { root.style.overflow = 'hidden'; window.scrollTo(0, 0); } else if (!sheetOpen()) root.style.overflow = '';
     }, [open[0]]);
-    /* keep the hero out of the way at the right distance when the screen height changes */
-    R.useEffect(function () { if (!open[0] && !run.current) y.set(-H); }, [H]);
+    /* the screen height changed (rotation, a desktop window): keep the hero out of the way at the new distance in the same frame, so the
+       page after it (y + T) stays put */
+    R.useLayoutEffect(function () {
+      if (open[0]) return;
+      if (run.current) { run.current.stop(); run.current = null; }
+      y.set(-H);
+    }, [H]);
 
     R.useEffect(function () {
       var t = null, lastY = window.scrollY, lastT = performance.now(), v = 0;

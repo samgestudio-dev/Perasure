@@ -1429,6 +1429,7 @@ html.ps-landing body { -webkit-text-size-adjust: 100%; }
 .ps-lhero__more { display: inline-flex; align-self: center; align-items: center; gap: var(--spacing-gap-xs); min-height: var(--size-control-lg); padding: 0 var(--spacing-padding-lg);
   border: 0; background: none; color: var(--fg-on-emphasis); cursor: pointer; touch-action: manipulation; }
 .ps-lhero__note { color: var(--ps-on-navy-faint); text-align: center; text-wrap: balance; }
+.ps-lhero__cta:has(.ps-lhero__more) + .ps-lhero__note { margin-top: calc(-1 * var(--spacing-gap-lg)); }   /* under "See what you'd pay": straight below its 48 px tap area (owner, 2026-11-26: it sat too far down) */
 
 /* LandingSection */
 .ps-lsec { display: flex; flex-direction: column; gap: var(--spacing-gap-2xl); padding: var(--spacing-section-2xl) var(--spacing-page-x-sm); }
