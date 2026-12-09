@@ -109,7 +109,7 @@
       var lim = APP.S.L && find(APP.S.coupons, APP.S.L.lim), boost = !!lim && s.state.phase === 'confirm';
       return h(PS.Swap, Object.assign({ k: text + (boost ? '+' : ''), y: PS.MT.Y.digit }, extra),
         h('span', { style: Object.assign({}, style, { display: 'inline-flex', alignItems: 'center', gap: 2 }, boost ? { color: 'var(--fg-success-strong)' } : null) },
-          boost ? h(PS.Icon, { name: 'coupon-tag', size: 14, color: 'positive' }) : null, text));
+          boost ? h(PS.Icon, { name: 'coupon', size: 14, color: 'positive' }) : null, text));
     };
     /* the app's loan → the sheet (a coupon was kept or taken off, which moved the amount or the term), and its blocks drawn again */
     R.useEffect(function () {

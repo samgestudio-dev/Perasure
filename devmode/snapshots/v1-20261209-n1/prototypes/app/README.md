@@ -191,7 +191,7 @@ pixel against the screen it came from: `apply.js` (`PageHead`, `PageHero`, `IdCa
 `FileList`, `SearchSheet`, `BankList`, `PlacePicker`, `EstimateCard`, `Article`, `Feedback`, `RelatedLinks`), `layout.js` (`SheetHead`,
 `ButtonRow`, `Confirm`, `BottomBar` `note` / `consent`), `feedback.js` (`Splash`, `SendingCard`, `Fallback`), `form.js` (`OtpForm`,
 `ReasonList`), `loan.js` (`OrderHead`, `OrderStatus`, `PlanRows`, `AmountEntry`), `pay.js` (`PenaltyInfo`, `ScamTips`, `GuestPay`,
-`PayDock` (`tall`), `Accordion` `icon`, `RepayCouponBar`, `RepayCouponSheet`, `RepayCouponPlan`, `Installment` `coupon`), `account.js` (`GuestProfile`, `AboutHead`, `FooterMark`, `RegCard`, `Message`, `Rating`), `list.js`
+`PayDock`, `Accordion` `icon`, `RepayCouponSheet`, `Installment` `coupon`), `account.js` (`GuestProfile`, `AboutHead`, `FooterMark`, `RegCard`, `Message`, `Rating`), `list.js`
 (`Bullets`, `LinkList` `tall`), `core.js` (`TextLink`, `InfoButton`, `SectionLabel`, `Glass` `size: 'lg'`), `coupon.js` (`Tabs`
 `spaced`). Sheets that need their own padding take a class from ps-ui.css: `ps-idres`, `ps-confirm`, `ps-rating`, `ps-scams`,
 `ps-sheet--white`, `ps-sheet--inset`.
