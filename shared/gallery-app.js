@@ -215,7 +215,7 @@
           ['Nothing picked', function () { return h(PS.PayBar, { total: 0, disabled: true, onPay: noop }); }],
           ['Docked', function () { return frame(200, h(PS.PayDock, null, h(PS.PayBar, { total: 2050, onPay: noop }))); }]] },
       { name: 'Repayment coupons', desc: 'Coupons that take money off a payment: the coupon line on a ticked payment, and the coupons for one payment (one coupon per payment).',
-        props: 'Installment: coupon { state applied | pick | none · value · saved · count · onClick } — RepayCouponSheet: title · sub { label, value } · onClose · none { on, onPick } · children (CouponOption: save · note)',
+        props: 'Installment: coupon { state applied | pick | none · value · saved · count · onClick } — RepayCouponSheet: title · onClose · none { on, onPick } · children (CouponOption: save · note)',
         states: [
           ['Payment · coupon on', function () { return h(PS.Installment, { month: 'OCT', day: '25', amount: 1343.75, tone: 'negative', sub: 'Overdue 18 days', note: 'Includes ₱62.50 penalty', noteIcon: 'info', on: true, onToggle: noop, onDetail: noop,
             coupon: { state: 'applied', value: '100% OFF · Late payment fee', saved: 62.5, onClick: noop } }); }],
@@ -225,7 +225,7 @@
             coupon: { state: 'none' } }); }],
           ['One payment\'s coupons', function () { return h(InSheet, { kind: 'page', height: 620, render: function (close) { return h(Stateful, { first: 'r50', render: function (v, set) {
             function opt(id, o) { return h(PS.CouponOption, Object.assign({ key: id, state: v === id ? 'selected' : 'default', onPick: function () { set(id); } }, o)); }
-            return h(PS.RepayCouponSheet, { title: 'Choose a coupon', sub: { label: 'Nov 24 payment', value: '₱1,350.00' }, onClose: close, none: { on: !v, onPick: function () { set(null); } } },
+            return h(PS.RepayCouponSheet, { title: 'Choose a coupon', onClose: close, none: { on: !v, onPick: function () { set(null); } } },
               opt('r50', { value: '₱50 OFF', label: 'Interest and service fee', save: '−₱50.00' }),
               opt('r20', { value: '20% OFF', label: 'Interest and service fee', save: '−₱20.00', note: 'On your Nov 9 payment', expiresAt: Date.now() + 20 * 3600e3 }),
               h(PS.CouponOption, { key: 'rw', value: '100% OFF', label: 'Late payment fee', state: 'unavailable', rule: 'Only for payments with a late payment fee' }));

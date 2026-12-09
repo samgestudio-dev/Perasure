@@ -99,7 +99,7 @@
   APP.sheet('repaycoupon', { kind: 'page', label: 'Choose a coupon', render: function RepayCoupon(p) {
     var q = p.params, d = q.due;
     function done(b) { q.onPick(b); APP.close(); }
-    return h(PS.RepayCouponSheet, { title: 'Choose a coupon', sub: { label: short(d) + ' payment', value: money(d.amount + (d.penalty || 0)) }, onClose: APP.close,
+    return h(PS.RepayCouponSheet, { title: 'Choose a coupon', onClose: APP.close,
       none: { on: !q.binding[d.id], onPick: function () { rebind(q.binding, d, null, q.list, done); } } },
       couponOptions(d, q.binding, q.coupons, q.list, function (id) { rebind(q.binding, d, id, q.list, done); }));
   } });

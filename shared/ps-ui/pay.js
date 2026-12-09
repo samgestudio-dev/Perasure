@@ -205,16 +205,13 @@
   /* ---- Repayment coupons (spec docs/superpowers/specs/2026-12-09-repayment-coupon-design.md): one coupon per payment, they take money off
      interest + service fee or the late payment fee. Not the loan coupons of coupon.js. Chosen per payment (owner 2026-12-09: the "One sheet"
      way was dropped). ---- */
-  /* RepayCouponSheet: the content of a page sheet (PS.Sheet kind="page"): the coupons for one payment · title · sub { label, value } (the payment)
-     onClose · none { on, onPick } ("Don’t use a coupon": a quiet option under every coupon) · children (PS.CouponOption each:
+  /* RepayCouponSheet: the content of a page sheet (PS.Sheet kind="page"): the coupons for one payment · title · onClose · none { on, onPick } ("Don’t use a coupon": a quiet option under every coupon) · children (PS.CouponOption each:
      save = what it takes off this payment, note = the payment it is on now, unavailable with its rule) */
   PS.RepayCouponSheet = function RepayCouponSheet(p) {
     return h(R.Fragment, null,
       h('div', { className: 'ps-sheet__head' },
         h('p', { className: 'ps-t-title-sm ps-grow ps-ellipsis' }, p.title), h(PS.Close, { onClick: p.onClose })),
       h('div', { className: 'ps-sheet__body' },
-        p.sub ? h('div', { className: 'ps-picker__intro' }, h('div', { className: 'ps-picker__loan' }, h('span', { className: 'ps-t-body-md ps-c-tertiary' }, p.sub.label),
-          h('span', { className: 'ps-t-label-md' }, p.sub.value))) : null,
         h('div', { className: 'ps-list' }, p.children, p.none ? h(PS.CouponOption, { key: 'none', quiet: true, value: 'Don’t use a coupon', state: p.none.on ? 'selected' : 'default', onPick: p.none.onPick }) : null)));
   };
 })();
