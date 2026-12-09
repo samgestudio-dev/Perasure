@@ -43,7 +43,9 @@
        frees theirs (RC.fill / RC.release) — a choice the user made stays */
     var S = APP.use(), list = dues(S), coupons = repayCoupons(), s = R.useState(null), cur = s[0];
     if (!cur) { var n0 = RC.defaultSelection(list, coupons); cur = { count: n0, binding: RC.assign(list.slice(0, n0), coupons) }; }
-    function toggle(i) { var n = i < cur.count ? i : i + 1; s[1]({ count: n, binding: RC.fill(RC.release(cur.binding, n, list), n, list, coupons) }); }
+    /* ticking adds a free coupon to the newly ticked payments only; unticking only frees coupons (spec: no other payment changes) */
+    function toggle(i) { var n = i < cur.count ? i : i + 1;
+      s[1]({ count: n, binding: n > cur.count ? RC.fill(cur.binding, n, list, coupons, cur.count) : RC.release(cur.binding, n, list) }); }
     function setBinding(b) { s[1]({ count: cur.count, binding: b }); }
     var tot = RC.totals(list, cur.count, cur.binding, coupons), total = tot.total;
     var late = list.filter(function (d) { return d.late; }), soon = list.filter(function (d) { return !d.late; }), body;
@@ -57,9 +59,13 @@
       if (d.today) return 'It\'s your due date. No penalty until ' + d.graceEnd;
       return 'Loan from ' + d.loanShort;
     }
-    /* the coupon line of a ticked payment (Per instalment; none without coupons at all) */
+    function openSheet(view) { APP.open('repaycoupons', { list: list, count: cur.count, binding: cur.binding, coupons: coupons, onChange: setBinding, view: view }); }
+    /* the coupon line of a ticked payment (none without coupons at all). Per instalment: applied / choose / none, opening this payment's
+       coupons. One sheet: only a payment with a coupon shows it (spec: a payment ticked for a coupon shows which), opening the Coupons sheet
+       at that payment */
     function couponLine(d, e) {
-      if (!coupons.length || repayUi() !== 'row') return null;
+      if (!coupons.length) return null;
+      if (repayUi() !== 'row') return e.coupon ? { state: 'applied', value: e.coupon.value + ' · ' + e.coupon.label, saved: e.save, onClick: function () { openSheet(d.id); } } : null;
       var open = function () { APP.open('repaycoupon', { due: d, binding: cur.binding, coupons: coupons, list: list, onPick: setBinding }); };
       if (e.coupon) return { state: 'applied', value: e.coupon.value + ' · ' + e.coupon.label, saved: e.save, onClick: open };
       /* tappable while any coupon fits — one on another payment can move here; the count is of the free ones */
@@ -83,7 +89,7 @@
     if (coupons.length && repayUi() === 'sheet') {
       var ticked = list.slice(0, cur.count), avail = coupons.filter(function (c) { return ticked.some(function (d) { return RC.fits(c, d); }); }).length;
       bar = h(PS.RepayCouponBar, { state: tot.count ? 'applied' : avail ? 'available' : 'none', count: tot.count || avail, saved: tot.saved,
-        onClick: function () { APP.open('repaycoupons', { list: list, count: cur.count, binding: cur.binding, coupons: coupons, onChange: setBinding }); } });
+        onClick: function () { openSheet(null); } });
     }
     return h(PS.Screen, { colBottom: list.length ? (bar ? 240 : 196) : 120, top: { flat: true, left: h(PS.Glass, { round: false }, 'Payment'), right: [APP.tune(), h(PS.Glass, { key: 'h', icon: 'headset', label: 'Contact us', onClick: APP.support })] },
       overlay: list.length && APP.signedIn() ? h(PS.PayDock, { tall: !!bar }, bar, h(PS.PayBar, { total: total, was: tot.saved ? tot.was : null, disabled: !total, onPay: function () { startPay(total); } })) : null }, body);
@@ -110,10 +116,11 @@
       couponOptions(d, q.binding, q.coupons, q.list, function (id) { rebind(q.binding, d, id, q.list, done); }));
   } });
 
-  /* The coupons sheet (One sheet): every ticked payment with its coupon; a payment opens its coupons (back returns), Use best goes back to the
+  /* The coupons sheet (One sheet): every ticked payment with its coupon; a payment opens its coupons (back returns; params.view opens the sheet
+     at one payment, from its card's coupon line), Use best goes back to the
      most taken off, Done closes. Each change reaches the Payment tab at once (params.onChange). */
   APP.sheet('repaycoupons', { kind: 'page', label: 'Coupons', render: function RepayCoupons(p) {
-    var q = p.params, ticked = q.list.slice(0, q.count), bs = R.useState(q.binding), b = bs[0], vs = R.useState(null), view = vs[0];
+    var q = p.params, ticked = q.list.slice(0, q.count), bs = R.useState(q.binding), b = bs[0], vs = R.useState(q.view || null), view = vs[0];
     function set(nb) { bs[1](nb); q.onChange(nb); }
     var best = RC.assign(ticked, q.coupons), d = view && byDue(q.list, view), content;
     function same(x, y) { var kx = Object.keys(x), ky = Object.keys(y); return kx.length === ky.length && kx.every(function (k) { return x[k] === y[k]; }); }

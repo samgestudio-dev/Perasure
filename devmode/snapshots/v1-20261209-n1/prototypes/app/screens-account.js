@@ -53,7 +53,7 @@
      after it, on its own date. The story: ID check and documents in September (the limit), a first loan of ₱3,000 taken and repaid in
      October, the temporary credit added on Nov 6, and the current loan (its date follows Tune → Loan).
      K0: the numbers the app opened with; a loan ordered since then (S.order) is one more line on top */
-  var K0 = Object.assign({}, CS.credit), CUR = CS.current, m0 = function (n) { return money(n, 0); }, HELD = CUR && !/^(active|overdue)$/.test(CUR.state);
+  var K0 = Object.assign({}, CS.credit), CUR = CS.current, m0 = function (n) { return money(n, 0); }, HELD = CUR && !/^(active|today|overdue|penalty)$/.test(CUR.state);
   var CUR_AFTER = CUR ? (HELD ? K0.total : K0.limit) - CUR.amount : 0;      /* a loan taken before Nov 6 was taken before the temporary credit */
   var ACT0 = (CUR ? [{ icon: 'money-out', title: HELD ? 'Loan in review' : 'Loan approved', sub: m0(CUR.amount) + (HELD ? ' is held for this loan' : ' was used for this loan'), amount: '- ' + m0(CUR.amount),
       date: CUR.date + (HELD ? ', 09:30' : ', 14:05'), nv: m0(CUR_AFTER) }] : []).concat([
