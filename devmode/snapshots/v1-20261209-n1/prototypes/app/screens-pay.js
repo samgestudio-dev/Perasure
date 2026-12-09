@@ -54,7 +54,8 @@
       if (d.today) return 'It\'s your due date. No penalty until ' + d.graceEnd;
       return 'Loan from ' + d.loanShort;
     }
-    /* the coupon line of a ticked payment (none without coupons at all): applied / choose / none, opening this payment's coupons */
+    /* the coupon line of a ticked payment: applied / choose / none (coupons, but none fits: muted, no tap), opening this payment's coupons.
+       No coupons at all: no line (owner 2026-12-09) */
     function couponLine(d, e) {
       if (!coupons.length) return null;
       var open = function () { APP.open('repaycoupon', { due: d, binding: cur.binding, coupons: coupons, list: list, onPick: setBinding }); };
