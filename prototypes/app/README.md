@@ -12,6 +12,7 @@ The whole app in one prototype. Figma: file `barda5NcnFzxG7CHtISKsW`, page `38:1
 | --- | --- |
 | `app.js` | the store, the page stack, sheets, the made-up network (`APP.useLoad`, `APP.run`), page helpers |
 | `data.js`, `coupons-data.js` | sample data; coupon rules and loan pricing (the coupon system's model) |
+| `repay-coupons-data.js` | repayment coupons (`RC`): which coupon fits which payment and why not, what it takes off, the best allocation, the default ticked payments, totals (spec `docs/superpowers/specs/2026-12-09-repayment-coupon-design.md`; tests `tools/tests/repay-coupons.test.mjs`) |
 | `screens-auth.js` | opening, log in, sending code, verification code, permissions |
 | `screens-home.js` | the tab pages; Home in every account state |
 | `screens-loan.js` | amount keypad, loan detail with coupons, coupon sheets, withdrawal method, bank search, coupon centre, loan application status |
@@ -25,7 +26,7 @@ The whole app in one prototype. Figma: file `barda5NcnFzxG7CHtISKsW`, page `38:1
 ## Tune
 
 Account (credit ready, logged out, new, in review, documents needed, not approved, expired, on hold) · Loan (none, in review,
-repaying, overdue, transfer failed) · Coupons (six, one, none) · Credit limit increase when the app opens · Network (normal, slow,
+repaying, overdue, overdue with penalty, transfer failed) · Coupons (six, one, none) · **Repayment coupons** (three, one, six, none, none usable) · **Repayment coupon UI** (a line on each payment · one line in the dock) · Credit limit increase when the app opens · Network (normal, slow,
 fails once) · Verification code (correct, wrong first, SMS fails first) · ID check · Selfie check · Inbox · Ask for a rating ·
 Progressive blur (off by default, owner) · **Screen fit** (capped zoom 1.15× by default · capped zoom through rem · 1:1 · full zoom) · **Text size** (System — the
 phone's setting — or 85 / 100 / 115 / 130 / 150 / 200 % for checking; see "Sizes and text size").
@@ -160,7 +161,7 @@ except two switches:
 
 Every page and sheet that is built was laid over its Figma frame (Figma | app | difference) and corrected: log in, verification code
 (box states), sending code, permissions, home in every state (with the penalty explainer), amount keypad, loan detail, withdrawal
-method and bank search, verification sheet, loan application status (in review, failed), Payment tab (list, empty, signed out),
+method and bank search, verification sheet, loan application status (in review, failed), Payment tab (list, empty, signed out; repayment coupons are not in Figma yet — built to the spec),
 payment detail, anti-scam cards, how-to-pay sheet, pay page (app, number, QR), Account tab (signed in, signed out), log out, credit
 limit hub, credit history (both tabs), contact us, about, SEC and BIR registration, manage account, delete account and its sheets,
 inbox and message, loan history, loan record, cancel a loan, rating sheets, the fallback page; and in round 5 the application
@@ -190,7 +191,7 @@ pixel against the screen it came from: `apply.js` (`PageHead`, `PageHero`, `IdCa
 `FileList`, `SearchSheet`, `BankList`, `PlacePicker`, `EstimateCard`, `Article`, `Feedback`, `RelatedLinks`), `layout.js` (`SheetHead`,
 `ButtonRow`, `Confirm`, `BottomBar` `note` / `consent`), `feedback.js` (`Splash`, `SendingCard`, `Fallback`), `form.js` (`OtpForm`,
 `ReasonList`), `loan.js` (`OrderHead`, `OrderStatus`, `PlanRows`, `AmountEntry`), `pay.js` (`PenaltyInfo`, `ScamTips`, `GuestPay`,
-`PayDock`, `Accordion` `icon`), `account.js` (`GuestProfile`, `AboutHead`, `FooterMark`, `RegCard`, `Message`, `Rating`), `list.js`
+`PayDock` (`tall`), `Accordion` `icon`, `RepayCouponBar`, `RepayCouponSheet`, `RepayCouponPlan`, `Installment` `coupon`), `account.js` (`GuestProfile`, `AboutHead`, `FooterMark`, `RegCard`, `Message`, `Rating`), `list.js`
 (`Bullets`, `LinkList` `tall`), `core.js` (`TextLink`, `InfoButton`, `SectionLabel`, `Glass` `size: 'lg'`), `coupon.js` (`Tabs`
 `spaced`). Sheets that need their own padding take a class from ps-ui.css: `ps-idres`, `ps-confirm`, `ps-rating`, `ps-scams`,
 `ps-sheet--white`, `ps-sheet--inset`.

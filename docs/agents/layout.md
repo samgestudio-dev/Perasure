@@ -35,6 +35,7 @@ tokens/                    versioned design tokens from the Figma design system 
 tokens-rem/                the same length tokens in rem (tokens-rem.css), MADE by tools/rem-tokens.py from tokens/tokens.css
                            (stamp.py runs it) — never edit it or the token files by hand; used by the app and shared/ps-ui
 tools/figma-tokens/        Figma side of the token pipeline: core.js (export + digest) and the export plugin
+tools/tests/               node --test tools/tests/*.test.mjs — data-model tests run in a vm (load.mjs loads the app's data scripts); e.g. repayment coupons
 .github/workflows/tokens.yml  applies exports dropped in tokens/inbox/, tags tokens-v<version>, checks generated files
 .github/workflows/devmode.yml tags each Dev Mode snapshot's commit devmode-<id>
 .github/workflows/devmode-visual.yml  the Dev Mode visual check on every push (tools/devmode-visual.mjs) → branch devmode-visual

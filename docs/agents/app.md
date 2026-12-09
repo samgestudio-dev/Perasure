@@ -63,6 +63,13 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   typed into a screen. Temporary credit is not a limit-increase coupon (that raises what one loan may borrow). Not in Tune, except the
   Temporary credit on / off switch (and Loan "No loan" → nothing used). Ordering takes the amount out of the available credit (`CS.take`).
   Table: `prototypes/app/README.md` → "One set of numbers".
+- **Repayment coupons** (owner, 2026-12-09; spec `docs/superpowers/specs/2026-12-09-repayment-coupon-design.md`): the rules live in
+  `prototypes/app/repay-coupons-data.js` (`RC`, tested by `tools/tests/repay-coupons.test.mjs`) — never in a screen. One coupon per payment,
+  as many coupons as ticked payments at most; amount and percent coupons come off interest + service fee only (never the principal), late-fee
+  coupons off a charged penalty; a coupon is used up only when the payment goes through (`RC.redeem`). Payments are paid in order: what is
+  ticked is always the first N. The Payment tab ticks as many as `RC.defaultSelection` gives and places coupons with `RC.assign`; ticking more
+  fills the new ones (`RC.fill`), unticking frees theirs (`RC.release`). Tune → Repayment coupon UI switches between a line on each payment
+  and one line in the dock; both use the same `RC` calls.
 - **What the Withdraw demo covers is the demo as on GitHub** (owner) — home card, sheet, amount entry, morph, the order page's blocks
   (order details, borrower protection and its Protected / Add button, withdrawal method, agreement + nudge), look and copy — apart from new
   features (the coupons section, its Discount row) and the numbers. Host it, never re-make it: `withdraw-host.js` patches only sample data

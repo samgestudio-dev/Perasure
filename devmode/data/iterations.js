@@ -15,6 +15,26 @@
    The page ids are devmode/data/pages.js's; the component names are PS.<Name> without "PS.". */
 window.DM_ITERATIONS = [
   {
+    id: 'v1-20261209-n1', label: 'v1 · 2026-12-09 · 无 Jira 单号', major: 1, date: '2026-12-09', jira: null,
+    title: { zh: '还款页新增还款券：按券数自动勾期次并最优分配，两种改券方式', en: 'Repayment coupons on the Payment tab: coupons tick payments and go where they save most, two ways to change them' },
+    summary: { zh: '还款时可以用还款券：一张券绑一期、一期最多一张；固定减免和百分比券只减利息 + 服务费（减到 0 为止，不碰本金），减罚息 / 免罚息券只减已产生的罚息；支付成功才核销。进入还款页时先勾原默认期次（全部逾期 + 第一期），再按券数往后多勾——每多勾的一期都必须真的分到券；券按总抵扣最大分配。取消勾选会连带取消之后的期次并释放券（必须按顺序还）。改券有两种方式（Tune → Repayment coupon UI）：每期卡片上一行券，或还款栏上方一个统一入口。Tune 新增 Repayment coupons（0 / 1 / 3 / 6 / 都不能用）和 Loan → Overdue with penalty（第 1 期逾期 18 天已罚息）。',
+      en: 'You can now use repayment coupons when you pay: one coupon per payment. Amount and percent coupons come off interest and service fee only (never below 0, never the principal); late-fee coupons come off a charged penalty. A coupon is used up only when the payment goes through. The Payment tab ticks the usual payments (every overdue one, at least the first), then one more for each coupon that would land on it, and puts each coupon where it saves the most. Payments are paid in order: unticking one unticks the later ones and frees their coupons. Two ways to change coupons (Tune → Repayment coupon UI): a coupon line on each ticked payment, or one coupon line above the total. Tune also gains Repayment coupons (0 / 1 / 3 / 6 / none usable) and Loan → Overdue with penalty.' },
+    changes: [
+      { type: 'ui', action: 'edit', pages: ['payment'], components: ['Installment', 'PayDock'],
+        title: { zh: '还款页：按顺序勾选 + 自动分配还款券', en: 'Payment tab: payments in order, coupons placed for you' },
+        detail: { zh: '勾选：以前可任意勾任意期 → 现在只能从第一期连续勾（勾第 k 期带上前面，取消第 k 期连带后面）。默认勾选：全部逾期 + 第一期 → 再按券数往后多勾（多勾的每期都能分到券）。卡片金额 = 期次金额 + 罚息 − 券抵扣；总额旁显示原价划线。Installment 新增 coupon 属性（applied / pick / none 三态，绿色 bg/success-subtle、品牌色、禁用色）；PayDock 新增 tall（多一行 2.75rem）。',
+          en: 'Ticking: any payment before → now only from the first, in order (ticking one ticks the earlier ones, unticking one unticks the later ones). Default: every overdue payment and the first → then one more per coupon that lands on it. A card shows its amount + penalty − coupon; the total shows the old total struck through. Installment gains coupon (applied / pick / none: bg/success-subtle green, accent, disabled); PayDock gains tall (one more 2.75rem line).' } },
+      { type: 'ui', action: 'add', pages: ['repaycoupon', 'repaycoupons'], components: ['RepayCouponBar', 'RepayCouponSheet', 'RepayCouponPlan', 'CouponOption'],
+        title: { zh: '两种改券方式：单期选券 / 统一入口', en: 'Two ways to change coupons: per payment / one sheet' },
+        detail: { zh: '每期一行券：点券行 → 单期选券页（能用的在前，显示这一期能减多少；已在别的期次上的写明「On your … payment」，选了就挪过来并 toast；不能用的置灰写原因；可选「Don’t use a coupon」）。统一入口：还款栏上方券行（已用几张 · 共减多少）→ 券列表页（每个勾选的期次一行，点进去换券，Use best 回到最优，Done 关闭）。CouponOption 新增 save、note，label 可省略；借款券选择页不变。',
+          en: 'Per instalment: tap the coupon line → that payment’s coupons (usable first, with what each takes off; one on another payment says “On your … payment” and moves here with a toast; unusable ones greyed with why; “Don’t use a coupon”). One sheet: the coupon line above the total (how many on · how much off) → a sheet with a row per ticked payment; tap one to change it, Use best goes back to the most saved, Done closes. CouponOption gains save and note, label is optional; the loan coupon picker is unchanged.' } },
+      { type: 'ui', action: 'edit', pages: ['paydetail', 'home'], components: [],
+        title: { zh: '还款明细多一行 Repayment coupon；新增「逾期已罚息」状态', en: 'Payment detail gains Repayment coupon; new Overdue with penalty state' },
+        detail: { zh: '还款明细：Payment amount 为抵扣后金额，多一行 Repayment coupon −₱xx（和借款券的 Coupon 行分开）。Tune → Loan 新增 Overdue with penalty：借款 33 天前，第 1 期逾期 18 天、罚息 ₱62.50，第 2 期逾期 3 天；首页逾期卡片在已罚息时不再显示「Last day to pay without a penalty」提示。',
+          en: 'Payment detail: Payment amount is after the coupon, and a Repayment coupon −₱xx row joins (apart from the loan’s Coupon row). Tune → Loan gains Overdue with penalty: taken 33 days ago, first payment 18 days late with a ₱62.50 penalty, second 3 days late; once the penalty is charged, home’s overdue card drops the “Last day to pay without a penalty” notice.' } }
+    ]
+  },
+  {
     id: 'v1-20261130-n1', label: 'v1 · 2026-11-30 · 无 Jira 单号', major: 1, date: '2026-11-30', jira: null,
     title: { zh: '换绑卡成功页：沿用 Submitting loan 动画，换文案，结束后回到借款页', en: 'Change bank card: Submitting loan’s animation with its own lines, then back to the loan page' },
     summary: { zh: '换绑银行卡（自拍上传通过后）新增一个成功页动画：直接用 Submitting loan 的金币和逐字文字动画，只换三行文案并加快前两步（各约 2 秒），对勾出现后自动回到借款页继续下单，顶部 toast 提示新的收款账户。新组件 CardRebind；OrderSubmit 多一个 lastHoldMs（最后一行单独的停留时长），默认行为不变。',
