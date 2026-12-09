@@ -148,7 +148,7 @@ except two switches:
 | Temporary credit left | temporary − used = ₱5,000: **the temporary credit is used first** (owner) | home card (legend, green part of the bar, ⓘ tooltip); the partly-used intro counts the available amount up by it |
 | Available | total − used = ₱45,000 | home card, hub, Account, the most that can be typed on the amount entry |
 | Limit-increase coupon | +₱5,000 / +₱3,000 / +₱2,000 — not credit: it raises what **one loan** may borrow, and only on the order page once it is ticked there (owner) — never on home or the amount entry | order page, coupon pages |
-| The current loan | ₱5,000, 4 terms, with the 25% first-payment coupon; taken 10 days ago (repaying), 18 days ago (overdue: first payment 3 days late, the last day without a penalty) or today (in review / transfer failed) | home payment card, Payment tab, payment detail, pay page, loan application page, "Your loan has been sent" message, "Used" coupons, credit history |
+| The current loan | ₱5,000, 4 terms, with the 25% first-payment coupon; taken 10 days ago (repaying), 18 days ago (overdue: first payment 3 days late, the last day without a penalty), 33 days ago (overdue with penalty: first payment 18 days late with its ₱62.50 penalty, second 3 days late) or today (in review / transfer failed) | home payment card, Payment tab, payment detail, pay page, loan application page, "Your loan has been sent" message, "Used" coupons, credit history |
 
 - Ordering a loan in the app takes its amount out of the available credit at once (`CS.take`): home card, hub, Account, credit
   history (a "Loan in review" line) and the next order's limit follow. The loan being repaid stays (`APP.S.repay`).

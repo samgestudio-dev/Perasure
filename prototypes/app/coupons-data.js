@@ -91,11 +91,11 @@ window.CS = (function () {
   /* ---- the current loan: the one whose principal is the used credit. The home payment card, the Payment tab, the payment detail, the loan
      application page, the credit history and the messages all read it, so they speak of the same loan.
      Tune → Loan: repaying (taken 10 days ago: first payment in 5 days) · overdue (taken 18 days ago: the first payment is 3 days late, the last
-     day without a penalty) · in review / transfer failed (applied today). It used the 25% first‑payment coupon (u1 in "used"). ---- */
+     day without a penalty) · overdue with penalty (taken 33 days ago: the first payment 18 days late with its penalty, the second 3 days late) · in review / transfer failed (applied today). It used the 25% first‑payment coupon (u1 in "used"). ---- */
   function fmt(d, long) { return d.toLocaleDateString('en-US', { month: long ? 'long' : 'short', day: 'numeric', year: 'numeric' }); }
   var current = (function () {
     if (!NUM.used) return null;
-    var st = String(TUNE.loan || 'active'), DAY = 864e5, term = 4, amount = NUM.used, ago = st === 'overdue' ? 18 : st === 'today' ? loan.days : st === 'active' ? 10 : 0;   /* today: the first payment falls due today */
+    var st = String(TUNE.loan || 'active'), DAY = 864e5, term = 4, amount = NUM.used, ago = st === 'penalty' ? 33 : st === 'overdue' ? 18 : st === 'today' ? loan.days : st === 'active' ? 10 : 0;   /* today: the first payment falls due today · penalty: the first payment 18 days late (penalty charged), the second 3 days late */
     var start = new Date(loan.start.getTime() - ago * DAY), c = calc(amount, term, ALL[0], null), dues = [];
     for (var k = 1; k <= term; k++) {
       var d = new Date(start.getTime() + k * loan.days * DAY), left = Math.round((d - loan.start) / DAY), late = left < 0 ? -left : 0, off = k === 1 ? c.save : 0;

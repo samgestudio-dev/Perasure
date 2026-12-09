@@ -33,7 +33,7 @@
   }
   function paymentCard(S) {
     if (S.repay === 'overdue') { var o = AD.overdue; return h(PS.PaymentCard, { key: 'pay', amount: o.amount, was: o.was, due: o.due, badge: o.badge, stage: 'overdue', onPay: pay,
-      notice: { title: o.notice.title, body: o.notice.body, onHelp: showPenalty } }); }
+      notice: o.notice ? { title: o.notice.title, body: o.notice.body, onHelp: showPenalty } : null }); }   /* no notice once the penalty is charged */
     if (AD.payment && (S.repay === 'active' || S.user === 'hold')) { var p = AD.payment; return h(PS.PaymentCard, { key: 'pay', amount: p.amount, was: p.was, due: p.due, badge: p.badge, stage: p.stage, onPay: pay }); }
     return null;
   }

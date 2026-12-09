@@ -25,7 +25,8 @@ window.AD = (function () {
     /* repayments (Tune → Loan: Repaying / Overdue): the current loan's payments (coupons-data.js → current), so they agree with the used credit */
     payment: d0 ? { amount: d0.amount, was: null, due: d0.dueShort, badge: d0.badge || 'Overdue · ' + d0.late + ' days', stage: d0.today ? 'today' : 'upcoming' } : null,
     overdue: d0 ? { amount: d0.amount + d0.penalty, was: null, due: d0.dueShort, badge: 'Overdue · ' + d0.late + ' days', penalty: cur.penalty,
-      notice: { title: 'Last day to pay without a penalty', body: 'Pay by 11:59 PM today to avoid a ' + money(cur.penalty) + ' penalty on ' + cur.penaltyDate + '.' } } : null,
+      /* the notice is about avoiding the penalty: none once it is charged (Tune → Loan: Overdue with penalty) */
+      notice: d0.penalty ? null : { title: 'Last day to pay without a penalty', body: 'Pay by 11:59 PM today to avoid a ' + money(cur.penalty) + ' penalty on ' + cur.penaltyDate + '.' } } : null,
     penalties: [['Days 1-3', 'No penalty, but your payment is overdue.'], ['Day 4', '5% of the unpaid principal for each installment.'], ['Every 30 days', 'Another 5% on the principal that’s still unpaid.']],
     dues: due,
     payNo: 'PH0000351234567',
