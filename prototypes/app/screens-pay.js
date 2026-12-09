@@ -6,15 +6,46 @@
   var R = window.React, PS = window.PS, APP = window.APP, AD = window.AD, CS = window.CS, h = R.createElement, m = PS.m, money = PS.money;
 
   function dues(S) { return S.repay ? AD.dues : []; }      /* the current loan's payments that are still to make */
+  /* ---- repayment coupons (repay-coupons-data.js → RC; spec docs/superpowers/specs/2026-12-09-repayment-coupon-design.md): Tune → Repayment
+     coupons picks the set, Tune → Repayment coupon UI the way to change them: a line on each ticked payment, or one line in the dock ---- */
+  var T = window.PS_TUNE || {}, RC = window.RC;
+  function repayCoupons() { return RC.coupons(T.repayCoupons); }
+  function repayUi() { return String(T.repayUi || 'row'); }
+  function short(d) { return d.dueShort.replace(/, \d{4}$/, ''); }     /* 'Nov 24' */
+  function byDue(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }
+  /* the coupons for one payment, as picker options: the ones that fit first (most taken off first), then the ones that don't, with why */
+  function couponOptions(d, binding, coupons, list, pick) {
+    var rows = coupons.map(function (c) { return { c: c, why: RC.why(c, d), save: RC.save(c, d) }; });
+    rows.sort(function (a, b) { return (a.why ? 1 : 0) - (b.why ? 1 : 0) || b.save - a.save || (a.c.expiresAt || 0) - (b.c.expiresAt || 0); });
+    return rows.map(function (r) {
+      var c = r.c, other = null;
+      Object.keys(binding).forEach(function (k) { if (k !== d.id && binding[k] === c.id) other = byDue(list, k); });
+      return h(PS.CouponOption, { key: c.id, value: c.value, label: c.label, expiresAt: c.expiresAt, rule: r.why,
+        state: r.why ? 'unavailable' : binding[d.id] === c.id ? 'selected' : 'default',
+        save: r.why ? null : '−' + money(r.save), note: !r.why && other ? 'On your ' + short(other) + ' payment' : null,
+        onPick: r.why ? undefined : function () { pick(c.id); } });
+    });
+  }
+  /* bind one coupon (null: none) and say so when it came off another payment */
+  function rebind(binding, d, id, list, done) {
+    var r = RC.bind(binding, d.id, id);
+    done(r.binding);
+    if (r.movedFrom) APP.say('Moved the coupon from your ' + short(byDue(list, r.movedFrom)) + ' payment.');
+  }
   function startPay(total) {
     var next = function () { APP.open('paymethods', { total: total }); };
     if (!APP.S.seenScam) APP.open('scams', { then: next }); else next();
   }
 
   APP.tabs.payment = function Payment() {
-    var S = APP.use(), list = dues(S), s = R.useState(null), sel = s[0] || list.filter(function (d, i) { return d.late || i === 0; }).map(function (d) { return d.id; });
-    function toggle(id) { s[1](sel.indexOf(id) >= 0 ? sel.filter(function (x) { return x !== id; }) : sel.concat([id])); }
-    var total = list.filter(function (d) { return sel.indexOf(d.id) >= 0; }).reduce(function (a, d) { return a + d.amount + (d.penalty || 0); }, 0);
+    /* payments are paid in order: what is ticked is always the first `count` (owner 2026-12-09). By default as many as there are coupons that
+       get a payment (RC.defaultSelection), each with the coupon that takes off the most; ticking more gives the new ones a free coupon, unticking
+       frees theirs (RC.fill / RC.release) — a choice the user made stays */
+    var S = APP.use(), list = dues(S), coupons = repayCoupons(), s = R.useState(null), cur = s[0];
+    if (!cur) { var n0 = RC.defaultSelection(list, coupons); cur = { count: n0, binding: RC.assign(list.slice(0, n0), coupons) }; }
+    function toggle(i) { var n = i < cur.count ? i : i + 1; s[1]({ count: n, binding: RC.fill(RC.release(cur.binding, n, list), n, list, coupons) }); }
+    function setBinding(b) { s[1]({ count: cur.count, binding: b }); }
+    var tot = RC.totals(list, cur.count, cur.binding, coupons), total = tot.total;
     var late = list.filter(function (d) { return d.late; }), soon = list.filter(function (d) { return !d.late; }), body;
     /* the card's footer line, by stage (owner, 2026-11-23): before the due date the loan's date; on the due date the last day without a penalty;
        1–2 days late "pay now"; on the last day without a penalty "pay by 11:59 PM"; after it, the penalty included */
@@ -26,10 +57,20 @@
       if (d.today) return 'It\'s your due date. No penalty until ' + d.graceEnd;
       return 'Loan from ' + d.loanShort;
     }
+    /* the coupon line of a ticked payment (Per instalment; none without coupons at all) */
+    function couponLine(d, e) {
+      if (!coupons.length || repayUi() !== 'row') return null;
+      var open = function () { APP.open('repaycoupon', { due: d, binding: cur.binding, coupons: coupons, list: list, onPick: setBinding }); };
+      if (e.coupon) return { state: 'applied', value: e.coupon.value + ' · ' + e.coupon.label, saved: e.save, onClick: open };
+      /* tappable while any coupon fits — one on another payment can move here; the count is of the free ones */
+      var free = RC.freeFor(d, cur.binding, coupons).length, fits = coupons.some(function (c) { return RC.fits(c, d); });
+      return fits ? { state: 'pick', count: free, onClick: open } : { state: 'none' };
+    }
     function card(d) {
-      return h(PS.Installment, { key: d.id, month: d.month, day: d.day, amount: d.amount + (d.penalty || 0), tone: d.late ? 'negative' : d.today ? 'brand' : 'default', on: sel.indexOf(d.id) >= 0, onToggle: function () { toggle(d.id); },
-        sub: d.late ? 'Overdue ' + d.late + ' day' + (d.late === 1 ? '' : 's') : d.badge, note: note(d), noteIcon: d.late ? 'info' : 'order',
-        onDetail: function () { APP.open('paydetail', { id: d.id }); } });
+      var i = list.indexOf(d), on = i < cur.count, e = RC.each(d, on ? cur.binding : {}, coupons);
+      return h(PS.Installment, { key: d.id, month: d.month, day: d.day, amount: e.total, tone: d.late ? 'negative' : d.today ? 'brand' : 'default', on: on, onToggle: function () { toggle(i); },
+        sub: d.late ? 'Overdue ' + d.late + ' day' + (d.late === 1 ? '' : 's') : d.badge, note: note(d), noteIcon: d.late ? 'info' : 'order', coupon: on ? couponLine(d, e) : null,
+        onDetail: function () { APP.open('paydetail', { id: d.id, coupon: on ? e.coupon : null, save: on ? e.save : 0 }); } });
     }
     if (!APP.signedIn()) body = h(PS.GuestPay, { onLogin: function () { APP.go('login'); } });
     else body = h(APP.Loaded, { k: 'payment', className: list.length ? 'app-stack-20' : null }, list.length ? [
@@ -38,7 +79,7 @@
         soon.length ? h('div', { key: 'u', className: 'app-stack-8' }, h(PS.SectionLabel, null, 'UPCOMING'), h('div', { className: 'app-stack-12' }, soon.map(card))) : null]
       : h(PS.EmptyState, { title: 'Nothing to repay right now', body: 'Your upcoming repayments will appear here.', page: true }));
     return h(PS.Screen, { colBottom: list.length ? 196 : 120, top: { flat: true, left: h(PS.Glass, { round: false }, 'Payment'), right: [APP.tune(), h(PS.Glass, { key: 'h', icon: 'headset', label: 'Contact us', onClick: APP.support })] },
-      overlay: list.length && APP.signedIn() ? h(PS.PayDock, null, h(PS.PayBar, { total: total, disabled: !total, onPay: function () { startPay(total); } })) : null }, body);
+      overlay: list.length && APP.signedIn() ? h(PS.PayDock, null, h(PS.PayBar, { total: total, was: tot.saved ? tot.was : null, disabled: !total, onPay: function () { startPay(total); } })) : null }, body);
   };
 
   /* Payment detail: what one repayment is made of */
@@ -46,10 +87,20 @@
     var d = AD.dues.filter(function (x) { return x.id === p.params.id; })[0] || AD.dues[0];
     return h(R.Fragment, null,
       h(PS.SheetHead, { title: 'Payment detail', type: 'ps-t-title-16', onClose: APP.close }),
-      h(PS.Card, { className: 'ps-details' }, h(PS.Rows, { rows: [{ label: 'Payment amount', value: money(d.amount + (d.penalty || 0)) }, { label: 'Instalment due date', value: d.due }, { label: 'Loan date', value: d.loanDate },
-        { label: 'Coupon', value: d.coupon ? '-' + money(d.coupon) : null, tone: 'positive' }, { label: 'Interest', value: money(d.interest) }, { label: 'Late payment fee', value: money(d.penalty || 0) },
+      h(PS.Card, { className: 'ps-details' }, h(PS.Rows, { rows: [{ label: 'Payment amount', value: money(d.amount + (d.penalty || 0) - (p.params.save || 0)) }, { label: 'Instalment due date', value: d.due }, { label: 'Loan date', value: d.loanDate },
+        { label: 'Coupon', value: d.coupon ? '-' + money(d.coupon) : null, tone: 'positive' }, { label: 'Repayment coupon', value: p.params.save ? '-' + money(p.params.save) : null, tone: 'positive' },
+        { label: 'Interest', value: money(d.interest) }, { label: 'Late payment fee', value: money(d.penalty || 0) },
         { label: 'Overdue', value: h(PS.InfoButton, { onClick: function (e) { APP.showPenalty(e.currentTarget.lastChild); } }, (d.late || 0) + ' days') }]
         .filter(function (r) { return r.value != null; }) })));
+  } });
+
+  /* The coupons for one payment (Per instalment): pick one, or none; a coupon on another payment moves here */
+  APP.sheet('repaycoupon', { kind: 'page', label: 'Choose a coupon', render: function RepayCoupon(p) {
+    var q = p.params, d = q.due;
+    function done(b) { q.onPick(b); APP.close(); }
+    return h(PS.RepayCouponSheet, { title: 'Coupon for your ' + short(d) + ' payment', sub: { label: short(d) + ' payment', value: money(d.amount + (d.penalty || 0)) }, onClose: APP.close,
+      none: { on: !q.binding[d.id], onPick: function () { rebind(q.binding, d, null, q.list, done); } } },
+      couponOptions(d, q.binding, q.coupons, q.list, function (id) { rebind(q.binding, d, id, q.list, done); }));
   } });
 
   /* Anti-scam: three cards, once before the first payment (and from the strip) */

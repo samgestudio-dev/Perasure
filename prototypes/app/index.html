@@ -26,6 +26,7 @@ PSTune.setup({ key: 'perasure.app.tune',
     { key: 'temp', label: 'Temporary credit', desc: '₱10,000 until Nov 20.', options: [[1, 'On'], [0, 'Off']], def: 1 },
     { key: 'intro', label: 'Credit limit increase when the app opens', desc: 'Needs temporary credit.', options: [[0, 'Off'], [1, 'On']], def: 0 },
     { key: 'coupons', label: 'Coupons you have', options: [['6', 'Six'], ['1', 'One'], ['0', 'None']], def: '6' },
+    { key: 'repayUi', label: 'Repayment coupon UI', desc: 'How to change a payment’s coupon.', options: [['row', 'Per instalment'], ['sheet', 'One sheet']], def: 'row' },
     { key: 'repayCoupons', label: 'Repayment coupons', desc: 'Coupons that take money off a payment. “Only ones you can’t use”: none fits while Repaying.', options: [['3', 'Three'], ['1', 'One'], ['6', 'Six'], ['0', 'None'], ['bad', 'Only ones you can’t use']], def: '3' },
 
     { heading: 'Checks and messages', lock: true },
