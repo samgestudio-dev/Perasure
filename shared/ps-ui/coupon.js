@@ -126,14 +126,19 @@
      Best + the round mark on the right. value ('25% OFF') · label ('First‑payment interest') · best · expiresAt (ms) · rule (the coupon's condition,
      shown under a line when it can't be used) · state default | selected | unavailable · onPick.
      Picking gives the card a 1 px brand line inside (DS 10842:29606, drawn over the strip too), the default shadow and the mark (150 ms). A coupon with less than a day left shows the countdown strip under the card (owner: only
-     then, and only this way). */
+     then, and only this way).
+     Repayment coupons also pass save ('−₱50.00': what it takes off this payment, green, before the mark) · note (a line under the label:
+     'On your Jan 30 payment'); label may be left out ("Don’t use a coupon"). */
   PS.CouponOption = function CouponOption(p) {
     var st = p.state || 'default', on = st === 'selected', off = st === 'unavailable', left = p.expiresAt ? p.expiresAt - Date.now() : 0, soon = left > 0 && left <= 86400000;
     return h(m.button, Object.assign({ type: 'button', className: PS.cx('ps-copt', on && 'is-on', off && 'is-off', p.className), 'aria-pressed': on, 'aria-disabled': off || undefined, onClick: p.onPick }, PS.press()),
       h('span', { className: 'ps-copt__card' },
         h('span', { className: 'ps-copt__top' },
-          h('span', { className: 'ps-copt__text' }, h('span', { className: 'ps-copt__value ps-ellipsis' }, h(PS.Peso, null, p.value)), h('span', { className: 'ps-t-caption-sm ps-copt__label ps-ellipsis' }, p.label)),
+          h('span', { className: 'ps-copt__text' }, h('span', { className: 'ps-copt__value ps-ellipsis' }, h(PS.Peso, null, p.value)),
+            p.label ? h('span', { className: 'ps-t-caption-sm ps-copt__label ps-ellipsis' }, p.label) : null,
+            p.note ? h('span', { className: 'ps-t-caption-sm ps-c-brand ps-ellipsis' }, p.note) : null),
           p.best && !off ? h(PS.Tag, { tone: 'best' }, 'Best') : null,
+          p.save && !off ? h('span', { className: 'ps-t-label-sm ps-c-positive ps-nowrap' }, p.save) : null,
           off ? h('span', { className: 'ps-t-label-sm ps-c-disabled' }, 'Unavailable') : h('span', { className: 'ps-copt__pick' }, h(PS.Check, { on: on }))),
         off && p.rule ? h('span', { className: 'ps-copt__rule' }, h(PS.Divider), h('span', { className: 'ps-t-caption-sm ps-c-secondary' }, p.rule)) : null,
         soon ? h('span', { className: 'ps-copt__strip ps-t-caption-sm' }, h(PS.Icon, { name: 'clock', size: 16, color: 'countdown' }), h(PS.Countdown, { to: p.expiresAt })) : null));
