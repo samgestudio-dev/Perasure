@@ -470,6 +470,8 @@ button.ps-ticket { display: block; width: 100%; text-align: left; }
 .ps-copt__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-gap-2xs); }
 .ps-copt__value { font: var(--font-weight-semi-bold) var(--font-size-16)/var(--font-line-height-24) var(--font-family-body); color: var(--fg-default); }
 .ps-copt__label { color: var(--fg-subtle); }
+.ps-copt--quiet .ps-copt__top { min-height: 3.25rem; padding-top: var(--spacing-gap-sm); padding-bottom: var(--spacing-gap-sm); }   /* quiet: "Don’t use a coupon", a step weaker (owner 2026-12-09) */
+.ps-copt--quiet .ps-copt__value { font: var(--font-weight-medium) var(--font-size-label-md)/var(--font-line-height-label-md) var(--font-family-label); color: var(--fg-muted); }
 .ps-copt.is-off .ps-copt__value, .ps-copt.is-off .ps-copt__label { color: var(--fg-disabled); }
 .ps-copt .ps-tag--best { height: 1.5rem; padding: var(--spacing-4) var(--spacing-12); border-radius: var(--radius-12); font: var(--font-weight-semi-bold) var(--font-size-label-sm)/var(--font-line-height-label-sm) var(--font-family-label); }
 .ps-copt__pick { flex: none; height: 1.75rem; display: flex; align-items: center; }
