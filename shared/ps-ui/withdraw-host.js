@@ -103,11 +103,11 @@
       /* a host value: data may be a function of the sheet; a tap (on…) is passed as it is */
       hv(name, fb) { var v = this.opt(name); if (v == null) return fb === undefined ? null : fb; return typeof v === 'function' && name.slice(0, 2) !== 'on' ? v(this) : v; }
       maxH() { return Math.max(5, Math.round((this.opt('max') || 50000) / 100)); }
-      /* the slider's right end (host.maxLabel(sheet, text, style, extra): e.g. the raised limit of a coupon) and the max the knob is drawn
+      /* the slider's right end (host.maxLabel(sheet, text, style, extra) draws it another way) and the max the knob is drawn
          against — while glide() runs it moves with the knob instead of jumping */
       maxShownH() { return this._maxShown != null ? this._maxShown / 100 : this.maxH(); }
       maxLabel(style, extra) { var t = this.money(this.maxH() * 100, 0), f = this.opt('maxLabel'); return f ? f(this, t, style, extra) : this.sp(t, style, extra); }
-      /* glide(amount): something other than the finger changed the amount or the limit (a coupon was ticked or kept): the knob, the fill
+      /* glide(amount): something other than the finger changed the amount (a coupon was ticked or kept): the knob, the fill
          and the amount move there on the sheet's spring (CLAUDE.md: "the amount slider follows the finger at once; when something else
          moves it… glide there on the Smooth spring"). While it runs the sheet's amount is not the user's (gliding()). */
       gliding() { return !!this._glide; }

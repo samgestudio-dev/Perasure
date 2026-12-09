@@ -16,7 +16,7 @@ window.APP = (function () {
     user: T.user || 'approved', loan: T.loan || 'active',
     repay: CS.current && /^(active|today|overdue|penalty)$/.test(CS.current.state) ? (CS.current.state === 'today' ? 'active' : CS.current.state === 'penalty' ? 'overdue' : CS.current.state) : null,   /* the loan being repaid: it stays when another one is ordered */
     seenScam: false, rated: false,
-    coupons: CS.coupons(T.coupons == null ? '6' : T.coupons), used: CS.used,
+    coupons: CS.coupons(T.coupons == null ? 'all' : T.coupons), used: CS.used,
     inbox: null, method: { kind: 'wallet', id: 'gcash', name: 'GCash', last4: '4057' }, order: null, phone: '9171236789'
   };
   function set(patch) { Object.assign(S, typeof patch === 'function' ? patch(S) : patch); subs.slice().forEach(function (f) { f(); }); }

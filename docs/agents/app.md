@@ -79,7 +79,7 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   `.ps-wd` (ps-ui.css: what the demo's withdraw.css gives its elements — instant taps on iOS, caret blink, content-box).
 - **Page changes crossfade** (owner), like home's tabs — never a sideways slide (`PS.Pages`).
 - **Temporary credit is used first** (owner): the card's temporary amount is what is left of it (`CS.credit.temporaryLeft`). The amount entry's
-  maximum is the available credit; a limit coupon raises it only on the order page, once ticked.
+  maximum is the available credit (no coupon raises it).
 - **Default shadow** on home's credit card, payment card and updates strip (owner). Coupon pictures are Figma's SVG exports (`PS.CouponArt`).
 - **Sheets** (owner): every sheet whose content scrolls has the coupon picker's veil at its top (the sheet's own colour, 80 % → 0, behind
   the search / tabs), so what scrolls up fades out; the drag handle is always the top layer.

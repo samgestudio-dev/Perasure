@@ -121,7 +121,7 @@
 
   /* Number font (owner, tokens v2026.11.17): Reddit Sans (token Font/Family/Number), for EMPHASISED amounts only, in the Number
      text styles (.ps-t-number-xs … xxl: 16 / 18 / 24 / 32 / 36 / 48, Bold). Small notes and labels next to an amount (Total credit,
-     Used / Available, an old price) are Inter; a title that contains ₱ (a coupon's "+₱5,000") draws only the ₱ in the number font
+     Used / Available, an old price) are Inter; a title that contains ₱ (a coupon's "₱300 OFF") draws only the ₱ in the number font
      (PS.Peso). Rules: shared/README.md → "Number font".
      KERN: Reddit Sans Bold kerning (1/2048 em) for the pairs an amount holds — for amounts drawn one glyph per box (typed digits),
      which the browser can't kern; same table as the Withdraw demo's (withdraw.js Component.KERN). */
@@ -184,7 +184,7 @@
   /* Mask: the hidden digits of a phone number ("••••••"), spaced so they read as six dots (owner 2026-11-24: Hanken's bullets sit tight) */
   PS.Mask = function Mask(p) { return h('span', { className: 'ps-mask' }, p.children || '••••••'); };
   PS.Count = function Count(p) { return h('span', { className: PS.cx('ps-count', p.on && 'ps-count--on') }, p.n); };
-  /* Chip: summary pills · tone positive (✓ Saved) | brand (↑ New limit) */
+  /* Chip: summary pills · tone positive (✓ Saved) | brand */
   PS.Chip = function Chip(p) {
     var tone = p.tone || 'positive';
     return h('span', { className: PS.cx('ps-chip', 'ps-chip--' + tone, p.className) },

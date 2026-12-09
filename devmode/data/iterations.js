@@ -15,6 +15,33 @@
    The page ids are devmode/data/pages.js's; the component names are PS.<Name> without "PS.". */
 window.DM_ITERATIONS = [
   {
+    id: 'v1-20261209-n2', label: 'v1 · 2026-12-09 · 无 Jira 单号', major: 1, date: '2026-12-09', jira: null,
+    title: { zh: '下单优惠券去掉提额券：只剩利息折扣券，一笔借款用一张', en: 'Loan coupons without limit increases: interest discounts only, one per loan' },
+    summary: { zh: '下单（借款）时不再有提额券：优惠券中心、首页「Coupons for your next loan」、借款页优惠券行、选券弹窗、「保留优惠券？」和「不能使用」弹窗里都只剩利息折扣券，每笔借款最多用一张。借款金额上限始终是可用额度，任何券都不会再抬高。保留提额券的旧版本在分支 coupons/with-limit。',
+      en: 'Ordering a loan no longer has limit-increase coupons. The coupon centre, home’s “Coupons for your next loan”, the loan page’s coupon row, the coupon picker, “Keep your coupon?” and “Can’t use this coupon” now show interest discounts only, one per loan. The most you can borrow is always your available credit; no coupon raises it. The version with limit coupons is kept on the branch coupons/with-limit.' },
+    changes: [
+      { type: 'ui', action: 'remove', pages: ['coupons', 'home', 'loan', 'withdraw', 'amount'], components: ['HomeCoupons', 'CouponsSection', 'CouponArt'],
+        title: { zh: '去掉提额券', en: 'Limit-increase coupons removed' },
+        detail: { zh: '券：3 张利息折扣 + 3 张提额（+₱5,000 / +₱3,000 / +₱2,000）→ 只剩 3 张利息折扣（25% / 20% / ₱300）；已使用、已过期里的提额券也去掉。首页两张券：最佳折扣 + 最佳提额 → 最佳折扣 + 下一张。借款页券行：折扣 + 提额两行 → 一行。提额券图（coupon-limit.svg / -sm.svg）删除。Tune「Coupons you have」：Six → Three。',
+          en: 'Coupons: 3 interest discounts + 3 limit increases (+₱5,000 / +₱3,000 / +₱2,000) → the 3 discounts only (25% / 20% / ₱300); the limit coupons in Used and Expired are gone too. Home’s two coupons: best discount + best limit increase → best discount + the next one. Loan page coupons: a discount row and a limit row → one row. The limit coupon pictures (coupon-limit.svg / -sm.svg) are deleted. Tune “Coupons you have”: Six → Three.' } },
+      { type: 'ui', action: 'edit', pages: ['picker'], components: ['CouponPicker', 'Summary'],
+        title: { zh: '选券弹窗：去掉 Discount / Limit increase 页签', en: 'Coupon picker: no Discount / Limit increase tabs' },
+        detail: { zh: '弹窗头部：Discount / Limit increase 页签 → 标题「Coupons」（和还款选券一样）；每笔借款折扣 + 提额各一张 → 一张。底部汇总：Saved + New limit 两个标签 → 只有 Saved。CouponPicker 不传 tabs 时显示 title；Summary 去掉 newLimit。',
+          en: 'Sheet head: Discount / Limit increase tabs → the title “Coupons” (as in the repayment coupon sheet); one discount and one limit increase per loan → one coupon. Summary: Saved and New limit chips → Saved only. CouponPicker shows title when no tabs are passed; Summary loses newLimit.' } },
+      { type: 'ui', action: 'edit', pages: ['loan', 'withdraw'], components: ['AmountCard', 'Slider'],
+        title: { zh: '金额滑条：去掉提额状态', en: 'Amount slider: no raised-limit state' },
+        detail: { zh: '滑条右端：有提额券时变绿并带券图标（boost）→ 始终是灰色的可用额度。AmountCard / Slider 去掉 boost；Withdraw 订单页的最大值 = 可用额度。',
+          en: 'Slider’s right end: green with the coupon mark when a limit coupon was on (boost) → always the available credit in grey. AmountCard / Slider lose boost; the Withdraw order page’s maximum is the available credit.' } },
+      { type: 'ui', action: 'edit', pages: ['keep'], components: ['Decision'],
+        title: { zh: '保留优惠券？：只问一张券', en: 'Keep your coupon?: one coupon at a time' },
+        detail: { zh: '一次改动最多带走一张券 → 不再有两张券左右滑的情况；事实行只剩「Your loan / You’d save」（去掉「Your credit limit with it」）。「不能使用」弹窗：可借上限不再算提额券。',
+          en: 'A change takes off one coupon at most → no more two coupons side by side; facts are Your loan / You’d save only (no “Your credit limit with it”). “Can’t use this coupon”: what you can borrow no longer counts a limit coupon.' } },
+      { type: 'motion', action: 'remove', pages: ['keep'], components: ['CouponArt'],
+        title: { zh: '删除提额券动画', en: 'Limit coupon animation removed' },
+        detail: { zh: 'animations/coupon-credit-limit（票落下、徽章箭头上冲）删除，动画列表里也去掉。折扣券的 coupon-percentage / coupon-amount 不变。',
+          en: 'animations/coupon-credit-limit (the ticket lands, the badge arrow shoots up) is deleted, and taken off the animation list. The discount animations coupon-percentage / coupon-amount are unchanged.' } }
+    ] },
+  {
     id: 'v1-20261209-n1', label: 'v1 · 2026-12-09 · 无 Jira 单号', major: 1, date: '2026-12-09', jira: null,
     title: { zh: '还款页新增还款券：按券数自动勾期次并最优分配，每期单独改券；优惠券图标统一', en: 'Repayment coupons on the Payment tab: coupons tick payments and go where they save most, changed per payment; one coupon icon everywhere' },
     summary: { zh: '还款时可以用还款券：一张券绑一期、一期最多一张；固定减免和百分比券只减利息 + 服务费（减到 0 为止，不碰本金），减罚息 / 免罚息券只减已产生的罚息；支付成功才核销。进入还款页时先勾原默认期次（全部逾期 + 第一期），再按券数往后多勾——每多勾的一期都必须真的分到券；券按总抵扣最大分配。取消勾选会连带取消之后的期次并释放券（必须按顺序还）。每期卡片上一行券，点它为这一期换券。所有优惠券图标换成同一个（我的 → Coupons、借款金额滑条、还款券）；选券弹窗选中卡片的描边改为品牌绿浅一阶（green-400）。Tune 新增 Repayment coupons（0 / 1 / 3 / 6 / 都不能用）和 Loan → Overdue with penalty（第 1 期逾期 18 天已罚息）。',

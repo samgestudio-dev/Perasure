@@ -63,8 +63,8 @@
         h(PS.Button, { size: 'sm', variant: btn, onClick: p.onPay }, p.payLabel || 'Pay ' + PS.money(p.amount, p.amount % 1 ? 2 : 0) + ' now')));
   };
 
-  /* HomeCoupons: "Coupons for your next loan" (Figma 10750:62557 two, 10750:61878 one) · coupons [{ type: percent | amount | limit,
-     value: '50% OFF', until: 'Until Nov 11, 2026', kind: 'Credit limit', label: 'Borrow more than ₱20,000', cond: 'Any term' }]
+  /* HomeCoupons: "Coupons for your next loan" (Figma 10750:62557 two, 10750:61878 one) · coupons [{ type: percent | amount,
+     value: '50% OFF', until: 'Until Nov 11, 2026', kind: 'Off interest', label: 'Borrow ₱6,000 or more', cond: 'Any term' }]
      onOpen · title · layout auto | pair | one. Two or more → the pair (first two); one → the wide card with the folder tab; none → nothing. */
   PS.HomeCoupons = function HomeCoupons(p) {
     var list = p.coupons || [], title = p.title || 'Coupons for your next loan';

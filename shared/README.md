@@ -88,7 +88,7 @@ rule in `CLAUDE.md` asks.
 | `assets/art/`, `assets/logos/` | full-colour pictures: coupon illustrations, empty box, ticket mask, laurels, logos |
 
 Each component's props are written in a comment right above it and listed in the gallery. Fields left out are not
-drawn (a coupon with no `best`, a summary with no `newLimit`, an order row whose `value` is `null`).
+drawn (a coupon with no `best`, a summary with no `saved`, an order row whose `value` is `null`).
 
 New in round 5: `PS.FormField` (application fields) with `PS.Popover` (DS 7201:12032), `PS.DatePicker` + `PS.Wheel`
 (react-wheel-picker, `vendor/react-wheel-picker@1.2.3` — load its script after React and its `style.css` before ps-ui.css),
@@ -113,7 +113,7 @@ anchor's. `PS.Wheel`'s band is its highlight (it covers the wheel's own line: no
 |---|---|
 | **Emphasised amounts** use an amount text style | `.ps-t-number-xs/sm/md/lg/xl/xxl` (= Figma `Amount/*`, tokens `.ps-text-amount-*`), all Bold. `PS.Amount{ num: 'lg' }`, a smaller ".00" with `decNum: 'xs'` |
 | **Notes and labels** beside an amount are not amounts | their own body / label style: Total credit, Used / Available, an old (struck) price, "Previous limit" |
-| **Titles** keep their own style; the ₱ in them goes through `PS.Peso` | `h(PS.Peso, null, '+₱5,000')` → `<span class="ps-peso">₱</span>` |
+| **Titles** keep their own style; the ₱ in them goes through `PS.Peso` | `h(PS.Peso, null, '₱300 OFF')` → `<span class="ps-peso">₱</span>` |
 | **List numbers** are not amounts | Tips' 1 2 3 |
 | A size with **no amount style** | ask the owner |
 | **One glyph per box** (typed digits, the Withdraw morph) | no pair kerning since the rebrand: `PS.kern` returns 0 (`PS.KERN` is Reddit Sans's old table) |
@@ -157,14 +157,14 @@ bottom `--gradient-nav-bottom-mist`; the amount entry and the order page: header
   - press: `PS.press()` — 60 ms, scale 0.985 (buttons, cards) / 0.92 (icon buttons);
   - a state change that doesn't move anything (selected ticket, check, term pill, tab label) changes colour only, in 150 ms;
   - **numbers that follow the slider never animate** (amounts, savings, totals just update);
-  - when something other than the finger moves the slider (a coupon changes the limit, "Keep coupon" sets the amount),
+  - when something other than the finger moves the slider (a coupon or "Keep coupon" sets the amount),
     the knob, fill and amount glide there on the Smooth spring — the amount counts in slider steps;
   - a page or sheet that is leaving takes no taps, so nothing blocks the next tap.
   Motion (`m.*`, strict `LazyMotion` with `domMax`) comes from `PS.Shell`; `MotionConfig reducedMotion="user"`.
 - **Coupon pictures** (`PS.CouponArt`): from 40 px up the Figma version with the green badge, its shadow and the white
   outline (`assets/art/coupon-<type>.svg`, drawn 3.31 % / 5 % wider than its box, as in Figma); below 40 px the plain
-  small one (`coupon-<type>-sm.svg`). Both are Figma's own SVG exports (app file, "Coupon center": 80 px 52:16887 / 52:16857 /
-  52:16835, 36 px 52:15586 / 52:15725 / 52:15780) with the canvas behind them taken out — re-export them if they change; never redraw.
+  small one (`coupon-<type>-sm.svg`). Both are Figma's own SVG exports (app file, "Coupon center": 80 px 52:16887 / 52:16857,
+  36 px 52:15586 / 52:15725) with the canvas behind them taken out — re-export them if they change; never redraw.
 - **Copy** in examples and defaults follows the `perasure-tone-of-voice` skill (sentence case, plain words).
 - **Phone rules** from `CLAUDE.md` hold here: `touch-action: manipulation`, no coloured overlay left in the page when a
   sheet is closed (sheets unmount); the header veil comes in as content scrolls under it and the bottom one fades out at

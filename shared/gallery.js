@@ -21,7 +21,7 @@
           ['Number/xl 36 + xs', function () { return h(PS.Amount, { value: 40000, num: 'xl', decNum: 'xs' }); }],
           ['Number/xxl 48', function () { return h(PS.Amount, { value: 12500, dec: 0, num: 'xxl' }); }],
           ['Struck', function () { return h(PS.Amount, { value: 46500, strike: true }); }],
-          ['₱ in a title', function () { return h('p', { className: 'ps-t-title-md ps-c-brand' }, h(PS.Peso, null, '+₱5,000')); }]] },
+          ['₱ in a title', function () { return h('p', { className: 'ps-t-title-md ps-c-brand' }, h(PS.Peso, null, '₱300 OFF')); }]] },
       { name: 'Button', desc: 'Every pressable label. Press: spring scale.', props: 'variant primary | text | plain | neutral | inverse | secondary (white, grey line) | navy | danger (Figma Destructive) | shade | outline (coupon Use) | soft | ghost · size lg | md | sm · block · icon · disabled · inactive (looks disabled, still tappable: points at what is missing) · onClick',
         states: [
           ['Primary', function () { return h(PS.Button, { block: true }, 'Confirm'); }],
@@ -50,7 +50,7 @@
         states: [['All', function () {
           return h('div', { className: 'g-row', style: { flexWrap: 'wrap' } }, h(PS.Tag, { tone: 'outline' }, 'Protected'), h(PS.Tag, { tone: 'soft' }, 'Due in 45 days'),
             h(PS.Tag, { tone: 'best' }, 'Best'), h(PS.Tag, { tone: 'solid' }, '6 coupons'), h(PS.Count, { n: 6 }), h('span', { style: { background: 'var(--bg-brand)', borderRadius: 99, padding: 4, display: 'inline-flex' } }, h(PS.Count, { n: 2, on: true })),
-            h(PS.Chip, { tone: 'positive' }, 'Saved ₱500'), h(PS.Chip, { tone: 'brand' }, 'New limit ₱50,000'));
+            h(PS.Chip, { tone: 'positive' }, 'Saved ₱500'), h(PS.Chip, { tone: 'brand' }, '3 coupons'));
         }]] },
       { name: 'Mask', desc: 'The hidden digits of a phone number, spaced so they read as six dots.', props: 'children (default ••••••)',
         states: [['Phone', function () { return h('p', { className: 'ps-t-body-md' }, '+63 ', h(PS.Mask), '6789'); }]] },
@@ -110,9 +110,9 @@
           ['Due today', function () { return h(PS.PaymentCard, { amount: 800, due: 'Dec 27, 2026', badge: 'Due today', stage: 'today' }); }],
           ['Overdue', function () { return h(PS.PaymentCard, { amount: 2150, due: 'Nov 9', badge: 'Overdue · 3 days', stage: 'overdue', onPay: noop, notice: { title: 'Last day to pay without a penalty', body: 'Pay by 11:59 PM today to avoid a ₱100.00 penalty on Nov 13.', onHelp: noop } }); }]] },
       { name: 'HomeCoupons', desc: 'Coupons for your next loan: two or more → two cards; one → the wide card with the folder tab; none → nothing.', props: 'coupons [{ type, value, until, kind, label, cond }] · onOpen · title · layout auto | pair | one',
-        states: [['Two', function () { return h('div', { style: { paddingTop: 8 } }, h(PS.HomeCoupons, { coupons: [{ type: 'percent', value: '50% OFF', until: 'Until Nov 11, 2026' }, { type: 'limit', value: '+₱5,000', until: 'Until Nov 11, 2026' }] })); }],
+        states: [['Two', function () { return h('div', { style: { paddingTop: 8 } }, h(PS.HomeCoupons, { coupons: [{ type: 'percent', value: '50% OFF', until: 'Until Nov 11, 2026' }, { type: 'amount', value: '₱300 OFF', until: 'Until Dec 15, 2026' }] })); }],
           ['Amount off', function () { return h('div', { style: { paddingTop: 8 } }, h(PS.HomeCoupons, { coupons: [{ type: 'amount', value: '₱300 OFF', until: 'Until Dec 15, 2026' }, { type: 'percent', value: '20% OFF', until: 'Until Nov 30, 2026' }] })); }],
-          ['One', function () { return h('div', { style: { paddingTop: 40 } }, h(PS.HomeCoupons, { coupons: [{ type: 'limit', value: '+₱5,000', kind: 'Credit limit', label: 'Borrow more than ₱20,000', cond: 'Any term' }] })); }]] },
+          ['One', function () { return h('div', { style: { paddingTop: 40 } }, h(PS.HomeCoupons, { coupons: [{ type: 'percent', value: '20% OFF', kind: 'Off interest', label: 'Borrow ₱6,000 or more', cond: '6 or 8 terms' }] })); }]] },
       { name: 'TrustCard · Legal', desc: '“Made for Filipinos”, the NPC and SEC tiles, partner logos (scrolling), and the company lines.', props: 'TrustCard kicker · title — Legal lines · tone default | inverse (on navy)',
         states: [['Default', function () { return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 20 } }, h(PS.TrustCard), h(PS.Legal)); }],
           ['Legal on navy', function () { return h('div', { style: { padding: '1.5rem 1rem', borderRadius: 'var(--radius-md)', background: 'var(--bg-brand)' } }, h(PS.Legal, { tone: 'inverse' })); }]] },
@@ -128,7 +128,7 @@
           ['Picker', function () { return h(Toggle, { render: function (on, set) { return T({ action: 'pick', state: on ? 'selected' : 'default', onPick: function () { set(!on); } }); } }); }],
           ['Unavailable', function () { return T({ action: 'pick', state: 'unavailable', value: '20% OFF', label: 'Interest on all payments', rule: 'Borrow ₱6,000 or more · 6 / 8 terms', reason: 'Works with 6 or 8 terms' }); }],
           ['Used', function () { return T({ state: 'used', meta: 'Used on Oct 24, 2026' }); }],
-          ['Expired', function () { return T({ state: 'expired', value: '+₱3,000', label: 'Credit limit increase', meta: 'Expired on Oct 15, 2026' }); }]] },
+          ['Expired', function () { return T({ state: 'expired', value: '₱200 OFF', label: 'First‑payment interest', meta: 'Expired on Nov 1, 2026' }); }]] },
       { name: 'CouponOption', desc: 'A coupon in the picker sheet (DS 10840:29499): picking gives it a 1 px brand line inside (DS 10842:29606), the default shadow and the mark; with less than a day left, the countdown strip sits under the card.',
         props: 'value · label · best · expiresAt · rule (shown when unavailable) · state default | selected | unavailable · quiet · onPick',
         states: [['Pick', function () { return h(Toggle, { init: false, render: function (on, set) { return h(PS.CouponOption, { value: '25% OFF', label: 'First-payment interest', best: true, state: on ? 'selected' : 'default', onPick: function () { set(!on); } }); } }); }],
@@ -136,7 +136,7 @@
           ['Unavailable', function () { return h(PS.CouponOption, { value: '20% OFF', label: 'Interest on all payments', rule: 'Borrow ₱6,000 or more · 6 / 8 terms', state: 'unavailable' }); }],
           ['Quiet (Don’t use a coupon)', function () { return h(Toggle, { init: false, render: function (on, set) { return h(PS.CouponOption, { quiet: true, value: 'Don’t use a coupon', state: on ? 'selected' : 'default', onPick: function () { set(!on); } }); } }); }]] },
       { name: 'Tabs', desc: 'Segmented control; the pill glides to the picked tab. An optional count follows the label in brackets.', props: 'items [{ id, label, count }] · value · onChange · glass · split (separate pills, green labels) · chip (with split: grey labels) · spaced (16 between them) · fade (the pill crossfades instead of gliding: the inbox) · id',
-        states: [['Coupon centre', function () { return h(Tabs3, {}); }], ['Picker (glass)', function () { return h(Toggle, { init: 'd', render: function (v, set) { return h('div', { style: { background: 'var(--bg-inset)', padding: 12, borderRadius: 24 } }, h(PS.Tabs, { id: 'g-t2', glass: true, value: v, onChange: set, items: [{ id: 'd', label: 'Discount' }, { id: 'l', label: 'Limit increase' }] })); } }); }],
+        states: [['Coupon centre', function () { return h(Tabs3, {}); }], ['Picker (glass)', function () { return h(Toggle, { init: 'd', render: function (v, set) { return h('div', { style: { background: 'var(--bg-inset)', padding: 12, borderRadius: 24 } }, h(PS.Tabs, { id: 'g-t2', glass: true, value: v, onChange: set, items: [{ id: 'd', label: 'To use' }, { id: 'l', label: 'Used' }] })); } }); }],
           ['Split', function () { return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 16 } },
             h(Toggle, { init: 'adj', render: function (v, set) { return h(PS.Tabs, { id: 'g-split', split: true, chip: true, value: v, onChange: set, items: [{ id: 'adj', label: 'Credit adjustments' }, { id: 'act', label: 'Borrowing activity' }] }); } }),
             h(Toggle, { init: 'unread', render: function (v, set) { return h(PS.Tabs, { id: 'g-spaced', split: true, spaced: true, fade: true, value: v, onChange: set, items: [{ id: 'unread', label: 'Unread (2)' }, { id: 'read', label: 'Read' }] }); } })); }],
@@ -145,31 +145,22 @@
         states: [['Default', function () { return h(PS.EmptyState, { title: 'No coupons yet', body: 'When you get a coupon, you’ll see it here.' }); }],
           ['Page', function () { return h('div', { className: 'g-frame', style: { height: 600, '--ph': '600px' } }, h(PS.Screen, { secondary: true, top: { left: h(PS.Back, { onClick: noop }), title: 'Loan history' } }, h(PS.EmptyState, { title: 'No loan history yet', body: 'Your loan records will appear here once you apply.', page: true }))); }]] },
       { name: 'CouponRow · CouponsSection', desc: 'Coupon lines on the loan page; green sub-line when the coupon is on.', props: 'CouponRow type · title · sub · on · onClick — CouponsSection count · onSeeAll · rows',
-        states: [['Both on', function () { return h(PS.CouponsSection, { count: 6, rows: [{ type: 'percent', title: '50% off first-payment interest', sub: 'You save ₱5,000', on: true }, { type: 'limit', title: '+₱5,000 credit limit', sub: 'Your limit is ₱50,000 for this loan', on: true }] }); }],
-          ['Not used', function () { return h(PS.CouponsSection, { count: 6, rows: [{ type: 'percent', title: '20% off interest on all payments', sub: 'Borrow ₱6,000 or more · 6 / 8 terms' }, { type: 'limit', title: '+₱5,000 credit limit', sub: 'Borrow ₱6,000 or more · 3 / 6 / 8 terms' }] }); }]] },
-      { name: 'Summary', desc: 'Total payment with what the coupons do. A coupon that isn’t used hides its field.', props: 'total · was · saved · newLimit · onConfirm · label · title',
-        states: [['Both', function () { return h(PS.Summary, { total: 46000, was: 46500, saved: 500, newLimit: 50000 }); }],
-          ['Discount only', function () { return h(PS.Summary, { total: 46000, was: 46500, saved: 500 }); }],
+        states: [['On', function () { return h(PS.CouponsSection, { count: 3, rows: [{ type: 'percent', title: '50% off first-payment interest', sub: 'You save ₱5,000', on: true }] }); }],
+          ['Not used', function () { return h(PS.CouponsSection, { count: 3, rows: [{ type: 'percent', title: '20% off interest on all payments', sub: 'Borrow ₱6,000 or more · 6 / 8 terms' }] }); }]] },
+      { name: 'Summary', desc: 'Total payment with what the coupon saves. With no coupon used the Saved row is hidden.', props: 'total · was · saved · onConfirm · label · title',
+        states: [['Saved', function () { return h(PS.Summary, { total: 46000, was: 46500, saved: 500 }); }],
           ['No coupon', function () { return h(PS.Summary, { total: 46500 }); }]] },
-      { name: 'Decision', desc: '“Keep your coupon?” after a change takes a coupon off (inside a card sheet). Its coupon picture plays the coupon animation. When a change takes off more than one coupon, the coupons sit side by side and are swiped like the anti-scam cards (Carousel + dots); the buttons act on the coupon on show.', props: 'art · title · body · facts [{ label, value, tone }] · primary · secondary · onClose · pages [{ art, title, body, facts }] · index · onIndex',
+      { name: 'Decision', desc: '“Keep your coupon?” after a change takes a coupon off (inside a card sheet). Its coupon picture plays the coupon animation.', props: 'art · title · body · facts [{ label, value, tone }] · primary · secondary · onClose · pages [{ art, title, body, facts }] · index · onIndex',
         states: [['Discount', function () { return h('div', { className: 'ps-card', style: { borderRadius: 32 } }, h(PS.Decision, { art: 'percent', title: 'Keep your 50% off?', body: 'Your new amount is ₱5,000. This coupon needs a loan of ₱6,000 or more, so we’ve taken it off.', facts: [{ label: 'Your loan', value: '₱5,000 · 6 terms' }, { label: 'You’d save', value: '₱5,000', tone: 'positive' }], primary: { label: 'Keep coupon' }, secondary: { label: 'Don’t use coupon' } })); }],
-          ['Can’t use (one button)', function () { return h('div', { className: 'ps-card', style: { borderRadius: 32 } }, h(PS.Decision, { art: 'percent', title: 'You can’t use your 20% off on this loan', body: 'This coupon needs a loan of ₱6,000 or more, and you can borrow up to ₱5,000 right now. So we’ve left it off this loan. It’s yours to use until Nov 30, 2026.', primary: { label: 'Got it', onClick: noop }, onClose: noop })); }],
-          ['Limit', function () { return h('div', { className: 'ps-card', style: { borderRadius: 32 } }, h(PS.Decision, { art: 'limit', title: 'Keep your ₱5,000 limit increase?', body: 'Your new amount is ₱5,000. This coupon needs a loan of ₱6,000 or more, so we’ve taken it off.', facts: [{ label: 'Your loan', value: '₱5,000 · 6 terms' }, { label: 'Your credit limit with it', value: '₱50,000', tone: 'positive' }], primary: { label: 'Keep coupon' }, secondary: { label: 'Don’t use coupon' } })); }],
-          ['Two coupons', function () { return h(Toggle, { init: 0, render: function (i, set) {
-            var body = 'Your new amount is ₱3,000. This coupon needs a loan of ₱6,000 or more, so we’ve taken it off. Keep it and we’ll set your loan to ₱6,000.', loan = { label: 'Your loan', value: '₱3,000 · 6 terms' };
-            var go = function () { set(i ? 0 : 1); };
-            return h('div', { className: 'ps-card', style: { borderRadius: 32 } }, h(PS.Decision, { index: i, onIndex: set, pages: [
-              { art: 'percent', title: 'Keep your 20% off?', body: body, facts: [loan, { label: 'You’d save', value: '₱108.00', tone: 'positive' }] },
-              { art: 'limit', title: 'Keep your ₱5,000 limit increase?', body: body, facts: [loan, { label: 'Your credit limit with it', value: '₱50,000', tone: 'positive' }] }],
-              primary: { label: 'Keep coupon', onClick: go }, secondary: { label: 'Don’t use coupon', onClick: go } })); } }); }]] },
-      { name: 'Countdown · CouponArt', desc: 'A ticking "Expires in" (every second) and the coupon pictures: Figma\'s exports with the green badge — with the white outline and shadow from 40 px up, the plain small one below. animate plays the coupon animation instead (only the “Keep your coupon?” sheet uses it).', props: 'Countdown: to (ms) · prefix — CouponArt: type percent | amount | limit · size · animate',
+          ['Can’t use (one button)', function () { return h('div', { className: 'ps-card', style: { borderRadius: 32 } }, h(PS.Decision, { art: 'percent', title: 'You can’t use your 20% off on this loan', body: 'This coupon needs a loan of ₱6,000 or more, and you can borrow up to ₱5,000 right now. So we’ve left it off this loan. It’s yours to use until Nov 30, 2026.', primary: { label: 'Got it', onClick: noop }, onClose: noop })); }]] },
+      { name: 'Countdown · CouponArt', desc: 'A ticking "Expires in" (every second) and the coupon pictures: Figma\'s exports with the green badge — with the white outline and shadow from 40 px up, the plain small one below. animate plays the coupon animation instead (only the “Keep your coupon?” sheet uses it).', props: 'Countdown: to (ms) · prefix — CouponArt: type percent | amount · size · animate',
         states: [['Countdown', function () { return h('p', { className: 'ps-t-caption-sm', style: { color: 'var(--ps-countdown)' } }, h(PS.Countdown, { to: NOW + 23 * 3600000 + 59 * 60000 })); }],
-          ['Pictures', function () { return h('div', { className: 'g-row', style: { flexWrap: 'wrap', gap: 16 } }, ['percent', 'amount', 'limit'].map(function (t) { return h('span', { key: t, className: 'g-row' }, h(PS.CouponArt, { type: t, size: 56 }), h(PS.CouponArt, { type: t, size: 36 })); })); }],
-          ['Animated', function () { return h('div', { className: 'g-row', style: { flexWrap: 'wrap', gap: 16 } }, ['percent', 'amount', 'limit'].map(function (t) { return h(PS.CouponArt, { key: t, type: t, size: 80, animate: true }); })); }]] },
+          ['Pictures', function () { return h('div', { className: 'g-row', style: { flexWrap: 'wrap', gap: 16 } }, ['percent', 'amount'].map(function (t) { return h('span', { key: t, className: 'g-row' }, h(PS.CouponArt, { type: t, size: 56 }), h(PS.CouponArt, { type: t, size: 36 })); })); }],
+          ['Animated', function () { return h('div', { className: 'g-row', style: { flexWrap: 'wrap', gap: 16 } }, ['percent', 'amount'].map(function (t) { return h(PS.CouponArt, { key: t, type: t, size: 80, animate: true }); })); }]] },
     ] },
     { id: 'loan', title: 'Loan', items: [
-      { name: 'AmountCard', desc: 'Disbursement amount with the slider, and the loan term. A limit coupon turns the maximum green.', props: 'amount · min · max · step · boost · onAmount · onCommit · terms · term · termNote · onTerm · size md | lg · tone accent | navy · edit (false: no pencil)',
-        states: [['Default', function () { return h(LoanDemo, { boost: false }); }], ['Limit coupon', function () { return h(LoanDemo, { boost: true }); }],
+      { name: 'AmountCard', desc: 'Disbursement amount with the slider, and the loan term.', props: 'amount · min · max · step · onAmount · onCommit · terms · term · termNote · onTerm · size md | lg · tone accent | navy · edit (false: no pencil)',
+        states: [['Default', function () { return h(LoanDemo, {}); }],
           ['Large · navy · no pencil (SMS landing)', function () { return h(LoanDemo, { size: 'lg', tone: 'navy', edit: false }); }]] },
       { name: 'OrderDetails', desc: 'Order detail rows; a row with no value is hidden.', props: 'rows [{ label, value, tone }] · link · onLink',
         states: [['With discount', function () { return h(PS.OrderDetails, { link: 'View payment schedule', rows: [{ label: 'Daily fee', value: '₱60.00' }, { label: 'First payment date', value: 'Nov 27, 2026' }, { label: 'Per installment', value: '₱8,400.00' }, { label: 'Discount', value: '-₱810.00', tone: 'positive' }, { label: 'Total payment', value: '₱49,590.00' }] }); }],
@@ -178,9 +169,8 @@
         states: [['Default', function () { return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 20 } }, h(PS.ProtectionCard, { body: 'Get covered for up to ₱30,000, so your family isn’t left with the loan if a medical emergency or accident happens.' }), h(PS.MethodCard, { name: 'Bank of the Philippine Islands', last4: '4567' })); }]] },
       { name: 'RepaymentPlan', desc: 'The payment schedule (inside a plain sheet); a discounted value shows the original struck through.', props: 'items [{ title, date, total, rows [{ label, value, was }] }]',
         states: [['Default', function () { return h(PS.RepaymentPlan, { items: [1, 2, 3].map(function (k) { return { title: 'Payment ' + k, date: ['Nov 27', 'Dec 12', 'Dec 27'][k - 1] + ', 2026', total: k === 1 ? 8231.25 : 8400, rows: [{ label: 'Principal', value: 7500 }, { label: 'Interest', value: k === 1 ? 506.25 : 675, was: 675 }, { label: 'Service fee', value: 225 }] }; }) }); }]] },
-      { name: 'Slider', desc: 'The amount slider on its own: the knob and the fill follow the finger at once; when something else moves the value or the maximum (a coupon raises it) they glide there on the Smooth spring. boost: the green end with the coupon mark.', props: 'value · min · max · step · onChange(v) while dragging · onCommit(v) · boost',
-        states: [['Drag', function () { return h(Toggle, { init: 30000, render: function (v, set) { return h('div', { style: { padding: '16px 4px' } }, h(PS.Slider, { value: v, min: 500, max: 45000, step: 500, onChange: set, onCommit: set })); } }); }],
-          ['Raised by a coupon', function () { return h(Toggle, { init: 50000, render: function (v, set) { return h('div', { style: { padding: '16px 4px' } }, h(PS.Slider, { value: v, min: 500, max: 50000, step: 500, boost: true, onChange: set, onCommit: set })); } }); }]] },
+      { name: 'Slider', desc: 'The amount slider on its own: the knob and the fill follow the finger at once; when something else moves the value or the maximum (a coupon sets the amount) they glide there on the Smooth spring.', props: 'value · min · max · step · onChange(v) while dragging · onCommit(v)',
+        states: [['Drag', function () { return h(Toggle, { init: 30000, render: function (v, set) { return h('div', { style: { padding: '16px 4px' } }, h(PS.Slider, { value: v, min: 500, max: 45000, step: 500, onChange: set, onCommit: set })); } }); }]] },
       { name: 'OrderHead · OrderStatus · PlanRows', desc: 'The top of a loan page (a label over the amount in brand blue), where the application stands (the outlined card with a tile; red when the transfer failed), and a payment plan as separate rows 2 px apart.', props: 'OrderHead: label · amount — OrderStatus: state review | failed · title · body — PlanRows: rows [{ label, value }]',
         states: [['In review', function () { return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 20 } }, h(PS.OrderHead, { label: 'You applied for a loan', amount: 12500 }),
             h(PS.OrderStatus, { state: 'review', title: 'We’re reviewing your application', body: 'Your loan is under review. We’ll let you know once we’re sending your money.' })); }],
@@ -212,8 +202,8 @@
   var seq = 0;
   function Tabs3() { var id = R.useRef('g-t3-' + (++seq)).current; return h(Toggle, { init: 'use', render: function (v, set) { return h(PS.Tabs, { id: id, value: v, onChange: set, items: [{ id: 'use', label: 'To use', count: 6 }, { id: 'used', label: 'Used' }, { id: 'expired', label: 'Expired' }] }); } }); }
   function LoanDemo(p) {
-    var s = R.useState(45000), t = R.useState(6), max = p.boost ? 50000 : 45000;
-    return h(PS.AmountCard, { amount: Math.min(s[0], max), min: 500, max: max, step: 500, boost: p.boost, size: p.size, tone: p.tone, edit: p.edit, onAmount: s[1], terms: [3, 6, 8], term: t[0], onTerm: t[1], onEdit: noop });
+    var s = R.useState(45000), t = R.useState(6), max = 45000;
+    return h(PS.AmountCard, { amount: Math.min(s[0], max), min: 500, max: max, step: 500, size: p.size, tone: p.tone, edit: p.edit, onAmount: s[1], terms: [3, 6, 8], term: t[0], onTerm: t[1], onEdit: noop });
   }
   /* InSheet: any content in a sheet that opens again with a button · kind (card) · className · height · render(close) */
   function InSheet(p) {
@@ -227,7 +217,7 @@
     var close = function () { set(false); };
     var body = p.kind === 'plain' ? h(R.Fragment, null, h(PS.SheetTitle, { onClose: close }, 'Repayment plan'), h('p', { className: 'ps-t-body-md ps-c-tertiary', style: { padding: '0 12px' } }, 'Sheet content.'), h(PS.Button, { block: true, onClick: close }, 'Continue'))
       : p.kind === 'card' ? h(PS.Decision, { art: 'amount', title: 'Keep your ₱300 off?', body: 'This coupon works with 3 or 6 terms, so we’ve taken it off.', primary: { label: 'Keep coupon', onClick: close }, secondary: { label: 'Don’t use coupon', onClick: close }, onClose: close })
-      : h(PS.CouponPicker, { tab: 'd', onTab: noop, onClose: close, tabs: [{ id: 'd', label: 'Discount' }, { id: 'l', label: 'Limit increase' }], intro: 'You can use 1 interest discount and 1 limit increase on each loan.', loan: '₱45,000.00 · 6 terms', summary: h(PS.Summary, { total: 50231.25, was: 50400, saved: 168.75, onConfirm: close }) },
+      : h(PS.CouponPicker, { title: 'Coupons', onClose: close, intro: 'You can use 1 coupon on each loan.', loan: '₱45,000.00 · 6 terms', summary: h(PS.Summary, { total: 50231.25, was: 50400, saved: 168.75, onConfirm: close }) },
           h(PS.CouponOption, { value: '25% OFF', label: 'First-payment interest', state: 'selected', best: true, expiresAt: NOW + 86399000 }));
     return frame(p.kind === 'page' ? 620 : 480, [
       h('div', { key: 'b', className: 'g-center' }, h(PS.Button, { size: 'sm', onClick: function () { set(true); } }, 'Open sheet')),

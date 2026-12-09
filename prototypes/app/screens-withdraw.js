@@ -29,12 +29,8 @@
     var host = R.useRef(null);
     if (!host.current) {
       host.current = { sheet: null, ref: function (s) { host.current.sheet = s; } };
-      /* the most that can be borrowed: the available credit (long-term + temporary); a limit coupon raises it only on the order page,
-         once it is ticked there (owner) */
-      Object.defineProperty(host.current, 'max', { enumerable: true, get: function () {
-        var L = APP.S.L, sh = host.current.sheet, lim = L && sh && sh.state.phase === 'confirm' ? find(APP.S.coupons, L.lim) : null;
-        return CREDIT.available + (lim ? lim.add : 0);
-      } });
+      /* the most that can be borrowed: the available credit (long-term + temporary) */
+      Object.defineProperty(host.current, 'max', { enumerable: true, get: function () { return CREDIT.available; } });
     }
     var H = host.current;
     R.useEffect(function () {
@@ -74,12 +70,10 @@
         if (c && APP.neverFits(c)) { var gone = c; c = null; setTimeout(function () { APP.noCoupon(gone); }, 620); }   /* out of reach whatever the loan: say why, once the order page is up */
         if (c) {                                                                        /* the coupon that was tapped ("Use"): on, and the loan moved to its threshold when it needs more (owner 2026-11-24) */
           if (!CS.fits(c, amount, next.term)) {
-            var curLim = l.lim && APP.S.coupons.filter(function (x) { return x.id === l.lim; })[0];
-            var pl = c.kind === 'limit' ? APP.planLoan(l, null, c) : APP.planLoan(l, c, curLim || null);
-            var keepD = l.disc && APP.S.coupons.filter(function (x) { return x.id === l.disc; })[0];
-            l.amount = pl.amount; l.term = pl.term; l.lim = pl.lim; l.disc = c.kind === 'limit' ? (keepD && CS.fits(keepD, pl.amount, pl.term) ? keepD.id : null) : pl.disc;
+            var pl = APP.planLoan(l, c);
+            l.amount = pl.amount; l.term = pl.term; l.disc = pl.disc;
             setTimeout(function () { APP.sayLoan(l); }, 620);
-          } else if (c.kind === 'limit') l.lim = c.id; else l.disc = c.id;
+          } else l.disc = c.id;
         }
         H.withId = null; APP.S.L = l; APP.S.lastRow = {}; s._lastMax = null; tellLater();
       } else if (next.phase === 'confirm' && APP.S.L && !s.gliding() && (next.amt !== prev.amt || next.term !== prev.term)) {   /* (a glide is the app's own change) */
@@ -103,14 +97,6 @@
     H.onSchedule = function () { APP.open('plan'); };
     H.onBenefits = function () { APP.say('Benefits aren’t part of the test app yet.'); };
     H.onConfirm = function () { APP.submitLoan(); };
-    /* the slider's right end: with a limit coupon in use, the raised limit in green with the coupon tag, swapped (old out, new in) when it
-       changes — the shared slider's boost state (coupon system) */
-    H.maxLabel = function (s, text, style, extra) {
-      var lim = APP.S.L && find(APP.S.coupons, APP.S.L.lim), boost = !!lim && s.state.phase === 'confirm';
-      return h(PS.Swap, Object.assign({ k: text + (boost ? '+' : ''), y: PS.MT.Y.digit }, extra),
-        h('span', { style: Object.assign({}, style, { display: 'inline-flex', alignItems: 'center', gap: 2 }, boost ? { color: 'var(--fg-success-strong)' } : null) },
-          boost ? h(PS.Icon, { name: 'coupon', size: 14, color: 'positive' }) : null, text));
-    };
     /* the app's loan → the sheet (a coupon was kept or taken off, which moved the amount or the term), and its blocks drawn again */
     R.useEffect(function () {
       var s = H.sheet; if (!s || s.state.screen !== 'loan' || s.state.phase !== 'confirm' || !S.L) return;

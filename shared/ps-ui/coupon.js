@@ -5,16 +5,16 @@
   'use strict';
   var R = window.React, PS = window.PS, h = R.createElement, m = PS.m, AP = PS.AP, MT = PS.MT;
 
-  /* CouponArt: the coupon picture — Figma's own SVG exports (app file, "Coupon center": 80 px 52:16887 / 52:16857 / 52:16835; 36 px with the
-     green badge 52:15586 / 52:15725 / 52:15780), only the canvas behind them taken out (owner: exported, not redrawn)
-     type percent (% off) | amount (₱ off) | limit (credit limit increase) · size (px).
+  /* CouponArt: the coupon picture — Figma's own SVG exports (app file, "Coupon center": 80 px 52:16887 / 52:16857; 36 px with the
+     green badge 52:15586 / 52:15725), only the canvas behind them taken out (owner: exported, not redrawn)
+     type percent (% off) | amount (₱ off) · size (px).
      From 40 px up: the version with the white outline and the badge's shadow; below 40 px (the 36 px rows): the plain small one.
-     animate (40 px up): plays the coupon animation instead (animations/coupon-percentage | coupon-amount | coupon-credit-limit, GSAP:
-     the ticket lands, the badge pops on, then it floats and the badge rocks / turns / its arrow shoots up). Owner: only in the
+     animate (40 px up): plays the coupon animation instead (animations/coupon-percentage | coupon-amount, GSAP:
+     the ticket lands, the badge pops on, then it floats and the badge rocks / turns). Owner: only in the
      "Keep your coupon?" sheet (PS.Decision) — everywhere else the still. Reduced motion: the animation's resting frame.
      active (with animate): false holds the landed ticket, true again plays it from the start (Decision's pages). */
-  var ART = { percent: 'coupon-percent', amount: 'coupon-amount', limit: 'coupon-limit' };
-  var ANIM = { percent: 'coupon-percentage', amount: 'coupon-amount', limit: 'coupon-credit-limit' };
+  var ART = { percent: 'coupon-percent', amount: 'coupon-amount' };
+  var ANIM = { percent: 'coupon-percentage', amount: 'coupon-amount' };
   /* active (false: holds the landed ticket, the end of the intro; true again: plays from the start — a carousel's pages, owner: only the
      page on show plays, and each time it comes back it plays again) */
   function CouponAnim(p) {
@@ -156,13 +156,12 @@
       h(PS.Check, { on: p.on }));
   };
 
-  /* Summary: total payment + what the coupons do · total · was (before coupons; hidden when equal) · saved (hidden when 0) · newLimit (hidden when null)
-     onConfirm · label ('Confirm') · title. Fields of a coupon that isn't used are hidden; their row opens and closes on the spring
-     and the chips come and go on ENTER / LEAVE. Amounts update in place. */
+  /* Summary: total payment + what the coupon does · total · was (before the coupon; hidden when equal) · saved (hidden when 0)
+     onConfirm · label ('Confirm') · title. With no coupon used the Saved row is hidden; it opens and closes on the spring
+     and its chip comes and goes on ENTER / LEAVE. Amounts update in place. */
   PS.Summary = function Summary(p) {
     var chips = [];
     if (p.saved > 0) chips.push(h(m.span, Object.assign({ key: 's', layout: 'position', transition: MT.SPRING }, chipIn()), h(PS.Chip, { tone: 'positive' }, 'Saved ' + PS.money(p.saved, p.saved % 1 ? 2 : 0))));
-    if (p.newLimit) chips.push(h(m.span, Object.assign({ key: 'l', layout: 'position', transition: MT.SPRING }, chipIn()), h(PS.Chip, { tone: 'brand' }, 'New limit ' + PS.money(p.newLimit, 0))));
     var showWas = p.was != null && Math.abs(p.was - p.total) > 0.004;
     return h('div', { className: 'ps-summary ps-bubble' },
       h('div', { className: 'ps-summary__total' }, h('p', { className: 'ps-t-caption-sm ps-c-tertiary' }, p.title || 'Total payment'),
@@ -178,16 +177,21 @@
       exit: { opacity: 0, scale: 0.94, transition: MT.LEAVE } };
   }
 
-  /* CouponPicker: the content of a page sheet (PS.Sheet kind="page") · tabs · tab · onTab · onClose · intro (rule line)
-     loan ('₱45,000.00 · 6 terms') · children (the list of the current tab) · summary (node, e.g. PS.Summary).
-     Switching tabs crossfades the list (LEAVE, then ENTER rising 10 px). */
+  /* CouponPicker: the content of a page sheet (PS.Sheet kind="page") · title ('Coupons') · onClose · intro (rule line)
+     loan ('₱45,000.00 · 6 terms') · children (the coupons) · summary (node, e.g. PS.Summary)
+     · tabs [{ id, label }] · tab · onTab: tabs in the head instead of the title (only with two or more); switching tabs crossfades the list
+     (LEAVE, then ENTER rising 10 px). */
   PS.CouponPicker = function CouponPicker(p) {
+    var tabs = p.tabs && p.tabs.length > 1;
     return h(R.Fragment, null,
-      h('div', { className: 'ps-sheet__head' }, h(PS.Tabs, { items: p.tabs, value: p.tab, onChange: p.onTab, glass: true, id: 'ps-picker', className: 'ps-grow' }), h(PS.Close, { onClick: p.onClose })),
+      h('div', { className: 'ps-sheet__head' },
+        tabs ? h(PS.Tabs, { items: p.tabs, value: p.tab, onChange: p.onTab, glass: true, id: 'ps-picker', className: 'ps-grow' })
+          : h('p', { className: 'ps-t-title-sm ps-grow ps-ellipsis' }, p.title || 'Coupons'),
+        h(PS.Close, { onClick: p.onClose })),
       h('div', { className: 'ps-sheet__body' },
         h('div', { className: 'ps-picker__intro' }, p.intro ? h('p', { className: 'ps-t-body-md' }, p.intro) : null,
           p.loan ? h('div', { className: 'ps-picker__loan' }, h('span', { className: 'ps-t-body-md ps-c-tertiary' }, p.loanLabel || 'Your loan'), h('span', { className: 'ps-t-label-md' }, p.loan)) : null),
-        h(PS.Crossfade, { k: p.tab, className: 'ps-list' }, p.children)),
+        tabs ? h(PS.Crossfade, { k: p.tab, className: 'ps-list' }, p.children) : h('div', { className: 'ps-list' }, p.children)),
       p.summary ? h('div', { className: 'ps-sheet__foot' }, p.summary) : null);
   };
 

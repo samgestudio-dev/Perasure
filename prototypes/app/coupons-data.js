@@ -9,8 +9,7 @@ window.CS = (function () {
   /* ---- The numbers of this test app: every screen reads them from here, so they always agree (owner). In the app they come from the backend.
      limit: the long-term credit limit · used: what is borrowed and not yet repaid — the one loan of Tune → "Loan" (no loan: nothing used) ·
      temporary: the temporary credit (a limit increase with an end date; Tune → "Temporary credit" turns it off) · temporaryUntil…: its end
-     date, one value in three spellings. Ordering in the app takes the amount out of the available credit (take()).
-     A limit-increase coupon is something else: it raises what one loan may borrow (see `coupons` below, kind 'limit'), not the credit. ---- */
+     date, one value in three spellings. Ordering in the app takes the amount out of the available credit (take()). ---- */
   var TUNE = window.PS_TUNE || {};
   var NUM = { limit: 40000, used: String(TUNE.loan || 'active') === 'none' ? 0 : 5000, temporary: String(TUNE.temp) === '0' ? 0 : 10000, temporaryUntil: 'Nov 20', temporaryUntilLong: 'Nov 20, 2026', temporaryUntilFull: 'November 20, 2026', temporaryUntilISO: '2026-11-20',
     limitUntil: 'May 31, 2027' };   /* limitUntil: how long the long-term limit lasts (the card's ⓘ when there is no temporary credit) */
@@ -20,14 +19,14 @@ window.CS = (function () {
   var credit = { limit: NUM.limit, used: NUM.used, temporary: NUM.temporary, total: NUM.limit + NUM.temporary, available: NUM.limit + NUM.temporary - NUM.used,
     temporaryLeft: Math.max(0, NUM.temporary - NUM.used),
     temporaryUntil: NUM.temporaryUntil, temporaryUntilLong: NUM.temporaryUntilLong, temporaryUntilFull: NUM.temporaryUntilFull, temporaryUntilISO: NUM.temporaryUntilISO, limitUntil: NUM.limitUntil };
-  /* take: a loan was ordered — its amount is used credit from now on (a limit coupon can let one loan go past the credit: none is left then) */
+  /* take: a loan was ordered — its amount is used credit from now on */
   function take(amount) { credit.used += amount; credit.available = Math.max(0, credit.total - credit.used); credit.temporaryLeft = Math.max(0, credit.temporary - credit.used); }
   var loan = { min: 500, step: 100, terms: [4, 6, 8], term: 6, days: 15, interest: 0.015, fee: 0.005, penalty: 0.05, grace: 3, start: new Date(2026, 10, 12) };
   var user = { initials: 'SG', name: 'Sam Ge' };
   var payment = { amount: 800, due: 'Dec 27, 2026', badge: 'Due in 45 days' };
   var today = 'Nov 12, 2026';
 
-  /* coupons to use. kind: discount | limit · type: percent | amount | limit (picture) · scope: first (first‑payment interest) | all
+  /* coupons to use (interest discounts). kind: discount · type: percent | amount (picture) · scope: first (first‑payment interest) | all
      min: smallest loan it works with · terms: terms it works with · long: the rule line is cut, ⓘ opens the whole rule */
   var ALL = [
     { id: 'd25', kind: 'discount', type: 'percent', pct: 25, scope: 'first', value: '25% OFF', name: '25% off first‑payment interest', label: 'First‑payment interest',
@@ -35,19 +34,14 @@ window.CS = (function () {
     { id: 'd20', kind: 'discount', type: 'percent', pct: 20, scope: 'all', value: '20% OFF', name: '20% off interest on all payments', label: 'Interest on all payments',
       min: 6000, terms: [6, 8], until: 'Nov 30, 2026' },
     { id: 'a300', kind: 'discount', type: 'amount', off: 300, scope: 'first', value: '₱300 OFF', name: '₱300 off first‑payment interest', label: 'First‑payment interest',
-      min: 10000, terms: [4, 6], long: true, extra: 'One per account, on your first loan of the month', until: 'Dec 15, 2026' },
-    { id: 'l5', kind: 'limit', type: 'limit', add: 5000, value: '+₱5,000', name: '+₱5,000 credit limit', label: 'Credit limit increase', min: 6000, terms: [4, 6, 8], until: 'Nov 30, 2026' },
-    { id: 'l3', kind: 'limit', type: 'limit', add: 3000, value: '+₱3,000', name: '+₱3,000 credit limit', label: 'Credit limit increase', min: 0, terms: [6, 8], until: 'Dec 10, 2026' },
-    { id: 'l2', kind: 'limit', type: 'limit', add: 2000, value: '+₱2,000', name: '+₱2,000 credit limit', label: 'Credit limit increase', min: 20000, terms: [4, 6, 8], until: 'Dec 31, 2026' }
+      min: 10000, terms: [4, 6], long: true, extra: 'One per account, on your first loan of the month', until: 'Dec 15, 2026' }
   ];
   var USED = [
     { id: 'u1', type: 'percent', value: '25% OFF', label: 'First‑payment interest', rule: 'Any amount · 4 / 6 / 8 terms', meta: 'Used on Oct 24, 2026' },   /* on the current loan: its date is set below */
-    { id: 'u2', type: 'percent', value: '20% OFF', label: 'Interest on all payments', rule: 'Borrow ₱6,000 or more · 6 / 8 terms', meta: 'Used on Sep 30, 2026' },
-    { id: 'u3', type: 'limit', value: '+₱5,000', label: 'Credit limit increase', rule: 'Borrow ₱6,000 or more · 4 / 6 / 8 terms', meta: 'Used on Sep 30, 2026' }
+    { id: 'u2', type: 'percent', value: '20% OFF', label: 'Interest on all payments', rule: 'Borrow ₱6,000 or more · 6 / 8 terms', meta: 'Used on Sep 30, 2026' }
   ];
   var EXPIRED = [
-    { id: 'x1', type: 'amount', value: '₱200 OFF', label: 'First‑payment interest', rule: 'Borrow ₱5,000 or more · 3 / 6 terms', meta: 'Expired on Nov 1, 2026' },
-    { id: 'x2', type: 'limit', value: '+₱3,000', label: 'Credit limit increase', rule: 'Any amount · 6 / 8 terms', meta: 'Expired on Oct 15, 2026' }
+    { id: 'x1', type: 'amount', value: '₱200 OFF', label: 'First‑payment interest', rule: 'Borrow ₱5,000 or more · 3 / 6 terms', meta: 'Expired on Nov 1, 2026' }
   ];
 
   function termsText(t, sep) {
@@ -65,8 +59,8 @@ window.CS = (function () {
     return null;
   }
   function round2(n) { return Math.round(n * 100) / 100; }
-  /* the loan with coupons: what it costs and what the coupons do */
-  function calc(amount, term, disc, lim) {
+  /* the loan with a coupon: what it costs and what the coupon saves */
+  function calc(amount, term, disc) {
     var I = round2(amount * loan.interest), F = round2(amount * loan.fee), P = round2(amount / term), base = round2(amount + term * (I + F)), save = 0;
     if (disc && fits(disc, amount, term)) {
       var interest = disc.scope === 'all' ? I * term : I;
@@ -74,11 +68,11 @@ window.CS = (function () {
     }
     save = round2(save);
     return { interest: I, fee: F, principal: P, per: round2(P + I + F), daily: round2((I + F) / loan.days), was: base, total: round2(base - save), save: save,
-      max: credit.available + (lim ? lim.add : 0), limit: lim ? credit.available + lim.add : null };
+      max: credit.available };
   }
   function date(k) { var d = new Date(loan.start.getTime() + k * loan.days * 864e5); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
   function schedule(amount, term, disc) {
-    var c = calc(amount, term, disc, null), out = [];
+    var c = calc(amount, term, disc), out = [];
     for (var k = 1; k <= term; k++) {
       var off = 0;
       if (c.save) off = disc.scope === 'all' ? c.save / term : (k === 1 ? c.save : 0);
@@ -96,7 +90,7 @@ window.CS = (function () {
   var current = (function () {
     if (!NUM.used) return null;
     var st = String(TUNE.loan || 'active'), DAY = 864e5, term = 4, amount = NUM.used, ago = st === 'penalty' ? 33 : st === 'overdue' ? 18 : st === 'today' ? loan.days : st === 'active' ? 10 : 0;   /* today: the first payment falls due today · penalty: the first payment 18 days late (penalty charged), the second 3 days late */
-    var start = new Date(loan.start.getTime() - ago * DAY), c = calc(amount, term, ALL[0], null), dues = [];
+    var start = new Date(loan.start.getTime() - ago * DAY), c = calc(amount, term, ALL[0]), dues = [];
     for (var k = 1; k <= term; k++) {
       var d = new Date(start.getTime() + k * loan.days * DAY), left = Math.round((d - loan.start) / DAY), late = left < 0 ? -left : 0, off = k === 1 ? c.save : 0;
       dues.push({ id: 'p' + k, month: d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase(), day: ('0' + d.getDate()).slice(-2), amount: round2(c.per - off),
@@ -110,25 +104,25 @@ window.CS = (function () {
   })();
   if (current) USED[0].meta = 'Used on ' + current.date;
 
-  /* the coupon of a kind that does the most for this loan */
-  function best(list, kind, amount, term) {
+  /* the coupon that does the most for this loan */
+  function best(list, amount, term) {
     var top = null, topV = 0;
     list.forEach(function (c) {
-      if (c.kind !== kind || !fits(c, amount, term)) return;
-      var v = kind === 'limit' ? c.add : calc(amount, term, c, null).save;
+      if (!fits(c, amount, term)) return;
+      var v = calc(amount, term, c).save;
       if (v > topV) { top = c; topV = v; }
     });
     return top;
   }
-  function short(c) { return c.kind === 'limit' ? money(c.add, 0) + ' limit increase' : (c.pct ? c.pct + '%' : money(c.off, 0)) + ' off'; }
+  function short(c) { return (c.pct ? c.pct + '%' : money(c.off, 0)) + ' off'; }
 
   /* Tune: how many coupons the user has */
   function coupons(set) {
     if (String(set) === '0') return [];
-    if (String(set) === '1') return ALL.filter(function (c) { return c.id === 'l5'; });
-    /* Tune → Special case "Coupon you can't use" (₱5,000 available): no limit coupon that could lift a loan to a minimum — 25% off works,
-       20% off (₱6,000), ₱300 off (₱10,000) and +₱2,000 (₱20,000; ₱5,000 + ₱2,000 = ₱7,000) can't be used on any loan (owner 2026-11-24) */
-    if (String(set) === 'case') return ALL.filter(function (c) { return ['d25', 'd20', 'a300', 'l2'].indexOf(c.id) >= 0; });
+    if (String(set) === '1') return ALL.filter(function (c) { return c.id === 'd20'; });
+    /* Tune → Special case "Coupon you can't use" (₱5,000 available): 25% off works, 20% off (₱6,000) and ₱300 off (₱10,000) can't be
+       used on any loan (owner 2026-11-24) */
+    if (String(set) === 'case') return ALL.filter(function (c) { return ['d25', 'd20', 'a300'].indexOf(c.id) >= 0; });
     return ALL.slice();
   }
   return { credit: credit, take: take, current: current, loan: loan, user: user, payment: payment, today: today, coupons: coupons, used: USED, expired: EXPIRED,

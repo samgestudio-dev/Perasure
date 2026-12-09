@@ -514,7 +514,6 @@ button.ps-ticket { display: block; width: 100%; text-align: left; }
 .ps-slider__ends { display: flex; justify-content: space-between; align-items: center; margin-top: 0.125rem;
   font: var(--font-weight-bold) var(--font-size-caption-sm)/1.25 var(--font-family-body); color: var(--fg-placeholder); }   /* Bold, the pre-rebrand weight (owner 2026-11-24: Black read too heavy) */
 .ps-slider__ends > span:last-child { display: flex; align-items: center; gap: var(--spacing-gap-2xs); }
-.ps-slider__ends.is-boost > span:last-child { color: var(--fg-success-strong); }
 .ps-terms { display: flex; gap: var(--spacing-gap-sm); }
 .ps-term { transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
 .ps-term { flex: 1 1 0; padding: var(--spacing-gap-sm) 0; border-radius: var(--radius-md); border: var(--stroke-width-medium) solid var(--border-muted); text-align: center;

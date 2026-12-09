@@ -60,10 +60,10 @@
     } else if (S.user === 'hold') {
       body = [h(PS.StateCard, { key: 's', title: st.title, body: st.body, support: { text: st.ask, onClick: APP.support } }), paymentCard(S)].concat(trust());
     } else {
-      var bd = CS.best(S.coupons, 'discount', credit.available, CS.loan.term), bl = CS.best(S.coupons, 'limit', credit.available, CS.loan.term);
-      var show = [bd, bl].filter(Boolean); if (show.length < 2) show = S.coupons.slice(0, 2);
+      var bd = CS.best(S.coupons, credit.available, CS.loan.term);   /* the best for a loan of the available credit first, then the next one */
+      var show = (bd ? [bd].concat(S.coupons.filter(function (c) { return c !== bd; })) : S.coupons).slice(0, 2);
       var cards = show.map(function (c) {
-        return { type: c.type, value: c.value, until: 'Until ' + c.until, kind: c.kind === 'limit' ? 'Credit limit' : 'Off interest', label: CS.minText(c),
+        return { type: c.type, value: c.value, until: 'Until ' + c.until, kind: 'Off interest', label: CS.minText(c),
           cond: c.terms.length === CS.loan.terms.length ? 'Any term' : CS.termsText(c.terms).replace(/^./, function (x) { return x.toUpperCase(); }) };
       });
       var update = S.loan === 'reviewing' || S.loan === 'failed';

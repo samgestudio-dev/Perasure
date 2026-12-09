@@ -36,13 +36,6 @@ window.LOTTIES = [
     intro: [0, 66], loop: [66, 210]
   },
   {
-    slug: 'coupon-credit-limit',
-    title: 'Coupon · credit limit increase',
-    desc: 'Ticket lands, the arrow draws up in the badge; then it floats and the arrow shoots up and back in.',
-    preview: 'preview.png', gsap: 'gsap/coupon-credit-limit.js',
-    intro: [0, 66], loop: [66, 210]
-  },
-  {
     slug: 'customer-service-chat',
     title: 'Customer service chat',
     desc: 'Phone slides in, a chat bubble floats out of the screen, typing dots and sparkles.',

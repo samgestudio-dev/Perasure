@@ -11,23 +11,18 @@
   function setL(l) { APP.set({ L: l }); }
   function logoOf(mt) { return 'pay-' + mt.id; }
 
-  /* the loan as it opens: the amount typed (or the full limit), the coupons that do the most */
+  /* the loan as it opens: the amount typed (or the full credit), the coupon that does the most */
   function fresh(amount, term, withId) {
-    var list = APP.S.coupons; term = term || LOAN.term;
-    var lim = CS.best(list, 'limit', amount || CREDIT.available, term), max = CREDIT.available + (lim ? lim.add : 0);
-    amount = amount || max; if (amount <= CREDIT.available) lim = CS.fits(lim, amount, term) ? lim : null;
-    var disc = CS.best(list, 'discount', amount, term), want = withId ? find(list, withId) : null, moved = false;
+    var list = APP.S.coupons; term = term || LOAN.term; amount = amount || CREDIT.available;
+    var want = withId ? find(list, withId) : null, moved = false;
     if (want && never(want)) want = null;   /* out of reach: the loan opens without it (APP.openLoan shows why) */
     if (want) {
       if (want.terms.indexOf(term) < 0) { term = want.terms[want.terms.length - 1]; moved = true; }
-      if (want.kind === 'limit') { lim = want; amount = CREDIT.available + want.add; } else disc = want;
-      if (amount < want.min) amount = Math.ceil(want.min / LOAN.step) * LOAN.step;
-      if (want.kind === 'limit') disc = CS.fits(disc, amount, term) ? disc : CS.best(list, 'discount', amount, term);
-      else lim = CS.fits(lim, amount, term) ? lim : CS.best(list, 'limit', amount, term);
+      var pl = plan({ amount: amount, term: term }, want);   /* the same rule as everywhere: moved to what it needs, never past the credit */
+      return { amount: pl.amount, term: pl.term, disc: pl.disc, moved: moved };
     }
-    if (want) { var pl = plan({ amount: amount, term: term }, want.kind === 'limit' ? (CS.fits(disc, amount, term) ? disc : null) : want, want.kind === 'limit' ? want : lim);   /* the same rule as everywhere: its pair if it needs one, never past the cap */
-      return { amount: pl.amount, term: pl.term, disc: pl.disc, lim: pl.lim, moved: moved }; }
-    return { amount: amount, term: term, disc: disc ? disc.id : null, lim: lim ? lim.id : null, moved: moved };
+    var disc = CS.best(list, amount, term);
+    return { amount: amount, term: term, disc: disc ? disc.id : null, moved: moved };
   }
   APP.openLoan = function (withId, amount, term) {
     var l = fresh(amount, term, withId), w = withId && find(APP.S.coupons, withId); APP.set({ L: l, agree: false, lastRow: {} }); APP.go('loan');
@@ -57,22 +52,20 @@
         error: err ? 'Enter an amount from ' + money(LOAN.min, 0) + ' to ' + money(max, 0) + '.' : null, hint: 'Flexible amounts from ' + money(LOAN.min, 0) + '–' + money(max, 0) }));
   });
 
-  /* ---- a change of amount or term that takes a coupon off asks whether to keep it ---- */
+  /* ---- a change of amount or term that takes the coupon off asks whether to keep it ---- */
   APP.loanCheck = function (next) {
-    var list = APP.S.coupons, out = Object.assign({}, next), asks = [];
-    [find(list, next.disc), find(list, next.lim)].forEach(function (c) {
-      if (!c || CS.fits(c, next.amount, next.term)) return;
+    var c = find(APP.S.coupons, next.disc), out = Object.assign({}, next), asks = [];
+    if (c && !CS.fits(c, next.amount, next.term)) {
       var byTerm = c.terms.indexOf(next.term) < 0;
       asks.push({ id: c.id, byTerm: byTerm, amount: next.amount, term: next.term, need: byTerm ? { term: c.terms.indexOf(6) >= 0 ? 6 : c.terms[c.terms.length - 1] } : { amount: Math.ceil(c.min / LOAN.step) * LOAN.step } });
-      if (c.kind === 'limit') out.lim = null; else out.disc = null;
-    });
-    var max = CREDIT.available + (find(list, out.lim) ? find(list, out.lim).add : 0);
-    if (out.amount > max) out.amount = max;
+      out.disc = null;
+    }
+    if (out.amount > CREDIT.available) out.amount = CREDIT.available;
     APP.set({ L: out, keep: asks, sheet: asks.length ? { name: 'keep', params: {} } : APP.S.sheet });
   };
-  /* meet: the loan moved up to what the coupons need (owner 2026-11-24: a coupon the user ticks is used — the loan moves to its threshold,
-     not refused). Term: kept if every coupon takes it, else 6 when they all do, else the longest they share; amount: at least each one's
-     minimum (to the step). Nothing lower is ever made higher than it needs. */
+  /* meet: the loan moved up to what the coupon needs (owner 2026-11-24: a coupon the user ticks is used — the loan moves to its threshold,
+     not refused). Term: kept if the coupon takes it, else 6 when it does, else the longest it takes; amount: at least its minimum (to the
+     step). Nothing lower is ever made higher than it needs. */
   function meet(l, cs) {
     var out = Object.assign({}, l), all = function (t) { return cs.every(function (c) { return c.terms.indexOf(t) >= 0; }); };
     if (!all(out.term)) { var both = LOAN.terms.filter(all); if (both.length) out.term = both.indexOf(6) >= 0 ? 6 : both[both.length - 1]; }
@@ -80,27 +73,14 @@
     return out;
   }
   APP.meetCoupons = meet;
-  /* pair: for a discount whose minimum is above the available credit, the limit coupon (one the user has) that lifts the loan enough —
-     it shares a term with it, and its own minimum is met too; the smallest increase that does it. reach: the most a loan can be with this
-     coupon (available credit, + its own increase for a limit coupon, + its pair's for a discount). never: a coupon whose minimum is above
-     that whatever the amount or term — it can't be used on this loan at all; ticking or "Use"-ing it shows why (sheet 'nocoupon'),
-     nothing else changes (owner 2026-11-24) */
-  function pair(c) {
-    if (!c || c.kind === 'limit' || c.min <= CREDIT.available) return null;
-    return APP.S.coupons.filter(function (L) {
-      return L.kind === 'limit' && L.terms.some(function (t) { return c.terms.indexOf(t) >= 0; }) && Math.max(c.min, L.min) <= CREDIT.available + L.add;
-    }).sort(function (a, b) { return a.add - b.add; })[0] || null;
-  }
-  function reach(c) { var P = pair(c); return CREDIT.available + (c && c.kind === 'limit' ? c.add : P ? P.add : 0); }
-  function never(c) { return !!c && c.min > reach(c); }
-  /* plan: the loan with these coupons on, moved to what they need; a discount that needs more than the credit brings its pair along
-     (unless the limit coupon on already lifts it enough) */
-  function plan(l, disc, lim) {
-    var cap = function (L) { return CREDIT.available + (L ? L.add : 0); };
-    var n = meet(l, [disc, lim].filter(Boolean));
-    if (disc && n.amount > cap(lim)) { lim = pair(disc); n = meet(l, [disc, lim].filter(Boolean)); }
-    if (n.amount > cap(lim)) n.amount = cap(lim);
-    n.disc = disc ? disc.id : null; n.lim = lim ? lim.id : null;
+  /* never: a coupon whose minimum is above the available credit — it can't be used on any loan now; ticking or "Use"-ing it shows why
+     (sheet 'nocoupon'), nothing else changes (owner 2026-11-24) */
+  function never(c) { return !!c && c.min > CREDIT.available; }
+  /* plan: the loan with this coupon on, moved to what it needs, never past the available credit */
+  function plan(l, disc) {
+    var n = meet(l, disc ? [disc] : []);
+    if (n.amount > CREDIT.available) n.amount = CREDIT.available;
+    n.disc = disc ? disc.id : null;
     return n;
   }
   APP.planLoan = plan;
@@ -110,16 +90,11 @@
   function sayLoan(l) { APP.say('Your loan is now ' + termLine(l.amount, l.term) + '.'); }
   APP.sayLoan = sayLoan;
   function toggleRow(c) {
-    var l = Object.assign({}, L()), lim = c.kind === 'limit', on = lim ? l.lim === c.id : l.disc === c.id;
-    if (on) {
-      if (lim) { l.lim = null; if (l.amount > CREDIT.available) { l.amount = CREDIT.available; APP.say('Your amount is now ' + money(CREDIT.available, 0) + ', your limit without the increase.'); } } else l.disc = null;
-      setL(l); return;
-    }
+    var l = Object.assign({}, L());
+    if (l.disc === c.id) { l.disc = null; setL(l); return; }
     if (never(c)) { APP.noCoupon(c); return; }
-    if (CS.fits(c, l.amount, l.term)) { if (lim) l.lim = c.id; else l.disc = c.id; setL(l); return; }
-    var n = lim ? plan(l, null, c) : plan(l, c, find(APP.S.coupons, l.lim));
-    if (lim) n.disc = l.disc;                         /* the discount on stays on; the check below asks about it if the move takes it off */
-    APP.loanCheck(n);                                 /* the loan moves to the coupon's threshold; a coupon that move takes off is asked about */
+    if (CS.fits(c, l.amount, l.term)) { l.disc = c.id; setL(l); return; }
+    APP.loanCheck(plan(l, c));                        /* the loan moves to the coupon's threshold */
     sayLoan(APP.S.L);
   }
 
@@ -129,17 +104,14 @@
   APP.freshLoan = fresh;
   APP.loanParts = function (S, agree, onAgree, nudge) {
     var l = S.L || fresh(null, null, null), coupons = S.coupons;
-    var discs = coupons.filter(function (c) { return c.kind === 'discount'; }), lims = coupons.filter(function (c) { return c.kind === 'limit'; });
-    var D = find(coupons, l.disc), Lm = find(coupons, l.lim), C = CS.calc(l.amount, l.term, D, Lm), last = S.lastRow || {}, rows = [];
-    if (D) last.d = D.id; if (Lm) last.l = Lm.id;
-    if (discs.length) { var bd = D || find(coupons, last.d) || CS.best(coupons, 'discount', l.amount, l.term) || discs[0];
+    var D = find(coupons, l.disc), C = CS.calc(l.amount, l.term, D), last = S.lastRow || {}, rows = [];
+    if (D) last.d = D.id;
+    if (coupons.length) { var bd = D || find(coupons, last.d) || CS.best(coupons, l.amount, l.term) || coupons[0];
       rows.push({ key: 'd', type: bd.type, title: bd.name, on: !!D, onClick: function () { toggleRow(bd); }, sub: D ? 'You save ' + money(C.save, C.save % 1 ? 2 : 0) : bd.rule }); }
-    if (lims.length) { var bl = Lm || find(coupons, last.l) || CS.best(coupons, 'limit', l.amount, l.term) || lims[0];
-      rows.push({ key: 'l', type: 'limit', title: bl.name, on: !!Lm, onClick: function () { toggleRow(bl); }, sub: Lm ? 'Your limit is ' + money(C.max, 0) + ' for this loan' : bl.rule }); }
     var mt = S.method;
-    var cpn = rows.length ? h(PS.CouponsSection, { key: 'coupons', count: coupons.length, onSeeAll: function () { APP.set({ draft: { tab: 'discount', disc: l.disc, lim: l.lim } }); APP.open('picker'); }, rows: rows }) : null;
+    var cpn = rows.length ? h(PS.CouponsSection, { key: 'coupons', count: coupons.length, onSeeAll: function () { APP.set({ draft: { disc: l.disc } }); APP.open('picker'); }, rows: rows }) : null;
     /* coupons: the coupons section alone (the Withdraw sheet puts it above the demo's own blocks); blocks: the whole page (the keypad fallback) */
-    return { l: l, D: D, Lm: Lm, C: C, coupons: cpn, blocks: [
+    return { l: l, D: D, C: C, coupons: cpn, blocks: [
       cpn,
       h(PS.OrderDetails, { key: 'details', link: 'View payment schedule', onLink: function () { APP.open('plan'); }, rows: [
         { label: 'Daily fee', value: money(C.daily) }, { label: 'First payment date', value: CS.date(1) }, { label: 'Per installment', value: money(C.per) },
@@ -150,10 +122,10 @@
   };
   /* Confirm: the code, then Order submit — and home only when its animation has finished */
   APP.submitLoan = function () {
-    var P = APP.loanParts(APP.S), l = P.l, D = P.D, Lm = P.Lm, C = P.C;
+    var P = APP.loanParts(APP.S), l = P.l, D = P.D, C = P.C;
     APP.set({ otp: { then: function () {
       APP.set({ submitting: { then: function () {
-        var spent = [D, Lm].filter(Boolean);
+        var spent = [D].filter(Boolean);
         CS.take(l.amount);                                  /* the amount is used credit from now on: home, the hub and the history follow */
         APP.set({ used: spent.map(function (c) { return { id: 'u-' + c.id, type: c.type, value: c.value, label: c.label, rule: c.rule, meta: 'Used on ' + CS.today }; }).concat(APP.S.used),
           coupons: APP.S.coupons.filter(function (c) { return spent.indexOf(c) < 0; }), loan: 'reviewing',
@@ -169,7 +141,7 @@
   /* ---- loan detail as a page of its own (from a coupon's "Use"); Withdraw on the home card opens the Withdraw sheet instead (screens-withdraw.js) ---- */
   APP.screen('loan', function Loan() {
     var S = APP.use(), sc = R.useRef(null), n = R.useState(0);
-    var P = APP.loanParts(S, !!S.agree, function () { APP.set({ agree: !S.agree }); }, n[0]), l = P.l, C = P.C, Lm = P.Lm;
+    var P = APP.loanParts(S, !!S.agree, function () { APP.set({ agree: !S.agree }); }, n[0]), l = P.l, C = P.C;
     function pointAgree() {
       var el = sc.current, fired = false, fire = function () { if (!fired) { fired = true; n[1](function (x) { return x + 1; }); } };
       if (!el) { fire(); return; }
@@ -181,52 +153,48 @@
     return h(PS.Screen, { tint: true, scrollRef: sc,   /* the order details: not a secondary page (owner) */ top: { left: h(PS.Back, { onClick: function () { APP.back(); } }), title: 'Apply a loan', right: APP.tune() },
       /* not a secondary page, but the secondary bottom (owner, tokens v2026.11.17) */
       bottom: h(PS.BottomBar, { secondary: true }, h(PS.Button, { block: true, inactive: !S.agree, onClick: confirm }, 'Confirm')) },
-      [h(PS.AmountCard, { key: 'card', amount: l.amount, min: LOAN.min, max: C.max, step: LOAN.step, boost: !!Lm, terms: LOAN.terms, term: l.term, termNote: LOAN.days + ' days / term',
+      [h(PS.AmountCard, { key: 'card', amount: l.amount, min: LOAN.min, max: C.max, step: LOAN.step, terms: LOAN.terms, term: l.term, termNote: LOAN.days + ' days / term',
         onAmount: function (v) { setL(Object.assign({}, APP.S.L, { amount: v })); }, onCommit: function (v) { APP.loanCheck(Object.assign({}, APP.S.L, { amount: v })); },
         onTerm: function (t) { APP.loanCheck(Object.assign({}, APP.S.L, { term: t })); }, onEdit: function () { APP.go('amount', { edit: true }, 'rise'); } })].concat(P.blocks));
   });
 
   /* ---- sheets of the loan page ---- */
   APP.sheet('picker', { kind: 'page', label: 'Coupons', render: function Picker() {
-    var S = APP.use(), l = S.L || fresh(null, null, null), draft = S.draft || { tab: 'discount', disc: l.disc, lim: l.lim },   /* ?page=loan has no S.L: the loan loanParts shows */
-      coupons = S.coupons, kind = draft.tab;
-    var discs = coupons.filter(function (c) { return c.kind === 'discount'; }), lims = coupons.filter(function (c) { return c.kind === 'limit'; }), list = kind === 'limit' ? lims : discs;
+    var S = APP.use(), l = S.L || fresh(null, null, null), draft = S.draft || { disc: l.disc },   /* ?page=loan has no S.L: the loan loanParts shows */
+      coupons = S.coupons;
     /* every coupon can be picked (no Unavailable, owner 2026-11-24): what is picked is shown on the loan it will need, and only Confirm moves the
        loan there (the ✕ leaves it as it was) */
-    var out = [find(coupons, draft.disc), find(coupons, draft.lim)].filter(never);   /* picked, but out of reach: Confirm leaves it off and says why */
-    var dPick = find(coupons, draft.disc), lPick = find(coupons, draft.lim); if (never(dPick)) dPick = null; if (never(lPick)) lPick = null;
-    var nl = plan(l, dPick, lPick), dOn = find(coupons, nl.disc), lOn = find(coupons, nl.lim);
-    var c2 = CS.calc(nl.amount, nl.term, dOn, lOn), top = CS.best(coupons, kind, l.amount, l.term);
-    var sorted = list.slice().sort(function (a, b) { return (CS.fits(b, l.amount, l.term) ? 1 : 0) - (CS.fits(a, l.amount, l.term) ? 1 : 0); });
+    var out = [find(coupons, draft.disc)].filter(never);   /* picked, but out of reach: Confirm leaves it off and says why */
+    var dPick = find(coupons, draft.disc); if (never(dPick)) dPick = null;
+    var nl = plan(l, dPick), dOn = find(coupons, nl.disc);
+    var c2 = CS.calc(nl.amount, nl.term, dOn), top = CS.best(coupons, l.amount, l.term);
+    var sorted = coupons.slice().sort(function (a, b) { return (CS.fits(b, l.amount, l.term) ? 1 : 0) - (CS.fits(a, l.amount, l.term) ? 1 : 0); });
     function confirm() {
       var n = Object.assign({}, nl), raised = moved(n, l);
       if (out.length) { APP.set({ L: n, sheet: null }); setTimeout(function () { APP.noCoupon(out[0]); }, 320); return; }
       if (raised) sayLoan(n);
       APP.set({ L: n, sheet: null });
     }
-    return h(PS.CouponPicker, { tab: kind, onTab: function (t) { APP.set({ draft: Object.assign({}, draft, { tab: t }) }); }, onClose: APP.close,
-      tabs: [{ id: 'discount', label: 'Discount' }, { id: 'limit', label: 'Limit increase' }],   /* DS 10836:28988: no counts */
+    return h(PS.CouponPicker, { title: 'Coupons', onClose: APP.close,
       /* no intro line or Your loan row (owner 2026-11-24, Figma 11273:35457 removed) */
-      summary: h(PS.Summary, { total: c2.total, was: c2.was, saved: c2.save, newLimit: c2.limit, onConfirm: confirm }) },
+      summary: h(PS.Summary, { total: c2.total, was: c2.was, saved: c2.save, onConfirm: confirm }) },
       sorted.length ? sorted.map(function (c) {
-        var ok = CS.fits(c, l.amount, l.term), on = (kind === 'limit' ? draft.lim : draft.disc) === c.id;
+        var ok = CS.fits(c, l.amount, l.term), on = draft.disc === c.id;
         return h(PS.CouponOption, { key: c.id, value: c.value, label: c.label, rule: c.rule, expiresAt: c.expiresAt, best: ok && top === c,
           state: on ? 'selected' : 'default',
-          onPick: function () { var d = Object.assign({}, draft); if (c.kind === 'limit') d.lim = d.lim === c.id ? null : c.id; else d.disc = d.disc === c.id ? null : c.id; APP.set({ draft: d }); } });
-      }) : h(PS.EmptyState, { title: kind === 'limit' ? 'No limit increases yet' : 'No discounts yet', body: 'When you get one, it shows up here.', style: { marginTop: '4.5rem' } }));
+          onPick: function () { APP.set({ draft: { disc: draft.disc === c.id ? null : c.id } }); } });
+      }) : h(PS.EmptyState, { title: 'No coupons yet', body: 'When you get one, it shows up here.', style: { marginTop: '4.5rem' } }));
   } });
-  /* Keep your coupon? — every coupon the change took off, together: one coupon → one card; more → the coupons side by side, swiped like the
-     anti-scam cards (PS.Decision pages, dots). Keep / Don't use act on the coupon on show and move on to the next one not yet answered;
-     when every coupon is answered (or the sheet is closed: the rest stay off) the loan changes once, with one toast. */
+  /* Keep your coupon? — the coupon the change took off (PS.Decision). Keep sets the loan to what it needs; Don't use (or closing the
+     sheet) leaves it off. The loan changes once, with one toast. */
   APP.sheet('keep', { kind: 'card', label: 'Keep your coupon?', render: function Keep() {
     var S = APP.use(), keep = (S.keep || []).filter(function (k) { return find(S.coupons, k.id); });
     var st = R.useState(0), i = Math.min(st[0], Math.max(0, keep.length - 1)), setI = st[1], said = R.useRef({});
     if (!keep.length) return null;
     function finish() {
       var l = Object.assign({}, APP.S.L), kept = keep.filter(function (k) { return said.current[k.id]; });
-      kept.forEach(function (k) { var K = find(S.coupons, k.id); Object.assign(l, k.need); if (K.kind === 'limit') l.lim = K.id; else l.disc = K.id; });
-      var max = CREDIT.available + (find(S.coupons, l.lim) ? find(S.coupons, l.lim).add : 0);
-      if (l.amount > max) l.amount = max;
+      kept.forEach(function (k) { Object.assign(l, k.need); l.disc = k.id; });
+      if (l.amount > CREDIT.available) l.amount = CREDIT.available;
       APP.set({ L: l, sheet: null });   /* keep stays so the sheet still shows its coupon while it closes */
       if (kept.length) APP.say(kept.some(function (k) { return k.need.amount; }) ? 'Your loan is now ' + termLine(l.amount, l.term) + '.' : 'Your loan is now ' + l.term + ' terms.');
     }
@@ -238,9 +206,8 @@
       if (next == null) finish(); else setI(next);
     }
     function page(k) {
-      var K = find(S.coupons, k.id), kept = Object.assign({ amount: k.amount, term: k.term }, k.need), lim = K.kind === 'limit';
-      var facts = [{ label: 'Your loan', value: termLine(k.amount, k.term).replace('.00', '') }];
-      facts.push(lim ? { label: 'Your credit limit with it', value: money(CREDIT.available + K.add, 0), tone: 'positive' } : { label: 'You’d save', value: money(CS.calc(kept.amount, kept.term, K).save, 2), tone: 'positive' });
+      var K = find(S.coupons, k.id), kept = Object.assign({ amount: k.amount, term: k.term }, k.need);
+      var facts = [{ label: 'Your loan', value: termLine(k.amount, k.term).replace('.00', '') }, { label: 'You’d save', value: money(CS.calc(kept.amount, kept.term, K).save, 2), tone: 'positive' }];
       var body = k.byTerm ? 'You picked ' + k.term + ' terms. This coupon works with ' + CS.termsText(K.terms) + ', so we’ve taken it off. Keep it and we’ll switch you to ' + k.need.term + ' terms.'
         : 'Your new amount is ' + money(k.amount, 0) + '. This coupon needs a loan of ' + money(K.min, 0) + ' or more, so we’ve taken it off. Keep it and we’ll set your loan to ' + money(k.need.amount, 0) + '.';
       return { art: K.type, title: 'Keep your ' + CS.short(K) + '?', body: body, facts: facts };
@@ -253,8 +220,7 @@
   APP.sheet('nocoupon', { kind: 'card', label: 'Can’t use this coupon', render: function NoCoupon(p) {
     var S = APP.use(), K = find(S.coupons, p.params.id);
     if (!K) return null;
-    var lim = K.kind === 'limit', can = reach(K);
-    var body = 'This coupon needs a loan of ' + money(K.min, 0) + ' or more, ' + (lim ? 'and even with the ' + K.value + ', you can borrow up to ' : 'and you can borrow up to ') + money(can, 0) +
+    var body = 'This coupon needs a loan of ' + money(K.min, 0) + ' or more, and you can borrow up to ' + money(CREDIT.available, 0) +
       ' right now. So we’ve left it off this loan.' + (K.until ? ' It’s yours to use until ' + K.until + '.' : '');
     return h(PS.Decision, { art: K.type, title: 'You can’t use your ' + CS.short(K) + ' on this loan', body: body, onClose: APP.close, primary: { label: 'Got it', onClick: APP.close } });
   } });
