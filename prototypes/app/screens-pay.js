@@ -78,8 +78,15 @@
         late.length ? h('div', { key: 'l', className: 'app-stack-8' }, h(PS.SectionLabel, { tone: 'negative' }, 'OVERDUE'), h('div', { className: 'app-stack-12' }, late.map(card))) : null,
         soon.length ? h('div', { key: 'u', className: 'app-stack-8' }, h(PS.SectionLabel, null, 'UPCOMING'), h('div', { className: 'app-stack-12' }, soon.map(card))) : null]
       : h(PS.EmptyState, { title: 'Nothing to repay right now', body: 'Your upcoming repayments will appear here.', page: true }));
-    return h(PS.Screen, { colBottom: list.length ? 196 : 120, top: { flat: true, left: h(PS.Glass, { round: false }, 'Payment'), right: [APP.tune(), h(PS.Glass, { key: 'h', icon: 'headset', label: 'Contact us', onClick: APP.support })] },
-      overlay: list.length && APP.signedIn() ? h(PS.PayDock, null, h(PS.PayBar, { total: total, was: tot.saved ? tot.was : null, disabled: !total, onPay: function () { startPay(total); } })) : null }, body);
+    /* One sheet: the coupon line in the dock (coupons on / some fit the ticked payments / none fit) opens the coupons sheet */
+    var bar = null;
+    if (coupons.length && repayUi() === 'sheet') {
+      var ticked = list.slice(0, cur.count), avail = coupons.filter(function (c) { return ticked.some(function (d) { return RC.fits(c, d); }); }).length;
+      bar = h(PS.RepayCouponBar, { state: tot.count ? 'applied' : avail ? 'available' : 'none', count: tot.count || avail, saved: tot.saved,
+        onClick: function () { APP.open('repaycoupons', { list: list, count: cur.count, binding: cur.binding, coupons: coupons, onChange: setBinding }); } });
+    }
+    return h(PS.Screen, { colBottom: list.length ? (bar ? 240 : 196) : 120, top: { flat: true, left: h(PS.Glass, { round: false }, 'Payment'), right: [APP.tune(), h(PS.Glass, { key: 'h', icon: 'headset', label: 'Contact us', onClick: APP.support })] },
+      overlay: list.length && APP.signedIn() ? h(PS.PayDock, { tall: !!bar }, bar, h(PS.PayBar, { total: total, was: tot.saved ? tot.was : null, disabled: !total, onPay: function () { startPay(total); } })) : null }, body);
   };
 
   /* Payment detail: what one repayment is made of */
@@ -98,9 +105,30 @@
   APP.sheet('repaycoupon', { kind: 'page', label: 'Choose a coupon', render: function RepayCoupon(p) {
     var q = p.params, d = q.due;
     function done(b) { q.onPick(b); APP.close(); }
-    return h(PS.RepayCouponSheet, { title: 'Coupon for your ' + short(d) + ' payment', sub: { label: short(d) + ' payment', value: money(d.amount + (d.penalty || 0)) }, onClose: APP.close,
+    return h(PS.RepayCouponSheet, { title: 'Choose a coupon', sub: { label: short(d) + ' payment', value: money(d.amount + (d.penalty || 0)) }, onClose: APP.close,
       none: { on: !q.binding[d.id], onPick: function () { rebind(q.binding, d, null, q.list, done); } } },
       couponOptions(d, q.binding, q.coupons, q.list, function (id) { rebind(q.binding, d, id, q.list, done); }));
+  } });
+
+  /* The coupons sheet (One sheet): every ticked payment with its coupon; a payment opens its coupons (back returns), Use best goes back to the
+     most taken off, Done closes. Each change reaches the Payment tab at once (params.onChange). */
+  APP.sheet('repaycoupons', { kind: 'page', label: 'Coupons', render: function RepayCoupons(p) {
+    var q = p.params, ticked = q.list.slice(0, q.count), bs = R.useState(q.binding), b = bs[0], vs = R.useState(null), view = vs[0];
+    function set(nb) { bs[1](nb); q.onChange(nb); }
+    var best = RC.assign(ticked, q.coupons), d = view && byDue(q.list, view), content;
+    function same(x, y) { var kx = Object.keys(x), ky = Object.keys(y); return kx.length === ky.length && kx.every(function (k) { return x[k] === y[k]; }); }
+    if (d) content = h(PS.RepayCouponSheet, { title: 'Choose a coupon', sub: { label: short(d) + ' payment', value: money(d.amount + (d.penalty || 0)) }, onClose: APP.close,
+      onBack: function () { vs[1](null); }, none: { on: !b[d.id], onPick: function () { rebind(b, d, null, q.list, function (nb) { set(nb); vs[1](null); }); } } },
+      couponOptions(d, b, q.coupons, q.list, function (id) { rebind(b, d, id, q.list, function (nb) { set(nb); vs[1](null); }); }));
+    else content = h(PS.RepayCouponPlan, { saved: RC.totals(q.list, q.count, b, q.coupons).saved, onClose: APP.close, onDone: APP.close, bestOn: same(b, best),
+      onBest: function () { set(best); }, onRow: function (id) { vs[1](id); },
+      rows: ticked.map(function (x) {
+        var e = RC.each(x, b, q.coupons);
+        return { id: x.id, month: x.month, day: x.day, tone: x.late ? 'negative' : x.today ? 'brand' : null, value: e.coupon ? e.coupon.value : null, saved: e.save,
+          none: !q.coupons.some(function (c) { return RC.fits(c, x); }) };
+      }) });
+    /* the crossfade's blur filter makes its box the one the sheet's head / body / foot are placed in: it fills the sheet */
+    return h(PS.Crossfade, { k: view || 'plan', style: { position: 'absolute', inset: 0 } }, content);
   } });
 
   /* Anti-scam: three cards, once before the first payment (and from the strip) */

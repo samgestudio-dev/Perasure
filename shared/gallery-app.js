@@ -228,7 +228,7 @@
           ['Dock · none', function () { return frame(240, h(PS.PayDock, { tall: true }, h(PS.RepayCouponBar, { state: 'none' }), h(PS.PayBar, { total: 1350, onPay: noop }))); }],
           ['One payment\'s coupons', function () { return h(InSheet, { kind: 'page', height: 620, render: function (close) { return h(Stateful, { first: 'r50', render: function (v, set) {
             function opt(id, o) { return h(PS.CouponOption, Object.assign({ key: id, state: v === id ? 'selected' : 'default', onPick: function () { set(id); } }, o)); }
-            return h(PS.RepayCouponSheet, { title: 'Coupon for your Nov 24 payment', sub: { label: 'Nov 24 payment', value: '₱1,350.00' }, onClose: close, none: { on: !v, onPick: function () { set(null); } } },
+            return h(PS.RepayCouponSheet, { title: 'Choose a coupon', sub: { label: 'Nov 24 payment', value: '₱1,350.00' }, onClose: close, none: { on: !v, onPick: function () { set(null); } } },
               opt('r50', { value: '₱50 OFF', label: 'Interest and service fee', save: '−₱50.00' }),
               opt('r20', { value: '20% OFF', label: 'Interest and service fee', save: '−₱20.00', note: 'On your Nov 9 payment', expiresAt: Date.now() + 20 * 3600e3 }),
               h(PS.CouponOption, { key: 'rw', value: '100% OFF', label: 'Late payment fee', state: 'unavailable', rule: 'Only for payments with a late payment fee' }));
