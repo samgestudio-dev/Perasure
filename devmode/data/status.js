@@ -20,7 +20,7 @@ window.DM_STATUS = {
     rebind: { status: 'changed', since: 'v1-20261130-n1' },
     order: { status: 'changed', since: 'v1-20261117-n1' },
     pay: { status: 'changed', since: 'v1-20261117-n1' },
-    'kyc-estimate': { status: 'changed', since: 'v1-20261117-n1' },
+    'kyc-estimate': { status: 'changed', since: 'v1-20261209-n4' },
     hub: { status: 'changed', since: 'v1-20261117-n1' },
     credit: { status: 'changed', since: 'v1-20261117-n1' },
     history: { status: 'changed', since: 'v1-20261117-n1' },
@@ -29,6 +29,7 @@ window.DM_STATUS = {
     permission: { status: 'changed', since: 'v1-20261117-n1' }
   },
   components: {
+    ReminderCarousel: { status: 'changed', since: 'v1-20261209-n4' },
     CouponPicker: { status: 'changed', since: 'v1-20261209-n3' },
     Summary: { status: 'changed', since: 'v1-20261209-n2' },
     CouponArt: { status: 'changed', since: 'v1-20261209-n2' },
@@ -57,7 +58,7 @@ window.DM_STATUS = {
     Amount: { status: 'changed', since: 'v1-20261117-n1' },
     Peso: { status: 'changed', since: 'v1-20261117-n1' },
     CreditCard: { status: 'changed', since: 'v1-20261117-n1' },
-    EstimateCard: { status: 'changed', since: 'v1-20261117-n1' },
+    EstimateCard: { status: 'changed', since: 'v1-20261209-n4' },
     AmountEntry: { status: 'changed', since: 'v1-20261117-n1' },
     CreditLimitCard: { status: 'changed', since: 'v1-20261117-n1' },
     HubCard: { status: 'changed', since: 'v1-20261117-n1' },

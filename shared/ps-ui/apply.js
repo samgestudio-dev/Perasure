@@ -257,10 +257,10 @@
 
   /* EstimateCard (DS 9224:37691): the amount card and the numbers as one card — a line after the terms, the rows, a line, a link — and a
      small note under it. AmountCard's props (label · amount · min · max · step · terms · term · termNote · onAmount · onCommit · onTerm)
-     + rows [{ label, value }] · link { label, onClick } · note */
+     + rows [{ label, value }] · link { label, onClick } · note · edit (false: no pencil by the amount — the loan estimate, owner 2026-12-09) */
   PS.EstimateCard = function EstimateCard(p) {
     return h('div', { className: PS.cx('ps-estimate', p.className) },
-      h(PS.AmountCard, { label: p.label, amount: p.amount, min: p.min, max: p.max, step: p.step, terms: p.terms, term: p.term, termNote: p.termNote,
+      h(PS.AmountCard, { label: p.label, amount: p.amount, min: p.min, max: p.max, step: p.step, terms: p.terms, term: p.term, termNote: p.termNote, edit: p.edit,
         onAmount: p.onAmount, onCommit: p.onCommit || function () {}, onTerm: p.onTerm }),
       h(PS.Card, { className: 'ps-estimate__rows' }, h(PS.Divider), h(PS.Rows, { rows: p.rows }),
         p.link ? h(PS.Divider) : null, p.link ? h(PS.Link, { onClick: p.link.onClick }, p.link.label) : null),

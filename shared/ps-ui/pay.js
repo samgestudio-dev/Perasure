@@ -167,6 +167,35 @@
           p.pages.map(function (pg, i) { return h('div', { key: i, className: 'ps-carousel__page', 'aria-hidden': i !== p.index }, pg); }))),
       p.dots ? h(PS.Pager, { n: n, progress: prog }) : null);
   };
+  /* ReminderCarousel: the loan estimate's reminders (owner 2026-12-09, replaces the small Accordion there): a card of notes that moves on by
+     itself every 5 s (back to the first after the last) and can be swiped; no open / close, the card as tall as its tallest note so it never
+     changes height. Each note: a 28 px brand tile + its title (Label/md-light, Neutral/600), the text 12 under it (Caption/sm, tertiary); the
+     dots 12 under the notes. It holds still while pressed, hovered or focused, and starts its 5 s again after any change.
+     slides [{ icon, title, body }] · interval (ms, 5000; 0 = no auto) · index (the first note shown, 0) */
+  PS.ReminderCarousel = function ReminderCarousel(p) {
+    var n = p.slides.length, s = R.useState(p.index || 0), i = s[0], hs = R.useState(false), held = hs[0], ms = p.interval == null ? 5000 : p.interval;
+    R.useEffect(function () {
+      if (!ms || n < 2 || held) return;
+      var t = setTimeout(function () { s[1](function (k) { return (k + 1) % n; }); }, ms);
+      return function () { clearTimeout(t); };
+    }, [i, ms, n, held]);
+    R.useEffect(function () {   /* a press ends wherever the finger is let go */
+      if (held !== 'press') return;
+      function up() { hs[1](false); }
+      window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+      return function () { window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); };
+    }, [held]);
+    return h(PS.Card, { className: 'ps-remind', role: 'region', 'aria-roledescription': 'carousel', 'aria-label': p.label || 'Reminders',
+        onPointerDown: function () { hs[1]('press'); },
+        onPointerEnter: function (e) { if (e.pointerType === 'mouse') hs[1]('hover'); },
+        onPointerLeave: function (e) { if (e.pointerType === 'mouse' && held === 'hover') hs[1](false); },
+        onFocus: function () { hs[1]('focus'); }, onBlur: function () { hs[1](false); } },
+      h(PS.Carousel, { index: i, onIndex: s[1], dots: n > 1, gap: 'md', pages: p.slides.map(function (sl, k) {
+        return h('div', { key: k, className: 'ps-remind__note', 'aria-label': (k + 1) + ' of ' + n },
+          h('p', { className: 'ps-remind__head ps-t-label-md-light' }, sl.icon ? h('span', { className: 'ps-tile' }, h(PS.Icon, { name: sl.icon, size: 20, color: 'inverse' })) : null, sl.title),
+          h('p', { className: 'ps-t-caption-sm ps-c-tertiary' }, sl.body));
+      }) }));
+  };
 
   /* PenaltyInfo: how penalties work for an installment (Figma 10545:38381), the content of a big tooltip (width 288) — the title, the rules
      (when: the first in brand, the others red; what: secondary) in a 100 px column, a line, a note · title · rows [[when, what]] · note */

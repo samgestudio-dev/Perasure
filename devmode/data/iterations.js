@@ -15,6 +15,21 @@
    The page ids are devmode/data/pages.js's; the component names are PS.<Name> without "PS.". */
 window.DM_ITERATIONS = [
   {
+    id: 'v1-20261209-n4', label: 'v1 · 2026-12-09 · 无 Jira 单号', major: 1, date: '2026-12-09', jira: null,
+    title: { zh: '借款估算：提示卡片改成自动轮播，金额旁去掉编辑笔', en: 'Loan estimate: the reminder card now rotates by itself, and the amount has no pencil' },
+    summary: { zh: '借款估算页的「A friendly reminder」不再是可展开 / 收起的卡片，改成固定高度的轮播卡：两条提示每 5 秒自动切换（最后一条后回到第一条），也可以左右滑动，下面的圆点跟随。新增第二条提示「Your choice. Your control.」，说明额度批下来后不会强制放款，由用户自己决定何时下单。金额旁的编辑笔去掉，金额只用滑块调。',
+      en: 'On the loan estimate, “A friendly reminder” is no longer a card that opens and closes. It’s now one fixed-height card that shows two notes in turn: it moves on every 5 s (back to the first after the last), can be swiped, and has dots underneath. The new second note, “Your choice. Your control.”, says there’s no forced disbursement: you place your order when you’re ready. The pencil next to the amount is gone, so the amount is set with the slider.' },
+    changes: [
+      { type: 'ui', action: 'add', pages: ['kyc-estimate'], components: ['ReminderCarousel'], figma: ['11163:23146'],
+        title: { zh: '新组件 ReminderCarousel：提示卡片轮播', en: 'New ReminderCarousel: the reminders rotate' },
+        detail: { zh: '之前：Accordion small（可展开 / 收起，标题 Neutral/600）。之后：ReminderCarousel —— 卡片 328 × 146 固定高度（以最长一条为准），内边距 12 / 16；每条：28 px 品牌色图标块 + 标题（Medium 14/20，Fg/Default），12 px 下为正文（Body/sm 12/16，Fg/Subtle），正文到圆点 12 px；圆点：当前 24×6 #000128 40%，其余 6×6 #000128 8%，间距 4。每 5 秒切换（Smooth 弹簧），可滑动，按住 / 悬停 / 聚焦时暂停。第一条：heart「A friendly reminder」，第二条：shield「Your choice. Your control.」。Figma 组件 ReminderCarousel（Slide=1 / Slide=2，原型 5 秒自动切换）。',
+          en: 'Before: Accordion small (opens and closes, title in Neutral/600). After: ReminderCarousel — one card, 328 × 146 fixed (the tallest note), padding 12 / 16; each note: a 28 px brand tile + its title (Medium 14/20, Fg/Default), the text 12 under it (Body/sm 12/16, Fg/Subtle), 12 from the text to the dots; dots: current 24×6 #000128 40 %, others 6×6 #000128 8 %, 4 apart. Moves on every 5 s (Smooth spring), swipeable, holds still while pressed, hovered or focused. Note 1: heart, “A friendly reminder”; note 2: shield, “Your choice. Your control.”. Figma component ReminderCarousel (Slide=1 / Slide=2, prototype moves on after 5 s).' } },
+      { type: 'ui', action: 'remove', pages: ['kyc-estimate'], components: ['EstimateCard'], figma: ['11168:28858'],
+        title: { zh: '金额旁的编辑笔去掉', en: 'No pencil next to the amount' },
+        detail: { zh: '估算额度金额右侧的编辑笔 → 去掉。EstimateCard 新增 edit 属性（false = 不显示笔，传给 AmountCard），借款估算页传 edit: false；其他用到 AmountCard 的页面不变。',
+          en: 'The pencil to the right of the estimated limit → removed. EstimateCard gains an edit prop (false = no pencil, passed on to AmountCard); the loan estimate passes edit: false. Other pages using AmountCard are unchanged.' } }
+    ] },
+  {
     id: 'v1-20261209-n3', label: 'v1 · 2026-12-09 · 无 Jira 单号', major: 1, date: '2026-12-09', jira: null,
     title: { zh: '选券弹窗：标题到第一张券的间距和 Figma 对齐', en: 'Coupon picker: the gap under the title matches Figma' },
     summary: { zh: '借款选券弹窗没有规则说明和借款信息时，标题下面多出 16 px 空白（空的 intro 区仍带着下边距）。现在 intro 只在有内容时出现，第一张券从弹窗顶部 80 px 开始，和 Figma 一致。',

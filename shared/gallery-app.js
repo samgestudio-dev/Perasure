@@ -36,6 +36,8 @@
         : h(PS.EmptyState, { title: 'No repayment method found', style: { marginTop: '4.5rem' } }));
   }
   var PENALTIES = [['Days 1-3', 'No penalty, but your payment is overdue.'], ['Day 4', '5% of the unpaid principal for each installment.'], ['Every 30 days', 'Another 5% on the principal that’s still unpaid.']];
+  var REMINDERS = [{ icon: 'heart', title: 'A friendly reminder', body: 'Take a look at the estimated loan amounts and rates. If they work for you, continue to apply. We’ll review your details to work out your final offer.' },
+    { icon: 'shield', title: 'Your choice. Your control.', body: 'No forced disbursement. Once your credit limit is approved, you can place your order manually whenever you’re ready. You stay in control every step of the way!' }];
   var SCAMS = [{ anim: 'customer-service', title: 'Customer service is only available in the app', body: 'If you’re unsure about anything, contact customer service in the app.' },
     { anim: 'safe-transaction', title: 'Keep all payments and transactions in the app', body: 'Watch out for people who say they represent us on Facebook, by SMS or elsewhere. Don’t pay anyone for a higher credit limit or other offers outside the app.' },
     { anim: 'verification-code', title: 'Keep your verification code private', body: 'Never share it with anyone, even if they say they’re our staff. We’ll never ask for your code.' }];
@@ -248,9 +250,13 @@
         states: [['Swipe', live(0, function (v, set) { return col([h(PS.Carousel, { key: 'c', index: v, onIndex: set, dots: true, pages: [['customer-service', 'Customer service is only available in the app'], ['safe-transaction', 'Keep all payments and transactions in the app'], ['verification-code', 'Keep your verification code private']].map(function (c, k) {
           return h('div', { key: k, style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, textAlign: 'center', padding: '8px 16px 0' } }, h(PS.Anim, { name: c[0], size: 100, active: k === v }), h('p', { className: 'ps-t-section-md' }, c[1]));
         }) }), h(PS.Button, { key: 'b', block: true, onClick: function () { set((v + 1) % 3); } }, 'Next')]); })]] },
-      { name: 'Accordion', desc: 'A card that opens. Small: the quiet 14 px one with an optional 28 px brand tile before its title (the loan estimate\'s friendly reminder, DS 9224:37691).', props: 'title · open · small · icon · children',
+      { name: 'Accordion', desc: 'A card that opens. Small: the quiet 14 px one with an optional 28 px brand tile before its title (DS 9224:37691; the loan estimate now uses ReminderCarousel).', props: 'title · open · small · icon · children',
         states: [['Default', function () { return h(PS.Accordion, { title: 'Repayment example (GCash)', open: true }, '1. Open the GCash app and tap "Pay Bills".\n2. Select "Loans" and find "PeraSure".'); }],
           ['Small · tile', function () { return h(PS.Accordion, { small: true, icon: 'heart', title: 'A friendly reminder', open: true }, 'Take a look at the estimated loan amounts and rates. If they work for you, continue to apply. We’ll review your details to work out your final offer.'); }]] },
+      { name: 'ReminderCarousel', desc: 'The loan estimate\'s reminders (owner 2026-12-09, replaces the small Accordion there): notes in one card that move on by themselves every 5 s and can be swiped, the dots under them; no open / close, the card as tall as its tallest note. Holds still while pressed, hovered or focused.',
+        props: 'slides [{ icon, title, body }] · interval (ms, 5000; 0 = no auto) · index (first note shown)',
+        states: [['Auto · 5 s', function () { return h(PS.ReminderCarousel, { slides: REMINDERS }); }],
+          ['Second note', function () { return h(PS.ReminderCarousel, { slides: REMINDERS, index: 1, interval: 0 }); }]] },
       { name: 'PenaltyInfo', desc: 'How penalties work for an installment (Figma 10545:38381): the content of the big tooltip (width 288) — the rules in a 100 px column, the first in brand, the others red, a line, a note.', props: 'title · rows [[when, what]] · note',
         states: [['Card', function () { return h('div', { className: 'ps-bubble', style: { padding: 16, borderRadius: 24, width: 288 } }, h(PS.PenaltyInfo, { rows: PENALTIES })); }]] },
       { name: 'ScamTips', desc: '"Protect yourself from scams" in a card sheet (className ps-scams): cards swiped or moved on with Next, as tall as the tallest, the dots following; only the card on show plays, from the start each time.', props: 'cards [{ anim, title, body }] · index · onIndex · onNext · onClose',
@@ -266,10 +272,10 @@
       { name: 'PageHero', desc: 'A picture over a centred PageHead (Permissions: "Why do we ask for these?").', props: 'art · ext · size (120) · title · body',
         states: [['Permissions', function () { return h(PS.PageHero, { art: 'permission', title: 'Why do we ask for these?', body: 'To create your personalized loan service, we need your consent to access your data.' }); }]] },
       { name: 'EstimateCard', desc: 'The loan estimate (DS 9224:37691): the amount card and the numbers as one card — a line after the terms, the rows, a line, the schedule link — and a note under it.',
-        props: 'AmountCard\'s props (label · amount · min · max · step · terms · term · termNote · onAmount · onTerm) + rows · link { label, onClick } · note',
+        props: 'AmountCard\'s props (label · amount · min · max · step · terms · term · termNote · onAmount · onTerm) + rows · link { label, onClick } · note · edit (false: no pencil, as on the loan estimate)',
         states: [['Live', live({ amount: 12500, term: 6 }, function (v, set) {
           var per = Math.round(v.amount * (1 + 0.003 * 30 * v.term) / v.term * 100) / 100;
-          return h(PS.EstimateCard, { label: 'Estimated credit limit', amount: v.amount, min: 500, max: 50000, step: 100, terms: [3, 6, 8], term: v.term, termNote: '30 days / term',
+          return h(PS.EstimateCard, { label: 'Estimated credit limit', edit: false, amount: v.amount, min: 500, max: 50000, step: 100, terms: [3, 6, 8], term: v.term, termNote: '30 days / term',
             onAmount: function (a) { set({ amount: a, term: v.term }); }, onTerm: function (t) { set({ amount: v.amount, term: t }); },
             rows: [{ label: 'Daily fee', value: PS.money(v.amount * 0.003) }, { label: 'First payment date', value: 'Dec 12, 2026' }, { label: 'Per installment', value: PS.money(per) }, { label: 'Total payment', value: PS.money(per * v.term) }],
             link: { label: 'View payment schedule', onClick: noop }, note: 'These are examples only. Approval and your final loan details depend on our review.' }); })]] },

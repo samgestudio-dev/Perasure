@@ -914,6 +914,10 @@ html.ps-climit-on, html.ps-climit-on body, html.ps-climit-on .ps-frame { backgro
 .ps-carousel__view { overflow: hidden; touch-action: pan-y; }
 .ps-carousel__track { display: flex; align-items: stretch; cursor: grab; }
 .ps-carousel__page { flex: 0 0 100%; min-width: 0; }
+/* ReminderCarousel: the card's sides are the notes' own 16, so a note slides out at the card's edge, not 16 inside it */
+.ps-remind { padding: var(--spacing-padding-md) 0; overflow: hidden; }
+.ps-remind__note { display: flex; flex-direction: column; gap: var(--spacing-gap-md); height: 100%; padding: 0 var(--spacing-padding-lg); }
+.ps-remind__head { display: flex; align-items: center; gap: var(--spacing-gap-md); min-height: 1.75rem; color: var(--fg-default); }   /* owner 2026-12-09: Neutral/600 read too light → Fg/Default */
 
 /* ======================================================================================= lists (list.js) — app file sections Account, inbox, Loan history */
 .ps-tag--muted { background: var(--bg-inset); color: var(--fg-placeholder); }

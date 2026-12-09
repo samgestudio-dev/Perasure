@@ -187,10 +187,12 @@
     function apply() { APP.go('kyc-basic'); }
     return h(APP.Page, { title: '', bottom: h(PS.BottomBar, null, h(PS.Button, { block: true, onClick: apply }, 'Continue to apply')) },
       h(APP.Head, { title: 'Your loan estimate', body: 'Low rates, with costs you can see upfront. Explore an amount and repayment plan that work for you.' }),
-      h(PS.Accordion, { small: true, icon: 'heart', title: 'A friendly reminder', open: true },
-        'Take a look at the estimated loan amounts and rates. If they work for you, continue to apply. We’ll review your details to work out your final offer.'),
+      /* the reminders: a card that moves on by itself every 5 s, swiped too, one height (owner 2026-12-09, was a small Accordion) */
+      h(PS.ReminderCarousel, { slides: [
+        { icon: 'heart', title: 'A friendly reminder', body: 'Take a look at the estimated loan amounts and rates. If they work for you, continue to apply. We’ll review your details to work out your final offer.' },
+        { icon: 'shield', title: 'Your choice. Your control.', body: 'No forced disbursement. Once your credit limit is approved, you can place your order manually whenever you’re ready. You stay in control every step of the way!' }] }),
       /* one card with the amount card above (DS 9224:37691): a line after the terms, the rows, a line, the schedule link */
-      h(PS.EstimateCard, { label: 'Estimated credit limit', amount: e.amount, min: 500, max: 50000, step: 100, terms: CS.loan.terms, term: e.term, termNote: CS.loan.days + ' days / term',
+      h(PS.EstimateCard, { label: 'Estimated credit limit', edit: false, amount: e.amount, min: 500, max: 50000, step: 100, terms: CS.loan.terms, term: e.term, termNote: CS.loan.days + ' days / term',
         onAmount: function (a) { st[1]({ amount: a, term: e.term }); }, onTerm: function (t) { st[1]({ amount: e.amount, term: t }); },
         rows: [{ label: 'Daily fee', value: money(C.daily) }, { label: 'First payment date', value: CS.date(1) }, { label: 'Per installment', value: money(C.per) }, { label: 'Total payment', value: money(C.total) }],
         link: { label: 'View payment schedule', onClick: function () { APP.say('Your payment schedule shows once you apply.'); } },
