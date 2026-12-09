@@ -15,6 +15,17 @@
    The page ids are devmode/data/pages.js's; the component names are PS.<Name> without "PS.". */
 window.DM_ITERATIONS = [
   {
+    id: 'v1-20261209-n3', label: 'v1 · 2026-12-09 · 无 Jira 单号', major: 1, date: '2026-12-09', jira: null,
+    title: { zh: '选券弹窗：标题到第一张券的间距和 Figma 对齐', en: 'Coupon picker: the gap under the title matches Figma' },
+    summary: { zh: '借款选券弹窗没有规则说明和借款信息时，标题下面多出 16 px 空白（空的 intro 区仍带着下边距）。现在 intro 只在有内容时出现，第一张券从弹窗顶部 80 px 开始，和 Figma 一致。',
+      en: 'With no rule line and no loan summary, the loan coupon picker had 16 px too much space under its title (the empty intro still kept its bottom gap). The intro now appears only when it has something in it, so the first coupon starts 80 px from the top of the sheet, as in Figma.' },
+    changes: [
+      { type: 'ui', action: 'edit', pages: ['picker'], components: ['CouponPicker'], figma: ['11273:30212'],
+        title: { zh: '标题到第一张券：96 px → 80 px', en: 'Title to the first coupon: 96 px → 80 px' },
+        detail: { zh: '第一张券距弹窗顶部：96 px（空 .ps-picker__intro 的 margin-bottom gap-lg 16 px）→ 80 px。CouponPicker 只在传了 intro 或 loan 时才渲染 .ps-picker__intro；带 intro / loan 的用法不变。',
+          en: 'First coupon from the top of the sheet: 96 px (the empty .ps-picker__intro kept its gap-lg 16 px margin-bottom) → 80 px. CouponPicker renders .ps-picker__intro only when intro or loan is passed; with them it is unchanged.' } }
+    ] },
+  {
     id: 'v1-20261209-n2', label: 'v1 · 2026-12-09 · 无 Jira 单号', major: 1, date: '2026-12-09', jira: null,
     title: { zh: '下单优惠券去掉提额券：只剩利息折扣券，一笔借款用一张', en: 'Loan coupons without limit increases: interest discounts only, one per loan' },
     summary: { zh: '下单（借款）时不再有提额券：优惠券中心、首页「Coupons for your next loan」、借款页优惠券行、选券弹窗、「保留优惠券？」和「不能使用」弹窗里都只剩利息折扣券，每笔借款最多用一张。借款金额上限始终是可用额度，任何券都不会再抬高。保留提额券的旧版本在分支 coupons/with-limit。',

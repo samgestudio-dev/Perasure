@@ -189,8 +189,9 @@
           : h('p', { className: 'ps-t-title-sm ps-grow ps-ellipsis' }, p.title || 'Coupons'),
         h(PS.Close, { onClick: p.onClose })),
       h('div', { className: 'ps-sheet__body' },
-        h('div', { className: 'ps-picker__intro' }, p.intro ? h('p', { className: 'ps-t-body-md' }, p.intro) : null,
-          p.loan ? h('div', { className: 'ps-picker__loan' }, h('span', { className: 'ps-t-body-md ps-c-tertiary' }, p.loanLabel || 'Your loan'), h('span', { className: 'ps-t-label-md' }, p.loan)) : null),
+        /* only with a rule line or a loan: an empty intro would still add its bottom gap (the list starts 80 px from the sheet top, Figma) */
+        (p.intro || p.loan) ? h('div', { className: 'ps-picker__intro' }, p.intro ? h('p', { className: 'ps-t-body-md' }, p.intro) : null,
+          p.loan ? h('div', { className: 'ps-picker__loan' }, h('span', { className: 'ps-t-body-md ps-c-tertiary' }, p.loanLabel || 'Your loan'), h('span', { className: 'ps-t-label-md' }, p.loan)) : null) : null,
         tabs ? h(PS.Crossfade, { k: p.tab, className: 'ps-list' }, p.children) : h('div', { className: 'ps-list' }, p.children)),
       p.summary ? h('div', { className: 'ps-sheet__foot' }, p.summary) : null);
   };

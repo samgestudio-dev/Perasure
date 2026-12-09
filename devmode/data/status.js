@@ -5,7 +5,7 @@ window.DM_STATUS = {
   default: { status: 'ready', since: 'v1.0' },
   pages: {
     amount: { status: 'changed', since: 'v1-20261209-n2' },
-    picker: { status: 'changed', since: 'v1-20261209-n2' },
+    picker: { status: 'changed', since: 'v1-20261209-n3' },
     coupons: { status: 'changed', since: 'v1-20261209-n2' },
     keep: { status: 'changed', since: 'v1-20261209-n2' },
     home: { status: 'changed', since: 'v1-20261209-n2' },
@@ -29,7 +29,7 @@ window.DM_STATUS = {
     permission: { status: 'changed', since: 'v1-20261117-n1' }
   },
   components: {
-    CouponPicker: { status: 'changed', since: 'v1-20261209-n2' },
+    CouponPicker: { status: 'changed', since: 'v1-20261209-n3' },
     Summary: { status: 'changed', since: 'v1-20261209-n2' },
     CouponArt: { status: 'changed', since: 'v1-20261209-n2' },
     AmountCard: { status: 'changed', since: 'v1-20261209-n2' },
