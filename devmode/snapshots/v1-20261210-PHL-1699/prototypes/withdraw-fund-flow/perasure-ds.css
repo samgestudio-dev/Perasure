@@ -1,0 +1,104 @@
+@import url('../../tokens/tokens.css');   /* rebrand v3 tokens (2026.11.21); the old embedded copy is removed */
+/* PeraSure Design System stylesheet (tokens + type roles), as exported with the Claude Design page.
+   The font files come from the shared ../../../../../assets/fonts/fonts-2026.11.17.css. */
+/* PeraSure Design System — global entry point.
+   Consumers link this one file. Import order: primitives → semantic → typography. */
+/* PeraSure — Primitive tokens (raw palette + scales).
+   Source of truth: Figma Variables "Primitive" collection.
+   Never reference these directly in product UI — use semantic.css aliases. */
+
+/* PeraSure — Semantic tokens. Product UI should reference THESE, not primitives.
+   Source of truth: Figma Variables "Semantic" collection. */
+:root {
+  /* ================= COLOR · role ramps ================= */
+
+
+
+  --color-warning-50: #fff7e8;
+  --color-warning-100: #ffecc2;
+  --color-warning-200: #ffd98a;
+  --color-warning-300: #ffbe45;
+  --color-warning-400: #f59e0b;
+  --color-warning-500: #d98e0a;
+  --color-warning-600: #c27a07;
+  --color-warning-700: #a66205;
+
+  --color-marketing-50: #fdf2f6;
+  --color-marketing-100: #fce7ef;
+  --color-marketing-200: #f9c2d9;
+  --color-marketing-300: #f48fb5;
+  --color-marketing-400: #e8528f;
+  --color-marketing-500: #d93a78;
+  --color-marketing-600: #b82a61;
+  --color-marketing-700: #8c1f49;
+
+  /* ================= SURFACE ================= */
+
+  /* ================= TEXT ================= */
+
+  /* ================= ICON ================= */
+
+  /* ================= STROKE ================= */
+
+  /* ================= ACTION (buttons) ================= */
+
+  /* ================= SHADOW / GRADIENT / OVERLAY / ALPHA-BG ================= */
+
+  /* ================= ELEVATION (composed shadows) ================= */
+  --shadow-subtle: 0 1px 2px var(--shadow-subtle-2), 0 2px 12px var(--shadow-subtle-1);
+
+  /* ================= TYPOGRAPHY roles ================= */
+
+
+  --line-height-caption-xs: var(--line-height-14);
+  --line-height-caption-sm: var(--line-height-16);
+  --line-height-label-sm: var(--line-height-16);
+  --line-height-label-md: var(--line-height-20);
+  --line-height-body-md: var(--line-height-20);
+  --line-height-body-lg: var(--line-height-24);
+  --line-height-section-title-sm: var(--line-height-20);
+  --line-height-section-title-md: var(--line-height-22);
+  --line-height-title-sm: var(--line-height-24);
+  --line-height-title-md: var(--line-height-28);
+  --line-height-title-lg: var(--line-height-32);
+  --line-height-headline-sm: var(--line-height-36);
+  --line-height-display-sm: var(--line-height-40);
+  --line-height-display-md: var(--line-height-44);
+  --line-height-display-lg: var(--line-height-48);
+  --line-height-display-xl: var(--line-height-56);
+
+  --font-weight-semibold: var(--font-weight-600);
+
+  /* ================= RADIUS / SPACING / STROKE aliases ================= */
+
+  --spacing-page-x: var(--spacing-16);
+  --spacing-page-top: var(--spacing-16);
+
+}
+
+/* PeraSure — Fonts (from ../../../../../assets/fonts/fonts-2026.11.17.css, the app's files) + typographic specimens.
+   Hanken Grotesk = titles & display. Inter = body, labels, UI, numerals. */
+
+/* ---- Type role classes: apply family/size/line-height/weight in one hit ---- */
+.ps-display-xl{font-family:var(--font-family-display);font-size:var(--font-size-display-xl);line-height:var(--line-height-display-xl);font-weight:var(--font-weight-bold);letter-spacing:-0.02em}
+.ps-display-lg{font-family:var(--font-family-display);font-size:var(--font-size-display-lg);line-height:var(--line-height-display-lg);font-weight:var(--font-weight-bold);letter-spacing:-0.02em}
+.ps-display-md{font-family:var(--font-family-display);font-size:var(--font-size-display-md);line-height:var(--line-height-display-md);font-weight:var(--font-weight-bold);letter-spacing:-0.01em}
+.ps-display-sm{font-family:var(--font-family-display);font-size:var(--font-size-display-sm);line-height:var(--line-height-display-sm);font-weight:var(--font-weight-bold);letter-spacing:-0.01em}
+.ps-headline-sm{font-family:var(--font-family-display);font-size:var(--font-size-headline-sm);line-height:var(--line-height-headline-sm);font-weight:var(--font-weight-bold)}
+.ps-title-lg{font-family:var(--font-family-title);font-size:var(--font-size-title-lg);line-height:var(--line-height-title-lg);font-weight:var(--font-weight-bold)}
+.ps-title-md{font-family:var(--font-family-title);font-size:var(--font-size-title-md);line-height:var(--line-height-title-md);font-weight:var(--font-weight-bold)}
+.ps-title-sm{font-family:var(--font-family-title);font-size:var(--font-size-title-sm);line-height:var(--line-height-title-sm);font-weight:var(--font-weight-bold)}
+.ps-section-title-md{font-family:var(--font-family-title);font-size:var(--font-size-section-title-md);line-height:var(--line-height-section-title-md);font-weight:var(--font-weight-semibold)}
+.ps-section-title-sm{font-family:var(--font-family-title);font-size:var(--font-size-section-title-sm);line-height:var(--line-height-section-title-sm);font-weight:var(--font-weight-semibold)}
+.ps-body-lg{font-family:var(--font-family-body);font-size:var(--font-size-body-lg);line-height:var(--line-height-body-lg);font-weight:var(--font-weight-regular)}
+.ps-body-md{font-family:var(--font-family-body);font-size:var(--font-size-body-md);line-height:var(--line-height-body-md);font-weight:var(--font-weight-regular)}
+.ps-label-md{font-family:var(--font-family-label);font-size:var(--font-size-label-md);line-height:var(--line-height-label-md);font-weight:var(--font-weight-medium)}
+.ps-label-sm{font-family:var(--font-family-label);font-size:var(--font-size-label-sm);line-height:var(--line-height-label-sm);font-weight:var(--font-weight-medium)}
+.ps-caption-sm{font-family:var(--font-family-body);font-size:var(--font-size-caption-sm);line-height:var(--line-height-caption-sm);font-weight:var(--font-weight-regular)}
+.ps-caption-xs{font-family:var(--font-family-body);font-size:var(--font-size-caption-xs);line-height:var(--line-height-caption-xs);font-weight:var(--font-weight-regular)}
+
+
+/* Sensible defaults + link colors so editor-added links aren't browser-blue. */
+:root { color-scheme: light; }
+a { color: var(--fg-link); text-decoration: none; }
+a:hover { color: var(--fg-link-pressed); text-decoration: underline; }

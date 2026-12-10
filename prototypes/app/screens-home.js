@@ -33,7 +33,7 @@
   }
   function paymentCard(S) {
     if (S.repay === 'overdue') { var o = AD.overdue; return h(PS.PaymentCard, { key: 'pay', amount: o.amount, was: o.was, due: o.due, badge: o.badge, stage: 'overdue', onPay: pay,
-      notice: o.notice ? { title: o.notice.title, body: o.notice.body, onHelp: showPenalty } : null }); }   /* no notice once the penalty is charged */
+      notice: o.notice ? { title: o.notice.title, body: o.notice.body, onHelp: showPenalty } : null }); }   /* once the penalty is charged the notice says it is included */
     if (AD.payment && (S.repay === 'active' || S.user === 'hold')) { var p = AD.payment; return h(PS.PaymentCard, { key: 'pay', amount: p.amount, was: p.was, due: p.due, badge: p.badge, stage: p.stage, onPay: pay }); }
     return null;
   }
@@ -66,15 +66,19 @@
         return { type: c.type, value: c.value, until: 'Until ' + c.until, kind: 'Off interest', label: CS.minText(c),
           cond: c.terms.length === CS.loan.terms.length ? 'Any term' : CS.termsText(c.terms).replace(/^./, function (x) { return x.toUpperCase(); }) };
       });
-      var update = S.loan === 'reviewing' || S.loan === 'failed';
+      /* a loan request still open (dev rule PHL-1699): in review, the credit card gives way to "Application in progress"; transfer failed,
+         the card stays with Withdraw off and a note why, and the updates strip leads to the request */
+      var reviewing = S.loan === 'reviewing', failed = S.loan === 'failed', update = failed;
       /* the card's ⓘ (Figma 9137:25806): how long the credit lasts — the temporary credit's end date while some is left, else the limit's */
       var tip = credit.temporaryLeft ? 'Your ' + money(credit.temporaryLeft, 0) + ' temporary credit is valid until ' + credit.temporaryUntilFull + '. We use it first.'
         : 'This credit limit is valid until ' + credit.limitUntil + '.';
       /* the Withdraw demo's own card (the one its motion works on) while there is temporary credit; without it, the shared card in its
          one-line layout (Figma 10789:29220) — and before the demo's code has loaded, or with ?card=ps */
-      body = [APP.wd && APP.wd.heroReady() && credit.temporaryLeft > 0 && !APP.q.get('card')
+      body = [reviewing ? h(PS.StateCard, { key: 'credit', icon: 'history', title: AD.states.review.title, body: AD.states.review.body })
+        : APP.wd && APP.wd.heroReady() && credit.temporaryLeft > 0 && !APP.q.get('card') && !failed
           ? h(APP.WdHero, { key: 'credit', onInfo: function (el) { APP.tipAt(el, tip, null, { icon: 'pending' }); } })
           : h(PS.CreditCard, { key: 'credit', available: credit.available, total: credit.total, temporary: credit.temporaryLeft, temporaryUntil: credit.temporaryUntil,
+              disabled: failed, note: failed ? 'Change the withdrawal method for your current request before applying again.' : null,
               onWithdraw: function () { APP.borrow(); }, onInfo: function (e) { APP.tipAt(e.currentTarget, tip, null, { icon: 'pending' }); } }),
         update ? h(PS.Strip, { key: 'upd', raised: true, icon: 'info', title: 'You have updates on your loan', sub: 'Tap to view the latest status', count: 1, onClick: function () { APP.go('order'); } }) : null,
         paymentCard(S),

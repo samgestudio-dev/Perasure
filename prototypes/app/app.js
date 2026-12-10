@@ -69,9 +69,11 @@ window.APP = (function () {
   }
   /* Loaded: a page's content once its data is in. Until then the Loading page is the whole screen and nothing else (no header, no bars);
      when it fails, the fallback page ("Something went wrong") shows under the header, so the way back stays. Content that was waited for rises in piece by piece.
-     k (what is loaded) · className (of the box around the content: its children are the pieces) · rise false (the content brings its own entrance) */
+     k (what is loaded) · className (of the box around the content: its children are the pieces) · rise false (the content brings its own entrance)
+     · fail (a function): what the page shows when it fails, in place of the fallback page — no retry (production rule for the credit pages, PHL-1699) */
   function Loaded(p) {
     var l = useLoad(p.k), err = l.state === 'error', waited = R.useRef(l.state !== 'ready');
+    if (err && p.fail) return h(PS.Rise, { className: p.className }, p.fail());
     return h(R.Fragment, null,
       h(PS.Cover, { open: l.state !== 'ready', tone: err ? 'white' : 'page', chrome: err }, h(PS.Crossfade, { k: l.state, className: 'ps-cover__in' }, err
         ? h(PS.Fallback, { onRetry: l.retry })
@@ -125,7 +127,7 @@ window.APP = (function () {
   function Page(p) {
     var top = Object.assign({ left: h(PS.Back, { onClick: p.onBack || function () { back(); } }), title: p.title, right: p.right === undefined ? tune() : p.right }, p.top);
     return h(PS.Screen, { secondary: true, top: top, bottom: p.bottom, tint: p.tint, colTop: p.colTop, colBottom: p.colBottom == null ? (p.bottom ? 140 : 48) : p.colBottom, className: p.className, scrollRef: p.scrollRef },
-      p.load ? h(Loaded, { k: p.load, className: 'app-col' }, p.children) : p.children);
+      p.load ? h(Loaded, { k: p.load, className: 'app-col', fail: p.fail }, p.children) : p.children);
   }
   /* Head: a page's own big title + one line under it — PS.PageHead (shared/ps-ui/apply.js) */
   var Head = PS.PageHead;

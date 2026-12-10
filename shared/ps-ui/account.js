@@ -10,16 +10,18 @@
       h('div', { className: 'ps-profile__name' }, h('p', { className: 'ps-t-display-sm' }, p.name)));
   };
 
-  /* CreditLimitCard: total and available credit · total · available · onClick · title ('Credit limit') · masked (₱*****: not signed in) */
+  /* CreditLimitCard: total and available credit · total · available · onClick · title ('Credit limit') · masked (₱*****: not signed in)
+     · unknown (--: the credit couldn't be loaded; no error page or retry — production rule, PHL-1699) */
   PS.CreditLimitCard = function CreditLimitCard(p) {
+    var val = function (n) { return p.masked ? '₱*****' : p.unknown ? '--' : PS.money(n); };
     return h(PS.Card, null,
       h(m.button, { type: 'button', className: 'ps-limit__head', onClick: p.onClick, whileTap: PS.TAP, transition: PS.MT.PRESS },
         h('span', null, h('span', { className: 'ps-limit__icon' }, h(PS.Icon, { name: 'wallet', size: 21.78 })), h('span', { className: 'ps-t-section-sm' }, p.title || 'Credit limit')),
         h(PS.Icon, { name: 'chevron-right', size: 16, color: 'tertiary' })),
       h('div', { className: 'ps-limit__nums ps-inset' },
-        h('div', null, h('p', { className: 'ps-num' }, p.masked ? '₱*****' : PS.money(p.total)), h('p', { className: 'ps-t-section-xs ps-c-tertiary' }, 'Total credit')),
+        h('div', null, h('p', { className: 'ps-num' }, val(p.total)), h('p', { className: 'ps-t-section-xs ps-c-tertiary' }, 'Total credit')),
         h(PS.Divider, { vertical: true }),
-        h('div', null, h('p', { className: 'ps-num' }, p.masked ? '₱*****' : PS.money(p.available)), h('p', { className: 'ps-t-section-xs ps-c-tertiary' }, 'Available credit'))));
+        h('div', null, h('p', { className: 'ps-num' }, val(p.available)), h('p', { className: 'ps-t-section-xs ps-c-tertiary' }, 'Available credit'))));
   };
 
   /* Menu: list of rows in a card · items [{ id, icon, label, badge, onClick }] (badge: a solid green tag, Tag accent emphasis, e.g. 'New', '6 coupons') */

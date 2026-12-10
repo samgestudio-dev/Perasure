@@ -346,6 +346,7 @@ html.ps-edge .ps-sheet--plain { padding-bottom: calc(var(--sb) + var(--spacing-p
 .ps-credit__bar i:first-child { background: var(--fg-on-emphasis); box-shadow: var(--elevation-3); z-index: 2; margin-right: -0.25rem; }
 .ps-credit__bar i + i { background: var(--fg-accent-on-brand); box-shadow: var(--elevation-1); z-index: 1; }
 /* Withdraw: the primary button (green, navy label — rebrand v3), as tall as the card's old glass pill (46 px) with its Section-title/md label */
+.ps-credit__note { position: relative; color: var(--fg-on-emphasis); }   /* why Withdraw is off (CreditCard note): 16 under the bar, 16 above the button — the card's own gap */
 .ps-credit__cta.ps-btn { position: relative; width: 100%; padding: var(--spacing-padding-md);
   font: var(--font-weight-semi-bold) var(--font-size-section-title-md)/var(--font-line-height-section-title-md) var(--font-family-title); }
 /* without temporary credit (Figma 10789:29220): 12 px under the amount, "Total credit: ₱…" (Section-title/sm-light + Inter SemiBold 14/20 — a note

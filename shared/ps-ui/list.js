@@ -54,15 +54,16 @@
       h('span', null, p.label ? h(PS.Tag, { tone: HT[p.state] || 'soft' }, p.label) : null, h(PS.Icon, { name: 'chevron-right', size: 16, color: 'tertiary' })));
   };
   /* HubCard: total credit limit with used / available · total · used · available · onWithdraw · onInfo */
+  /* HubCard · unknown: the credit couldn't be loaded — every number reads --, the ring is empty (production rule, PHL-1699) */
   PS.HubCard = function HubCard(p) {
-    var pct = Math.max(0, Math.min(1, p.used / (p.total || 1))), C = 2 * Math.PI * 10.5;
+    var pct = p.unknown ? 0 : Math.max(0, Math.min(1, p.used / (p.total || 1))), C = 2 * Math.PI * 10.5;
     return h('div', { className: 'ps-credit ps-hub' }, h('img', { className: 'ps-credit__glow', src: PS.asset('art/card-glow.svg'), alt: '' }),
-      h('div', { className: 'ps-credit__top' }, h('div', { style: { flex: 1, minWidth: 0 } }, h('p', { className: 'ps-credit__label' }, 'Total credit limit'), h(PS.Amount, { value: p.total, className: 'ps-hub__amount' })),
+      h('div', { className: 'ps-credit__top' }, h('div', { style: { flex: 1, minWidth: 0 } }, h('p', { className: 'ps-credit__label' }, 'Total credit limit'), p.unknown ? h('p', { className: 'ps-amount ps-hub__amount' }, '--') : h(PS.Amount, { value: p.total, className: 'ps-hub__amount' })),
         h(m.button, Object.assign({ type: 'button', 'aria-label': 'About your credit limit', onClick: p.onInfo, style: { height: '1.25rem' } }, PS.press(true)), h(PS.Icon, { name: 'info', size: 20, color: 'inverse', style: { opacity: 0.6 } }))),
       h('div', { className: 'ps-hub__row' },
         h('svg', { viewBox: '0 0 24 24', 'aria-hidden': true }, h('circle', { className: 'ps-hub__track', cx: 12, cy: 12, r: 10.5, fill: 'none', strokeWidth: 3 }),   // Figma HubCard ring: 24, 3 thick, track Bg/On-brand, used Fg/On-emphasis
-          h('circle', { cx: 12, cy: 12, r: 10.5, fill: 'none', stroke: 'currentColor', strokeWidth: 3, strokeLinecap: 'round', strokeDasharray: C * pct + ' ' + C, transform: 'rotate(-90 12 12)' })),
-        h('div', { className: 'ps-t-caption-sm' }, h('p', null, h('span', null, 'Used:'), PS.money(p.used)), h('p', null, h('span', null, 'Available:'), PS.money(p.available))),
+          pct ? h('circle', { cx: 12, cy: 12, r: 10.5, fill: 'none', stroke: 'currentColor', strokeWidth: 3, strokeLinecap: 'round', strokeDasharray: C * pct + ' ' + C, transform: 'rotate(-90 12 12)' }) : null),   /* nothing used: no arc (a round cap would draw a dot) */
+        h('div', { className: 'ps-t-caption-sm' }, h('p', null, h('span', null, 'Used:'), p.unknown ? '--' : PS.money(p.used)), h('p', null, h('span', null, 'Available:'), p.unknown ? '--' : PS.money(p.available))),
         h(PS.Button, { variant: 'navy', size: 'sm', className: 'ps-hub__btn', onClick: p.onWithdraw }, 'Withdraw')));
   };
   /* Tiles: picture tiles in a card (credit history) · title · items [{ id, art, label, onClick }] */

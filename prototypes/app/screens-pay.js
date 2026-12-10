@@ -42,7 +42,10 @@
     function toggle(i) { var n = i < cur.count ? i : i + 1;
       s[1]({ count: n, binding: n > cur.count ? RC.fill(cur.binding, n, list, coupons, cur.count) : RC.release(cur.binding, n, list) }); }
     function setBinding(b) { s[1]({ count: cur.count, binding: b }); }
-    var tot = RC.totals(list, cur.count, cur.binding, coupons), total = tot.total;
+    /* the amount to pay is cut to whole pesos (production rule, PHL-1699: ₱1,331.25 → ₱1,331); the exact total is struck beside it when that
+       changes it, or the total before coupons when a coupon takes money off */
+    var tot = RC.totals(list, cur.count, cur.binding, coupons), exact = tot.total, total = Math.trunc(exact),
+      was = tot.saved ? tot.was : total !== exact ? exact : null;
     var late = list.filter(function (d) { return d.late; }), soon = list.filter(function (d) { return !d.late; }), body;
     /* the card's footer line, by stage (owner, 2026-11-23): before the due date the loan's date; on the due date the last day without a penalty;
        1–2 days late "pay now"; on the last day without a penalty "pay by 11:59 PM"; after it, the penalty included */
@@ -77,7 +80,7 @@
         soon.length ? h('div', { key: 'u', className: 'app-stack-8' }, h(PS.SectionLabel, null, 'UPCOMING'), h('div', { className: 'app-stack-12' }, soon.map(card))) : null]
       : h(PS.EmptyState, { title: 'Nothing to repay right now', body: 'Your upcoming repayments will appear here.', page: true }));
     return h(PS.Screen, { colBottom: list.length ? 196 : 120, top: { flat: true, left: h(PS.Glass, { round: false }, 'Payment'), right: [APP.tune(), h(PS.Glass, { key: 'h', icon: 'headset', label: 'Contact us', onClick: APP.support })] },
-      overlay: list.length && APP.signedIn() ? h(PS.PayDock, null, h(PS.PayBar, { total: total, was: tot.saved ? tot.was : null, disabled: !total, onPay: function () { startPay(total); } })) : null }, body);
+      overlay: list.length && APP.signedIn() ? h(PS.PayDock, null, h(PS.PayBar, { total: total, was: was, disabled: !total, onPay: function () { startPay(total); } })) : null }, body);
   };
 
   /* Payment detail: what one repayment is made of */
@@ -87,7 +90,9 @@
       h(PS.SheetHead, { title: 'Payment detail', type: 'ps-t-title-16', onClose: APP.close }),
       h(PS.Card, { className: 'ps-details' }, h(PS.Rows, { rows: [{ label: 'Payment amount', value: money(d.amount + (d.penalty || 0) - (p.params.save || 0)) }, { label: 'Instalment due date', value: d.due }, { label: 'Loan date', value: d.loanDate },
         { label: 'Coupon', value: d.coupon ? '-' + money(d.coupon) : null, tone: 'positive' }, { label: 'Repayment coupon', value: p.params.save ? '-' + money(p.params.save) : null, tone: 'positive' },
-        { label: 'Interest', value: money(d.interest) }, { label: 'Late payment fee', value: money(d.penalty || 0) },
+        /* principal, interest and service fee each on its own row (production rule, PHL-1699) */
+        { label: 'Principal', value: money(d.amount - d.interest - d.fee) }, { label: 'Interest', value: money(d.interest) }, { label: 'Service fee', value: money(d.fee) },
+        { label: 'Late payment fee', value: money(d.penalty || 0) },
         { label: 'Overdue', value: h(PS.InfoButton, { onClick: function (e) { APP.showPenalty(e.currentTarget.lastChild); } }, (d.late || 0) + ' days') }]
         .filter(function (r) { return r.value != null; }) })));
   } });

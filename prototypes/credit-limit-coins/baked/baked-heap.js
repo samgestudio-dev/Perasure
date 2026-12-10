@@ -307,7 +307,7 @@ function drawLane(L){
     ctx.strokeStyle = st.ring; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(0, 0, RX - 14, RY - 5, 0, 0, Math.PI * 2); ctx.stroke();
     var top = c.top.length, sh = c.backSh.length;
     if (!top && !sh) continue;
-    ctx.fillStyle = '#0D1620';
+    ctx.fillStyle = '#000128';                 /* navy, as the page (rebrand PHL-1699; was slate #0D1620) */
     if (top) {                                   /* shadows cast onto the top face, cut to the face */
       ctx.save(); facePath(ctx); ctx.clip(); ctx.setTransform(V.a, 0, 0, V.a, V.e, V.f); polys(ctx, c.top); ctx.restore();
       if (sh) ctx.setTransform(cs, sn, -sn, cs, V.a * c.x + V.e + sn * H / 2, V.a * c.y + V.f - cs * H / 2);

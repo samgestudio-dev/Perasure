@@ -33,8 +33,8 @@ test('assign tie: earlier due first, then sooner expiry', () => {
   assert.deepEqual(plain(RC.assign(D.slice(2, 3), C)), { p3: 'y' });
   assert.deepEqual(plain(RC.assign(D.slice(2, 4), [c('x', { type: 'amount', off: 50 })])), { p3: 'x' });
 });
-test('defaultSelection: no coupons keeps old default (all late, at least 1)', () => {
-  assert.equal(RC.defaultSelection(D, []), 2);
+test('defaultSelection: no coupons ticks the first payment only (PHL-1699; was every overdue one)', () => {
+  assert.equal(RC.defaultSelection(D, []), 1);
   assert.equal(RC.defaultSelection(D.slice(2), []), 1);
 });
 test('defaultSelection: late-only coupons do not tick extra dues', () => {

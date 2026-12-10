@@ -10,12 +10,12 @@
 
   /* ---- the Account tab ---- */
   APP.tabs.account = function Account() {
-    var S = APP.use(), n = S.coupons.length, inUse = APP.signedIn(), unread = (S.inbox || INBOX()).filter(function (x) { return x.unread; }).length;
+    var S = APP.use(), credit = APP.useLoad('account-credit'), n = S.coupons.length, inUse = APP.signedIn(), unread = (S.inbox || INBOX()).filter(function (x) { return x.unread; }).length;
     var head = { flat: true, left: h(PS.Brand), right: [APP.tune(), inUse ? h(PS.Glass, { key: 'h', icon: 'headset', iconSize: 18, label: 'Contact us', onClick: APP.support })
       : h(PS.HomeActions, { key: 'a', actions: [{ icon: 'gift', label: 'Rewards', onClick: soon('Rewards') }, { icon: 'headset', label: 'Contact us', onClick: APP.support }] })] };
     var login = go('login');
     var menu = [
-      { id: 'inbox', icon: 'inbox', label: 'Inbox', badge: inUse ? (unread ? 'New' : null) : 'New', onClick: inUse ? go('inbox') : login },
+      { id: 'inbox', icon: 'inbox', label: 'Inbox', badge: inUse && unread ? 'New' : null,   /* no badge before login (production rule, PHL-1699) */ onClick: inUse ? go('inbox') : login },
       { id: 'coupons', icon: 'coupon', label: 'Coupons', badge: n ? n + (n === 1 ? ' coupon' : ' coupons') : null, onClick: inUse ? go('coupons') : login },
       { id: 'history', icon: 'history', label: 'Loan history', onClick: inUse ? go('history') : login }, { id: 'faq', icon: 'info', label: 'FAQs', onClick: go('faqs') },
       { id: 'contact', icon: 'support-chat', label: 'Contact us', onClick: APP.support }, { id: 'manage', icon: 'user-circle', label: 'Manage account', onClick: inUse ? go('manage') : login },
@@ -27,7 +27,7 @@
       h(PS.Social, {}));
     return h(PS.Screen, { colBottom: 120, className: 'app-account', top: head },
       h(PS.Profile, AD.user),
-      h(PS.CreditLimitCard, { total: CS.credit.total, available: CS.credit.available, onClick: go('hub') }),
+      h(PS.CreditLimitCard, { total: CS.credit.total, available: CS.credit.available, unknown: credit.state === 'error', onClick: go('hub') }),   /* -- when it couldn't be loaded (PHL-1699) */
       h(PS.Menu, { items: menu }),
       h(PS.Social, {}),
       h(PS.Button, { variant: 'plain', block: true, onClick: function () { APP.open('logout'); } }, 'Log out'));
@@ -41,13 +41,15 @@
   /* ---- credit limit hub and credit history ---- */
   APP.screen('hub', function Hub() {
     var c = CS.credit, used = c.total - c.available;
-    return h(APP.Page, { title: 'Credit limit', load: 'hub' },
-      h(PS.HubCard, { total: c.total, used: used, available: c.available, onWithdraw: function () { APP.borrow(); }, onInfo: function (e) { APP.tipAt(e.currentTarget, 'Your total credit limit is the most you can borrow at one time.', null, { icon: 'pending' }); } }),
-      h(PS.Tiles, { title: 'Credit history', items: [{ id: 'adj', art: 'credit-adjustments', label: 'Credit adjustments', onClick: go('credit', { tab: 'adj' }) }, { id: 'act', art: 'borrowing-activity', label: 'Borrowing activity', onClick: go('credit', { tab: 'act' }) }] }),
-      h(PS.Tips, { title: 'How to improve your credit limit', items: [
+    /* the credit couldn't be loaded: the same page with -- for every number (production rule, PHL-1699) */
+    var body = function (unknown) { return [
+      h(PS.HubCard, { key: 'card', unknown: unknown, total: c.total, used: used, available: c.available, onWithdraw: function () { APP.borrow(); }, onInfo: function (e) { APP.tipAt(e.currentTarget, 'Your total credit limit is the most you can borrow at one time.', null, { icon: 'pending' }); } }),
+      h(PS.Tiles, { key: 'tiles', title: 'Credit history', items: [{ id: 'adj', art: 'credit-adjustments', label: 'Credit adjustments', onClick: go('credit', { tab: 'adj' }) }, { id: 'act', art: 'borrowing-activity', label: 'Borrowing activity', onClick: go('credit', { tab: 'act' }) }] }),
+      h(PS.Tips, { key: 'tips', title: 'How to improve your credit limit', items: [
         { title: 'Repay on time', body: 'Pay on or before your due date to qualify for limit increases from ₱5,000 to ₱15,000.' },
         { title: 'Use loans responsibly', body: 'Regular and responsible borrowing and repayment can help build a better credit profile.' },
-        { title: 'Keep your information complete', body: 'Accurate profile and reference information helps us assess your eligibility.' }] }));
+        { title: 'Keep your information complete', body: 'Accurate profile and reference information helps us assess your eligibility.' }] })]; };
+    return h(APP.Page, { title: 'Credit limit', load: 'hub', fail: function () { return body(true); } }, body(false));
   });
   /* credit history, written from the app's numbers (CS.credit, CS.current) so it agrees with the cards: each line says what the credit was
      after it, on its own date. The story: ID check and documents in September (the limit), a first loan of ₱3,000 taken and repaid in
@@ -70,7 +72,10 @@
     var rows = tab === 'act' ? acts(S) : ADJ;
     return h(PS.Screen, { secondary: true, colTop: 160, colBottom: 48, top: { left: h(PS.Back, { onClick: function () { APP.back(); } }), title: 'Credit history', right: APP.tune(), solid: true, extraHeight: 44,
       extra: h('div', { className: 'app-ptabs' }, h(PS.Tabs, { id: 'app-credit', split: true, chip: true, fade: true, value: tab, onChange: s[1], items: [{ id: 'adj', label: 'Credit adjustments' }, { id: 'act', label: 'Borrowing activity' }] })) } },
-      h(APP.Loaded, { k: 'credit', rise: false }, h(PS.Crossfade, { k: tab, rise: true, className: none ? null : 'app-stack-12' },
+      /* the history couldn't be loaded: the tab's empty state, no retry (production rule, PHL-1699) */
+      h(APP.Loaded, { k: 'credit', rise: false, fail: function () { return h(PS.EmptyState, tab === 'act'
+        ? { title: 'No borrowing activity yet', body: 'Changes to your available credit after borrowing or repayment will appear here.', page: true }
+        : { title: 'No credit adjustments yet', body: 'Any increases to your total credit will appear here.', page: true }); } }, h(PS.Crossfade, { k: tab, rise: true, className: none ? null : 'app-stack-12' },
         none ? h(PS.EmptyState, { title: 'No limit history yet', body: 'Complete your profile check and link your e‑wallet to activate your revolving credit limit.', page: true })
         : rows.map(function (r, i) { return h(PS.ActivityItem, Object.assign({ key: i, note: tab === 'act' ? 'Available:' : 'Total credit:', noteValue: r.nv }, r)); }))));
   });
@@ -150,11 +155,11 @@
   function INBOX() {
     if (T.inbox === 'empty') return [];
     /* newest first; the amounts and dates are the app's (CS.credit, CS.current): the coupon, the loan once it has been sent (repaying / overdue),
-       and the limit from when the documents were verified (Sep 24) */
+       and the limit from when the documents were verified (Sep 24). Every message is labelled "Reminder" (production rule, PHL-1699) */
     var cur = CS.current, mt = APP.S.method, list = [{ id: 'm3', kind: 'Reminder', time: '5d ago', title: 'You have a new coupon', body: '25% off first‑payment interest on your next loan. Use it before Nov 13, 2026.' }];
     if (cur && APP.S.repay) list.push({ id: 'm2', kind: 'Reminder', time: cur.ago + 'd ago', title: 'Your ' + money(cur.amount) + ' loan has been sent',
       body: 'We’ve sent ' + money(cur.amount) + ' to your ' + mt.name + ' ending in ' + mt.last4 + '. Your first payment is due on ' + cur.dues[0].dueShort + '.' });
-    list.push({ id: 'm1', kind: 'System notification', time: '49d ago', title: 'Your credit limit is ready', body: 'You’ve been approved for a revolving credit limit of ' + money(CS.credit.limit, 0) + '. You can choose how much to borrow based on your available credit. As you repay on time, your available credit goes up.', cta: 'Go to borrow' });
+    list.push({ id: 'm1', kind: 'Reminder', time: '49d ago', title: 'Your credit limit is ready', body: 'You’ve been approved for a revolving credit limit of ' + money(CS.credit.limit, 0) + '. You can choose how much to borrow based on your available credit. As you repay on time, your available credit goes up.', cta: 'Go to borrow' });
     return list.map(function (x) { return Object.assign({ unread: T.inbox !== 'read' }, x); });
   }
   APP.screen('inbox', function Inbox() {
@@ -179,8 +184,9 @@
   });
 
   /* ---- loan history ---- */
-  var HIST = [{ id: 'h0', date: 'JULY 5, 2026', amount: 2000, state: 'none' }, { id: 'h1', date: null, amount: 2000, state: 'review', label: 'Under review' }, { id: 'h2', date: 'JULY 5, 2026', amount: 2000, state: 'disbursing', label: 'Disbursing' },
-    { id: 'h3', date: 'JULY 5, 2026', amount: 2000, state: 'declined', label: 'Not approved' }, { id: 'h4', date: 'JULY 5, 2026', amount: 2000, state: 'action', label: 'Action needed' }, { id: 'h5', date: null, amount: 2000, state: 'paid', label: 'Paid off' }];
+  /* production names (PHL-1699): a loan being paid out is still "Under review"; a refused or cancelled one is "Failed" */
+  var HIST = [{ id: 'h0', date: 'JULY 5, 2026', amount: 2000, state: 'none' }, { id: 'h1', date: null, amount: 2000, state: 'review', label: 'Under review' }, { id: 'h2', date: 'JULY 5, 2026', amount: 2000, state: 'review', label: 'Under review' },
+    { id: 'h3', date: 'JULY 5, 2026', amount: 2000, state: 'declined', label: 'Failed' }, { id: 'h4', date: 'JULY 5, 2026', amount: 2000, state: 'action', label: 'Action needed' }, { id: 'h5', date: null, amount: 2000, state: 'paid', label: 'Paid off' }];
   function groups(list) { var out = []; list.forEach(function (x) { if (x.date || !out.length) out.push({ date: x.date, rows: [] }); out[out.length - 1].rows.push(x); }); return out; }
   APP.screen('history', function History() {
     var none = APP.S.user !== 'approved' && APP.S.user !== 'hold' && APP.S.user !== 'expired';

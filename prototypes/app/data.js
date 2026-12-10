@@ -23,10 +23,12 @@ window.AD = (function () {
     offer: { logo: 'loadcash', name: 'LoadCash', tag: 'Best match', label: 'Max amount', value: '₱50,000', rows: [{ label: 'Max term', value: '180 days' }] },
     banners: [{ id: 'b1', title: 'Invite a friend', body: 'You both get a coupon when they take their first loan.' }, { id: 'b2', title: 'Pay early, save more', body: 'See how early payments lower your interest.' }],
     /* repayments (Tune → Loan: Repaying / Overdue): the current loan's payments (coupons-data.js → current), so they agree with the used credit */
-    payment: d0 ? { amount: d0.amount, was: null, due: d0.dueShort, badge: d0.badge || 'Overdue · ' + d0.late + ' days', stage: d0.today ? 'today' : 'upcoming' } : null,
-    overdue: d0 ? { amount: d0.amount + d0.penalty, was: null, due: d0.dueShort, badge: 'Overdue · ' + d0.late + ' days', penalty: cur.penalty,
-      /* the notice is about avoiding the penalty: none once it is charged (Tune → Loan: Overdue with penalty) */
-      notice: d0.penalty ? null : { title: 'Last day to pay without a penalty', body: 'Pay by 11:59 PM today to avoid a ' + money(cur.penalty) + ' penalty on ' + cur.penaltyDate + '.' } } : null,
+    /* the amount is cut to whole pesos, the exact one struck beside it when that changes it (production rule, PHL-1699) */
+    payment: d0 ? { amount: Math.trunc(d0.amount), was: Math.trunc(d0.amount) !== d0.amount ? d0.amount : null, due: d0.dueShort, badge: d0.badge || 'Overdue · ' + d0.late + ' days', stage: d0.today ? 'today' : 'upcoming' } : null,
+    overdue: d0 ? { amount: Math.trunc(d0.amount + d0.penalty), was: Math.trunc(d0.amount + d0.penalty) !== d0.amount + d0.penalty ? d0.amount + d0.penalty : null, due: d0.dueShort, badge: 'Overdue · ' + d0.late + ' days', penalty: cur.penalty,
+      /* the notice: before the penalty, how to avoid it; once it is charged, that it is included and how to avoid another (production rule,
+         PHL-1699; Tune → Loan: Overdue with penalty) */
+      notice: d0.penalty ? { title: 'Includes a ' + money(d0.penalty) + ' penalty', body: 'We added it on ' + d0.penaltyOn + '. Pay now to avoid another penalty.' } : { title: 'Last day to pay without a penalty', body: 'Pay by 11:59 PM today to avoid a ' + money(cur.penalty) + ' penalty on ' + cur.penaltyDate + '.' } } : null,
     penalties: [['Days 1-3', 'No penalty, but your payment is overdue.'], ['Day 4', '5% of the unpaid principal for each installment.'], ['Every 30 days', 'Another 5% on the principal that’s still unpaid.']],
     dues: due,
     payNo: 'PH0000351234567',

@@ -76,12 +76,13 @@ window.RC = (function () {
     return best.map;
   }
 
-  /* defaultSelection: how many payments (from the first) the Payment tab ticks — the old default (every overdue one, at least one), then
+  /* defaultSelection: how many payments (from the first) the Payment tab ticks — the first payable one (production rule, PHL-1699: was every
+     overdue one), then
      one more at a time while the best match then uses one more coupon (owner: as many as there are coupons, but every payment ticked for
      a coupon really uses one more — not one that only takes a coupon off an earlier payment) */
   function nUsed(map) { return Object.keys(map).length; }
   function defaultSelection(dues, list) {
-    var n = Math.min(dues.length, Math.max(1, dues.filter(function (d) { return d.late > 0; }).length));
+    var n = Math.min(dues.length, 1);
     while (n < dues.length && nUsed(assign(dues.slice(0, n + 1), list)) > nUsed(assign(dues.slice(0, n), list))) n++;
     return n;
   }

@@ -97,6 +97,8 @@
     H.onSchedule = function () { APP.open('plan'); };
     H.onBenefits = function () { APP.say('Benefits aren’t part of the test app yet.'); };
     H.onConfirm = function () { APP.submitLoan(); };
+    /* Confirm before the agreement is ticked (production rule, PHL-1699): Confirm stays enabled and a Notice asks to accept the agreements */
+    H.onUnagreed = function () { APP.open('agreenotice'); };
     /* the app's loan → the sheet (a coupon was kept or taken off, which moved the amount or the term), and its blocks drawn again */
     R.useEffect(function () {
       var s = H.sheet; if (!s || s.state.screen !== 'loan' || s.state.phase !== 'confirm' || !S.L) return;

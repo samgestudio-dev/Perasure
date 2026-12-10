@@ -224,6 +224,10 @@
       ' right now. So we’ve left it off this loan.' + (K.until ? ' It’s yours to use until ' + K.until + '.' : '');
     return h(PS.Decision, { art: K.type, title: 'You can’t use your ' + CS.short(K) + ' on this loan', body: body, onClose: APP.close, primary: { label: 'Got it', onClick: APP.close } });
   } });
+  /* Notice: Confirm was tapped before the loan agreements were ticked (production rule, PHL-1699) — one button, closes */
+  APP.sheet('agreenotice', { kind: 'card', label: 'Notice', className: 'ps-confirm', render: function AgreeNotice() {
+    return h(PS.Confirm, { title: 'Notice', body: 'Please review and accept the loan agreements before confirming your withdrawal.', ok: 'Okay', onOk: APP.close, onClose: APP.close });
+  } });
   APP.sheet('plan', { kind: 'plain', label: 'Repayment plan', render: function Plan() {
     var S = APP.use(), l = S.L || fresh(null, null, null);   /* the loan page has no S.L (only ordering sets it): the same loan loanParts shows */
     return h(R.Fragment, null, h(PS.SheetTitle, { onClose: APP.close }, 'Repayment plan'),
@@ -242,7 +246,9 @@
       /* a bank card: it's linked (PS.CardRebind — checking, linking, linked) and the page goes straight back to the loan request; an e-wallet: as before */
       if (st.kind === 'bank') APP.set({ rebinding: { then: done } }); else APP.run(done);
     }
-    return h(APP.Page, { title: 'Withdrawal methods', bottom: h(PS.BottomBar, null, h(PS.Button, { block: true, onClick: save }, 'Continue')) },
+    /* Continue stays off until a wallet or bank is picked and an account number is typed (production rule, PHL-1699) */
+    var ready = !!(st.id && st.acct.trim());
+    return h(APP.Page, { title: 'Withdrawal methods', bottom: h(PS.BottomBar, null, h(PS.Button, { block: true, disabled: !ready, onClick: save }, 'Continue')) },
       h(APP.Head, { title: 'Choose how you get money', body: 'Your money will be sent to this account' }),
       h('div', { className: 'app-stack-12' },
         h(PS.Segmented, { id: 'app-method', value: st.kind, onChange: function (k) { set({ kind: k, id: k === 'wallet' ? 'gcash' : null, name: k === 'wallet' ? 'GCash' : '', err: null }); },

@@ -96,7 +96,8 @@
       type: req(), street: req(), city: req(), first: req(), last: req(), gender: req(), idno: function (x) { return !x ? 'This field is required' : /^[A-Za-z0-9 -]{4,}$/.test(x) ? null : 'Use letters, numbers and dashes only'; },
       dob: function (x) { return x ? null : 'This field is required'; } });
     var v = F.v;
-    return h(APP.Page, { title: '', bottom: h(PS.BottomBar, null, h(PS.Button, { block: true, inactive: !F.ok(), onClick: function () { F.submit(function () { APP.go('kyc-selfie'); }); } }, 'Next')) },
+    /* Next is always enabled here, and a tap with a field missing marks it (production rule, PHL-1699) */
+    return h(APP.Page, { title: '', bottom: h(PS.BottomBar, null, h(PS.Button, { block: true, onClick: function () { F.submit(function () { APP.go('kyc-selfie'); }); } }, 'Next')) },
       h(APP.Head, { title: 'Check the details', body: 'Review the details we read from your ID and fill in anything missing.' }),
       h('div', { className: 'app-form' },
         h(PS.FormField, { label: 'ID type', value: v.type, placeholder: 'Select ID type', error: F.err('type'), menu: { options: ID_TYPES, tags: ID_TAGS, onPick: function (o) { F.set('type', o); } } }),

@@ -345,9 +345,10 @@
           ['History', function () { return col([['review', 'Under review'], ['disbursing', 'Disbursing'], ['declined', 'Not approved'], ['action', 'Action needed'], ['paid', 'Paid off']].map(function (x) {
             return h(PS.HistoryRow, { key: x[0], amount: 2000, state: x[0], label: x[1], onClick: noop }); })); }]] },
       { name: 'HubCard · Tiles · Tips', desc: 'The credit limit hub: total with used and available, picture tiles, numbered advice.',
-        props: 'HubCard: total · used · available · onWithdraw · onInfo — Tiles: title · items — Tips: title · items',
+        props: 'HubCard: total · used · available · unknown (-- when the credit couldn’t be loaded) · onWithdraw · onInfo — Tiles: title · items — Tips: title · items',
         states: [
           ['Hub', function () { return h(PS.HubCard, { total: 50000, used: 5000, available: 45000, onWithdraw: noop, onInfo: noop }); }],
+          ['Hub · couldn’t load', function () { return h(PS.HubCard, { unknown: true, onWithdraw: noop, onInfo: noop }); }],
           ['Tiles', function () { return h(PS.Tiles, { title: 'Credit history', items: [{ id: 'a', art: 'credit-adjustments', label: 'Credit adjustments', onClick: noop }, { id: 'b', art: 'borrowing-activity', label: 'Borrowing activity', onClick: noop }] }); }],
           ['Tips', function () { return h(PS.Tips, { title: 'How to improve your credit limit', items: [{ title: 'Repay on time', body: 'Pay on or before your due date to qualify for limit increases.' }, { title: 'Use loans responsibly', body: 'Regular borrowing and repayment can help build a better credit profile.' }] }); }]] }] },
 

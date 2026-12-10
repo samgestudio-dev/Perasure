@@ -556,6 +556,8 @@ class Component extends DCLogic {
     var ring = function(){ return fm.animate(halo, { scale:[1, 2.4], opacity:[0.6, 0] }, { duration:0.6, ease:[0.22, 0.61, 0.36, 1] }); };
     var first = ring(); if (first && first.then) first.then(function(){ ring(); });
   }
+  /* Confirm looks enabled: here only once the agreement is ticked (a host may keep it on and handle the unticked tap itself) */
+  confirmOn(){ return this.state.agree; }
   reduced(){ return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
   updEnd(){
     if (BLUR) return;
@@ -1394,8 +1396,8 @@ class Component extends DCLogic {
             padding:'12px 20px', display:'flex', flexDirection:'row', alignItems:'center', justifyContent:'center',
             cursor:'pointer', fontFamily:"'Hanken Grotesk', sans-serif", fontWeight:600, fontSize:14, lineHeight:'20px'
           }, {
-            backgroundColor: this.state.agree ? this.tok('--bg-accent-emphasis', '#5cd680') : this.tok('--bg-disabled', '#ebebee'),
-            color: this.state.agree ? this.tok('--fg-on-accent', '#000128') : this.tok('--fg-disabled', '#8a8a9c')
+            backgroundColor: this.confirmOn() ? this.tok('--bg-accent-emphasis', '#5cd680') : this.tok('--bg-disabled', '#ebebee'),
+            color: this.confirmOn() ? this.tok('--fg-on-accent', '#000128') : this.tok('--fg-disabled', '#8a8a9c')
           }, { duration:0.2 })), 'Confirm'))
       ])
     ] : null);

@@ -19,7 +19,8 @@
      host.extraRows(sheet, o)     → rows added above "Total payment" (drawn with sheet.drow / sheet.hr: the demo's own row)
      host.firstDate · host.methodName · host.methodSub · host.methodLogo   values (or functions of the sheet) for the demo's sample data
      host.onMethod · host.onSchedule · host.onBenefits   taps on the method card, "View payment schedule", "See benefits"
-     host.onState(next, prev, sheet) · host.onConfirm(sheet) (Confirm with the agreement ticked)
+     host.onState(next, prev, sheet) · host.onConfirm(sheet) (Confirm with the agreement ticked) · host.onUnagreed(sheet) (Confirm before it is
+     ticked: Confirm stays enabled and this runs instead of the scroll + nudge)
      sheet.open()  · sheet.close()  · sheet.refresh() · sheet.state { screen 'home' | 'loan', phase 'enter' | 'confirm', amt (hundreds,
      as text), term, agree, morph }
    Needs core.js; the page must not set window.__resources itself. */
@@ -145,9 +146,11 @@
       }
       /* the host's numbers or blocks changed for a reason the sheet doesn't know (a coupon was picked): draw them again */
       refresh() { var S = this._subs || {}; ['amount', 'blocks'].forEach(function (ch) { if (S[ch]) S[ch].forEach(function (x) { x.forceUpdate(); }); }); }
-      /* Confirm: before the agreement is ticked, the demo's own scroll + nudge; after, the host's */
+      /* Confirm: before the agreement is ticked, the host's onUnagreed if it has one (Confirm then stays enabled), else the demo's own
+         scroll + nudge; after, the host's onConfirm */
+      confirmOn() { return this.opt('onUnagreed') ? true : super.confirmOn(); }
       confirmTap() {
-        if (!this.state.agree) return super.confirmTap();
+        if (!this.state.agree) { var un = this.opt('onUnagreed'); return un ? un(this) : super.confirmTap(); }
         var on = this.opt('onConfirm'); if (on) on(this);
       }
       /* the demo's order page has a fixed length, made for its own blocks (its last block ends 24 px above the Confirm bar, 96);

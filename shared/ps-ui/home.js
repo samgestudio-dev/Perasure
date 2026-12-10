@@ -14,6 +14,8 @@
 
   /* CreditCard: available amount on the brand card · available · total · temporary (+ temporaryUntil) · onWithdraw · onInfo
      label ('Available amount') · action ('Withdraw')
+     disabled: Withdraw can't be pressed (the primary button's disabled look) · note: a line above it saying why (Caption/sm, white) —
+     used while a loan request is still open, e.g. its transfer failed (dev rule PHL-1699: one open request at a time)
      With temporary credit: the two-line legend and the white + green bar (the Withdraw demo's card). Without (Figma 10789:29220): one line,
      "Total credit:" with the amount, and the white bar alone; the card is as tall as its content (186 here). */
   PS.CreditCard = function CreditCard(p) {
@@ -36,7 +38,8 @@
         : h('div', { className: 'ps-credit__one' },
           h('p', null, h('span', { className: 'ps-t-section-sm-light' }, 'Total credit: '), h(PS.Amount, { value: tot, className: 'ps-credit__total' })),
           bar),
-      h(PS.Button, { size: 'md', className: 'ps-credit__cta', onClick: p.onWithdraw }, p.action || 'Withdraw'));   /* the green primary button (Figma CreditCard, rebrand v3) */
+      p.note ? h('p', { className: 'ps-credit__note ps-t-caption-sm' }, p.note) : null,
+      h(PS.Button, { size: 'md', className: 'ps-credit__cta', disabled: !!p.disabled, onClick: p.onWithdraw }, p.action || 'Withdraw'));   /* the green primary button (Figma CreditCard, rebrand v3) */
   };
   /* PaymentCard: next repayment · amount · was (struck-through original, optional) · due (date text) · badge ('Due in 45 days')
      stage upcoming (default: grey badge, navy button) | today (navy badge and button) | overdue (red badge, navy button — owner 2026-11-26, was red;

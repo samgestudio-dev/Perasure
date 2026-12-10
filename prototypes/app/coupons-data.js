@@ -96,6 +96,7 @@ window.CS = (function () {
       dues.push({ id: 'p' + k, month: d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase(), day: ('0' + d.getDate()).slice(-2), amount: round2(c.per - off),
         late: late, penalty: late > loan.grace ? round2(c.principal * loan.penalty) : 0, due: fmt(d, true), dueShort: fmt(d), loanDate: fmt(start, true), loanShort: fmt(start),
         graceEnd: fmt(new Date(d.getTime() + loan.grace * DAY)).replace(/, \d{4}$/, ''),   /* the last day without a penalty ('Jan 18') */
+        penaltyOn: fmt(new Date(d.getTime() + (loan.grace + 1) * DAY)).replace(/, \d{4}$/, ''),   /* the day the penalty is added ('Jan 19') */
         interest: round2(c.interest - off), fee: c.fee, coupon: off, today: !late && !left, badge: late ? null : left ? 'Due in ' + left + ' day' + (left === 1 ? '' : 's') : 'Due today' });
     }
     return { state: st, amount: amount, term: term, date: fmt(start), ago: ago, per: c.per, first: dues[0].amount, dues: dues,
