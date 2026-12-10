@@ -1,0 +1,239 @@
+{
+ "against": "v1-20261210-n1",
+ "at": "2026-12-10T07:42:08.410Z",
+ "commit": "f5e5e8bc777d654dbe87eea76328a6778091677a",
+ "items": 329,
+ "changed": [
+  {
+   "id": "page-rebind-0",
+   "kind": "page",
+   "label": "New card linked",
+   "labelZh": "换绑卡成功",
+   "page": "rebind",
+   "state": 0,
+   "components": [
+    "Coin",
+    "Lottie",
+    "SelectBar"
+   ],
+   "pixels": 420,
+   "ratio": 0.0015,
+   "box": [
+    174,
+    307,
+    12,
+    50
+   ],
+   "image": "images/page-rebind-0.webp",
+   "first": [
+    177,
+    307
+   ],
+   "unsteady": 0
+  },
+  {
+   "id": "comp-Cover_Fallback-0",
+   "kind": "component",
+   "label": "Cover · Fallback · Loading",
+   "labelZh": "Cover · Fallback · Loading",
+   "entry": "Cover · Fallback",
+   "state": 0,
+   "components": [
+    "Cover",
+    "Fallback"
+   ],
+   "pixels": 418,
+   "ratio": 0.00271,
+   "box": [
+    174,
+    188,
+    12,
+    50
+   ],
+   "image": "images/comp-Cover_Fallback-0.webp",
+   "first": [
+    177,
+    188
+   ],
+   "unsteady": 0
+  },
+  {
+   "id": "comp-Loader_Coin_Dots_Busy-0",
+   "kind": "component",
+   "label": "Loader · Coin · Dots · Busy · Loader",
+   "labelZh": "Loader · Coin · Dots · Busy · Loader",
+   "entry": "Loader · Coin · Dots · Busy",
+   "state": 0,
+   "components": [
+    "Coin",
+    "Dots",
+    "Loader",
+    "Busy"
+   ],
+   "pixels": 418,
+   "ratio": 0.00608,
+   "box": [
+    174,
+    49,
+    12,
+    50
+   ],
+   "image": "images/comp-Loader_Coin_Dots_Busy-0.webp",
+   "first": [
+    177,
+    49
+   ],
+   "unsteady": 0
+  },
+  {
+   "id": "comp-Loader_Coin_Dots_Busy-1",
+   "kind": "component",
+   "label": "Loader · Coin · Dots · Busy · Coin → tick",
+   "labelZh": "Loader · Coin · Dots · Busy · Coin → tick",
+   "entry": "Loader · Coin · Dots · Busy",
+   "state": 1,
+   "components": [
+    "Coin",
+    "Dots",
+    "Loader",
+    "Busy"
+   ],
+   "pixels": 273,
+   "ratio": 0.00321,
+   "box": [
+    175,
+    40,
+    10,
+    40
+   ],
+   "image": "images/comp-Loader_Coin_Dots_Busy-1.webp",
+   "first": [
+    178,
+    40
+   ],
+   "unsteady": 0
+  },
+  {
+   "id": "comp-Overlay-0",
+   "kind": "component",
+   "label": "Overlay · Page",
+   "labelZh": "Overlay · Page",
+   "entry": "Overlay",
+   "state": 0,
+   "components": [
+    "Overlay"
+   ],
+   "pixels": 418,
+   "ratio": 0.00433,
+   "box": [
+    174,
+    62,
+    12,
+    50
+   ],
+   "image": "images/comp-Overlay-0.webp",
+   "first": [
+    177,
+    62
+   ],
+   "unsteady": 0
+  },
+  {
+   "id": "comp-OrderSubmit-0",
+   "kind": "component",
+   "label": "OrderSubmit · Play",
+   "labelZh": "OrderSubmit · Play",
+   "entry": "OrderSubmit",
+   "state": 0,
+   "components": [
+    "OrderSubmit"
+   ],
+   "pixels": 420,
+   "ratio": 0.00286,
+   "box": [
+    174,
+    107,
+    12,
+    50
+   ],
+   "image": "images/comp-OrderSubmit-0.webp",
+   "first": [
+    177,
+    107
+   ],
+   "unsteady": 0
+  },
+  {
+   "id": "comp-CardRebind-0",
+   "kind": "component",
+   "label": "CardRebind · Play",
+   "labelZh": "CardRebind · Play",
+   "entry": "CardRebind",
+   "state": 0,
+   "components": [
+    "CardRebind"
+   ],
+   "pixels": 420,
+   "ratio": 0.00286,
+   "box": [
+    174,
+    107,
+    12,
+    50
+   ],
+   "image": "images/comp-CardRebind-0.webp",
+   "first": [
+    177,
+    107
+   ],
+   "unsteady": 0
+  },
+  {
+   "id": "comp-Selfie-1",
+   "kind": "component",
+   "label": "Selfie · Checking",
+   "labelZh": "Selfie · Checking",
+   "entry": "Selfie",
+   "state": 1,
+   "components": [
+    "Selfie"
+   ],
+   "pixels": 96,
+   "ratio": 0.00084,
+   "box": [
+    86,
+    61,
+    187,
+    180
+   ],
+   "image": "images/comp-Selfie-1.webp",
+   "first": [
+    191,
+    61
+   ],
+   "unsteady": 142
+  }
+ ],
+ "added": [],
+ "failed": [],
+ "summary": {
+  "components": [
+   "Coin",
+   "Lottie",
+   "SelectBar",
+   "Cover",
+   "Fallback",
+   "Dots",
+   "Loader",
+   "Busy",
+   "Overlay",
+   "OrderSubmit",
+   "CardRebind",
+   "Selfie"
+  ],
+  "pages": [
+   "rebind"
+  ],
+  "seconds": 318
+ }
+}
