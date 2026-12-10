@@ -88,3 +88,11 @@ test('redeem removes coupons from the list', () => {
   const id = RC.coupons('6')[0].id; RC.redeem([id]);
   assert.ok(!RC.coupons('6').some((x) => x.id === id));
 });
+/* top: the biggest face value among the coupons, compared as plain numbers (₱50 > 25%), no rules checked — home's "Save up to" (owner 2026-12-10) */
+test('top: no coupons → null', () => assert.equal(RC.top([]), null));
+test('top: ₱50 beats 25% (plain numbers)', () => assert.equal(RC.top([c('p', { type: 'percent', pct: 25, value: '25% OFF' }), c('a', { type: 'amount', off: 50, value: '₱50 OFF' })]), '₱50'));
+test('top: 25% beats ₱20', () => assert.equal(RC.top([c('a', { type: 'amount', off: 20, value: '₱20 OFF' }), c('p', { type: 'percent', pct: 25, value: '25% OFF' })]), '25%'));
+test('top: ignores the rules (min, onTime, penalty only)', () => assert.equal(RC.top([c('a', { type: 'amount', off: 50, value: '₱50 OFF' }),
+  c('m', { type: 'amount', off: 150, min: 99999, value: '₱150 OFF' })]), '₱150'));
+test('top: penalty waive counts as 100%', () => assert.equal(RC.top([c('a', { type: 'amount', off: 50, value: '₱50 OFF' }), c('w', { type: 'penaltyWaive', value: '100% OFF' })]), '100%'));
+test('top: a tie shows the ₱ amount', () => assert.equal(RC.top([c('p', { type: 'percent', pct: 50, value: '50% OFF' }), c('a', { type: 'amount', off: 50, value: '₱50 OFF' })]), '₱50'));

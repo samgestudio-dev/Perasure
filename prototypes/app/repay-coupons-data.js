@@ -142,9 +142,21 @@ window.RC = (function () {
   }
   /* art: the coupon picture (PS.CouponArt type) */
   function art(c) { return c.type === 'percent' || c.type === 'penaltyWaive' ? 'percent' : 'amount'; }
+  /* top: the biggest face value among these coupons, as the coupon's title shows it without 'OFF' ('25%', '₱50'), or null — home's
+     payment card: "Save up to …" (owner 2026-12-10). Plain numbers compared (₱50 beats 25%; a late-fee waive counts as 100), no rule
+     checked (minimum, on time, penalty); a tie shows the ₱ amount. */
+  function face(c) { return c.type === 'percent' ? c.pct : c.type === 'penaltyWaive' ? 100 : c.off || 0; }
+  function pctType(c) { return c.type === 'percent' || c.type === 'penaltyWaive'; }
+  function top(list) {
+    var best = null;
+    (list || []).forEach(function (c) {
+      if (!best || face(c) > face(best) || (face(c) === face(best) && pctType(best) && !pctType(c))) best = c;
+    });
+    return best ? String(best.value).replace(/\s*OFF$/i, '') : null;
+  }
   /* redeem: the payment went through — these coupons are used */
   function redeem(ids) { ids.forEach(function (id) { used[id] = true; }); }
 
   return { coupons: coupons, byId: byId, save: save, why: why, fits: fits, assign: assign, defaultSelection: defaultSelection, release: release,
-    fill: fill, bind: bind, each: each, totals: totals, freeFor: freeFor, art: art, redeem: redeem };
+    fill: fill, bind: bind, each: each, totals: totals, freeFor: freeFor, art: art, top: top, redeem: redeem };
 })();

@@ -1346,6 +1346,9 @@ html.ps-edge .ps-paydock { height: calc(9.375rem + var(--sb)); }
   background: var(--bg-inset); color: var(--fg-accent); text-align: left; transition: background-color 0.15s ease, color 0.15s ease; }
 .ps-instc.is-applied { background: var(--bg-success-subtle); color: var(--fg-success-strong); }
 .ps-instc.is-none { color: var(--fg-disabled); }
+/* CouponHint (Figma 15498:10206): a pill as wide as its container, content centred; wraps at big text sizes */
+.ps-cphint { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 var(--spacing-gap-xs); width: 100%;
+  padding: var(--spacing-padding-xs) var(--spacing-padding-sm); border-radius: var(--radius-full); background: var(--bg-success-subtle); color: var(--fg-success-strong); text-align: center; }
 .ps-instc__text { flex: 1 1 0; min-width: 0; }
 .ps-instc__save { flex: none; }
 /* ---- GuestProfile · AboutHead · FooterMark · RegCard · Message · Rating ---- */

@@ -31,10 +31,12 @@
     if (S.user !== 'guest' && S.user !== 'new') list.unshift({ icon: 'bell', label: 'Inbox', onClick: function () { APP.go('inbox'); } });
     return [APP.tune(), h(PS.HomeActions, { key: 'a', actions: list })];
   }
+  /* "Save up to …": the biggest face value of the user's repayment coupons (Tune → Repayment coupons), plain numbers, no rule checked (RC.top) */
+  function couponSave() { return window.RC ? RC.top(RC.coupons((window.PS_TUNE || {}).repayCoupons)) : null; }
   function paymentCard(S) {
-    if (S.repay === 'overdue') { var o = AD.overdue; return h(PS.PaymentCard, { key: 'pay', amount: o.amount, was: o.was, due: o.due, badge: o.badge, stage: 'overdue', onPay: pay,
+    if (S.repay === 'overdue') { var o = AD.overdue; return h(PS.PaymentCard, { key: 'pay', amount: o.amount, was: o.was, due: o.due, badge: o.badge, stage: 'overdue', onPay: pay, coupon: couponSave(),
       notice: o.notice ? { title: o.notice.title, body: o.notice.body, onHelp: showPenalty } : null }); }   /* once the penalty is charged the notice says it is included */
-    if (AD.payment && (S.repay === 'active' || S.user === 'hold')) { var p = AD.payment; return h(PS.PaymentCard, { key: 'pay', amount: p.amount, was: p.was, due: p.due, badge: p.badge, stage: p.stage, onPay: pay }); }
+    if (AD.payment && (S.repay === 'active' || S.user === 'hold')) { var p = AD.payment; return h(PS.PaymentCard, { key: 'pay', amount: p.amount, was: p.was, due: p.due, badge: p.badge, stage: p.stage, onPay: pay, coupon: couponSave() }); }
     return null;
   }
   function notice() { return h(PS.Notice, { key: 'notice', onClick: function () { APP.open('scams', { then: null }); } }, 'All PeraSure transactions happen in the app. Never send money through third parties.'); }

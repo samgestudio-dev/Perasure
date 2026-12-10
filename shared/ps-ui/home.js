@@ -44,22 +44,25 @@
   /* PaymentCard: next repayment · amount · was (struck-through original, optional) · due (date text) · badge ('Due in 45 days')
      stage upcoming (default: grey badge, navy button) | today (navy badge and button) | overdue (red badge, navy button — owner 2026-11-26, was red;
      the amount stays green in every stage; the old overdue: true still works) · onPay · payLabel (default 'Pay ₱800 now') · title ('Next payment')
-     notice { title, body, onHelp }: the overdue layout — due date under the amount, the penalty box, a full-width button (Figma PaymentCard) */
+     notice { title, body, onHelp }: the overdue layout — due date under the amount, the penalty box, a full-width button (Figma PaymentCard)
+     coupon (the biggest face value of the user's repayment coupons: '25%' | '₱50'; null: none) → PS.CouponHint 'Coupon available · Save up to 25%' under the
+     amount (with a notice: under the due date) — Figma PaymentCard → Coupon (owner 2026-12-10) */
   PS.PaymentCard = function PaymentCard(p) {
     var stage = p.stage || (p.overdue ? 'overdue' : 'upcoming');
     var head = h('div', { className: 'ps-payment__head' }, h('p', { className: 'ps-t-section-sm' }, p.title || 'Next payment'),
       p.badge ? h(PS.Tag, { tone: stage === 'overdue' ? 'negative' : stage === 'today' ? 'brand' : 'neutral' }, p.badge) : null);
     var amt = h('div', { className: 'ps-payment__amt' }, h(PS.Amount, { value: p.amount }), p.was != null ? h(PS.Amount, { value: p.was, strike: true }) : null);
     var due = h('p', { className: 'ps-payment__date ps-t-body-md' }, h(PS.Icon, { name: 'calendar', size: 16, color: 'secondary' }), p.notice ? 'Due ' + p.due : p.due);
+    var hint = p.coupon ? h(PS.CouponHint, { value: p.coupon }) : null;
     var btn = stage !== 'overdue' && p.notice ? 'primary' : 'navy';   /* upcoming, today and overdue: navy fill, white label, no line (owner 2026-11-24; overdue too since 2026-11-26, Figma PaymentCard Due / Overdue / Overdue coupon — it was the red Destructive button) */
     var cls = 'ps-payment ps-payment--' + stage;
     if (p.notice) return h(PS.Card, { variant: 'outline', raised: true, className: cls + ' ps-payment--stack' }, head,
-      h('div', { className: 'ps-payment__sum' }, amt, due),
+      h('div', { className: 'ps-payment__sum' }, amt, due, hint),
       h('div', { className: 'ps-payment__note' }, h('p', null, p.notice.title), h('p', { className: 'ps-t-caption-sm ps-c-tertiary' }, p.notice.body),
         p.notice.onHelp ? h(m.button, Object.assign({ type: 'button', 'aria-label': 'How penalties work', onClick: function (e) { p.notice.onHelp(e.currentTarget); } }, PS.press(true)),
           h(PS.Icon, { name: 'help-circle', size: 16, color: 'tertiary' })) : null),
       h(PS.Button, { block: true, size: 'md', variant: btn, onClick: p.onPay }, p.payLabel || 'Pay now'));
-    return h(PS.Card, { variant: 'outline', raised: true, className: cls }, head, amt,   /* default shadow (owner) */
+    return h(PS.Card, { variant: 'outline', raised: true, className: cls }, head, amt, hint,   /* default shadow (owner) */
       h(PS.Divider),
       h('div', { className: 'ps-payment__foot' },
         h('div', { className: 'ps-payment__due' }, h('p', { className: 'ps-t-caption-sm ps-c-tertiary' }, 'Due date'), due),

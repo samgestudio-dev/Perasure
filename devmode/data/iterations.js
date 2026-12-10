@@ -15,6 +15,21 @@
    The page ids are devmode/data/pages.js's; the component names are PS.<Name> without "PS.". */
 window.DM_ITERATIONS = [
   {
+    id: 'v1-20261210-n1', label: 'v1 · 2026-12-10 · 无 Jira 单号', major: 1, date: '2026-12-10', jira: null,
+    title: { zh: '首页还款卡：有还款券时显示「Coupon available · Save up to 25%」', en: 'Home payment card: a “Coupon available · Save up to 25%” pill when you have repayment coupons' },
+    summary: { zh: '用户有还款券时，首页还款卡多一条绿色胶囊提示：Coupon available · Save up to 25%。显示的是所有还款券里面值最大的那张（券标题上的面值：百分比券显示 25%，固定金额券显示 ₱50）；只比数字大小，不看使用条件。没有还款券时不显示。胶囊和卡片内容一样宽、内容居中，所有样式都来自 token。Figma：新组件 CouponHint，PaymentCard 加了 Coupon 开关。',
+      en: 'When you have repayment coupons, home’s payment card now says so: a green pill, “Coupon available · Save up to 25%”. It shows the biggest face value among all your repayment coupons, as the coupon’s title shows it (25% for a percent coupon, ₱50 for a fixed amount); the numbers alone are compared, not the conditions. With no repayment coupons, the pill isn’t there. It is as wide as the card’s content, centred, styled from tokens only. Figma: new component CouponHint; PaymentCard has a Coupon switch.' },
+    changes: [
+      { type: 'ui', action: 'add', pages: [], components: ['CouponHint'], figma: ['15498:10206'],
+        title: { zh: '新组件 CouponHint', en: 'New component: CouponHint' },
+        detail: { zh: '绿色胶囊，撑满容器、内容居中：券图标 16 · Coupon available（Caption/sm）· · · Save up to 25%（Label/sm-bold）。底色 bg/success-subtle，文字 fg/success-strong，圆角 Radius/full，上下 Spacing/Padding/xs、左右 Spacing/Padding/sm，间距 Spacing/Gap/xs；字放大时换行。不能点。',
+          en: 'A green pill as wide as its container, content centred: coupon icon 16 · Coupon available (Caption/sm) · · · Save up to 25% (Label/sm-bold). Fill bg/success-subtle, text fg/success-strong, radius Radius/full, padding Spacing/Padding/xs × Spacing/Padding/sm, gap Spacing/Gap/xs; wraps at big text sizes. Not tappable.' } },
+      { type: 'ui', action: 'edit', pages: ['home'], components: ['PaymentCard'], figma: ['11093:2765'],
+        title: { zh: 'PaymentCard 新属性 coupon', en: 'PaymentCard: new coupon prop' },
+        detail: { zh: '之前：没有还款券提示。之后：coupon（面值文字，如 25% / ₱50）有值时显示 CouponHint——普通布局在金额下面、分隔线上面；逾期带提示的布局在到期日下面、罚息提示上面。首页取 Tune → Repayment coupons 里所有券的最大面值（RC.top：纯数字比较，₱50 > 25%，免滞纳金券算 100%，同数字时显示 ₱ 金额；例：三张券 ₱50 / 20% / ₱100 → ₱100；None → 不显示）。',
+          en: 'Before: no repayment coupon hint. After: with coupon (a face value such as 25% or ₱50) set, CouponHint shows — under the amount, above the divider; in the overdue layout with a notice, under the due date, above the penalty box. Home takes the biggest face value of the coupons in Tune → Repayment coupons (RC.top: plain numbers, ₱50 beats 25%, a late-fee waive counts as 100%, a tie shows the ₱ amount; e.g. ₱50 / 20% / ₱100 → ₱100; None → hidden).' } }
+    ] },
+  {
     id: 'v1-20261210-PHL-1699', label: 'v1 · 2026-12-10 · PHL-1699', major: 1, date: '2026-12-10',
     jira: { key: 'PHL-1699', title: '【025】品牌规范更新 - 配色调整', url: 'https://kylith.atlassian.net/browse/PHL-1699' },
     title: { zh: '业务逻辑按线上走（首页、借款、还款、账户）；提额动画换成 rebrand 配色', en: 'The business logic follows production (Home, Borrow, Repay, Account); the credit increase uses the rebrand colours' },

@@ -130,6 +130,17 @@
      Repayment coupons also pass save ('−₱50.00': what it takes off this payment, green, before the mark) · note (a line under the label:
      'On your Jan 30 payment'); label may be left out ("Don’t use a coupon") · quiet (one step weaker: smaller, muted text and a lower
      card, for "Don’t use a coupon" under the coupons; owner 2026-12-09). */
+  /* CouponHint: a repayment coupon can be used on this payment (Figma CouponHint 15498:10206, on PaymentCard → Coupon) — a green pill
+     as wide as its container, content centred: coupon icon · label ('Coupon available') · '·' · 'Save up to 25%'.
+     value: the biggest face value of the user's repayment coupons, as its title shows it ('25%', '₱50'; RC.top) · label ·
+     text (replaces 'Save up to …'). Not tappable. */
+  PS.CouponHint = function CouponHint(p) {
+    return h('p', { className: 'ps-cphint' },
+      h(PS.Icon, { name: 'coupon', size: 16, color: 'positive' }),
+      h('span', { className: 'ps-text-caption-sm' }, p.label || 'Coupon available'),
+      h('span', { className: 'ps-text-caption-sm', 'aria-hidden': true }, '·'),
+      h('span', { className: 'ps-text-label-sm-bold ps-nowrap' }, p.text || 'Save up to ' + p.value));
+  };
   PS.CouponOption = function CouponOption(p) {
     var st = p.state || 'default', on = st === 'selected', off = st === 'unavailable', left = p.expiresAt ? p.expiresAt - Date.now() : 0, soon = left > 0 && left <= 86400000;
     return h(m.button, Object.assign({ type: 'button', className: PS.cx('ps-copt', p.quiet && 'ps-copt--quiet', on && 'is-on', off && 'is-off', p.className), 'aria-pressed': on, 'aria-disabled': off || undefined, onClick: p.onPick }, PS.press()),
