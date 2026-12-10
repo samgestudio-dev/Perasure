@@ -63,6 +63,7 @@ content as possible.
 | add or fix a Lottie / GSAP animation | [docs/agents/animations.md](docs/agents/animations.md) |
 | need what a folder or file is for, or add / move / remove one | [docs/agents/layout.md](docs/agents/layout.md) |
 | work on the SMS landing page (导流落地页) | [docs/agents/sms-landing.md](docs/agents/sms-landing.md) |
+| create or change anything in the Figma file (component, variant, showcase, screen): every value bound to a token | [docs/agents/figma.md](docs/agents/figma.md) |
 
 A task that spans two topics reads both (e.g. a new app screen: `components.md` + `app.md` + `demo-pages.md`).
 
@@ -97,6 +98,8 @@ stay in this file.
 Figma: rebrand file `kYyNV2MgxvH1w9bJ46A3yx` (pages *Design - Rebranding*, *Component - Rebranding*) — also the token source:
 https://www.figma.com/design/kYyNV2MgxvH1w9bJ46A3yx/PeraSure-design-system?node-id=10977-32417. The old file `OBsvf42AiRapcRrasD7KNm`
 is the blue era: don't sync tokens from it.
+**Every Figma edit binds every value to a token** (colours, padding, gap, radius, stroke, text styles; owner's rule): read
+[docs/agents/figma.md](docs/agents/figma.md) before any change in the file, and run its unbound-value check before you call it done.
 
 ## Skip these when searching
 

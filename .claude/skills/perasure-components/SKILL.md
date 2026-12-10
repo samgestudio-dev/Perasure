@@ -23,6 +23,10 @@ then the page uses it directly.** Pages hold the flow, the data and where things
    component's classes, no inline styles that change its look).
 6. **Renaming or removing** a prop or class: update every page that uses it in the same change.
 
+**In Figma** (file `kYyNV2MgxvH1w9bJ46A3yx`) the same order holds, and every value you add or change is bound to a token
+(colour variables, `Spacing/Padding/*`, `Spacing/Gap/*`, `Radius/*`, text styles): no hard-coded numbers or hex. Details and
+the unbound-value check: `docs/agents/figma.md`.
+
 Checking: before calling it done, open the gallery and confirm the new states are there; a page that moved to a
 component must look the same as before (compare screenshots pixel for pixel).
 
