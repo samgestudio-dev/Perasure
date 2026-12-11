@@ -282,7 +282,9 @@
     var se = APP.billSeries().filter(function (x) { return x.id === p.params.seriesId; })[0];
     if (!se) return h(APP.Page, { title: '' }, h(PS.EmptyState, { page: true, title: 'This loan is gone', body: 'It was deleted. Go back to see your other loans.' }));
     var own = se.kind === 'perasure', t = loanSums(APP.billOccs().filter(function (o) { return o.seriesId === se.id; }));
-    var many = function (n) { return n + (n === 1 ? ' payment' : ' payments'); }, item = function (o) { return h(PS.BillItem, itemProps(o)); };
+    var many = function (n) { return n + (n === 1 ? ' payment' : ' payments'); };
+    /* the page is this platform's, so its rows drop the logo and the name: the date leads, "Payment 2 of 4" under it (owner, 2026-12-11) */
+    var item = function (o) { return h(PS.BillItem, Object.assign(itemProps(o), { logo: false, title: APP.dayTitle(o.dueISO), sub: o.of ? 'Payment ' + o.n + ' of ' + o.of : null })); };
     var status = t.late.length ? { label: t.late.length + ' overdue', tone: 'negative' } : { label: t.open.length ? 'Left to pay' : 'Paid off' };
     return h(APP.Page, { title: se.platform,   /* no green glow, as the bill's page */
       bottom: own && t.open.length ? h(PS.BottomBar, null, h(PS.Button, { block: true, onClick: function () { payPeraSure(t.open[0]); } }, 'Repay')) : null },

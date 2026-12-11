@@ -330,15 +330,16 @@
   /* BillItem: one bill as a row of Monzo's list — logo, name and a line under it ("Monthly on the 25th", "4 of 6 · Nov 8"), the amount with
      small decimals (a card's minimum under it) and a chevron. Overdue: the line under the amount is red; paid: greyed; the PeraSure loan has
      Pay in place of the chevron while unpaid. An unknown amount reads "Amount not set".
-     platform · dot · sub · amount · minimum · status { key, label } · onPay · onClick */
+     On one platform's own page the platform is known: logo: false drops the logo and title replaces the name (the date, "Payment 2 of 4" under it).
+     platform · dot · title (in place of the platform's name) · logo (default true) · sub · amount · minimum · status { key, label } · onPay · onClick */
   PS.BillItem = function BillItem(p) {
     var st = p.status || {}, paid = st.key === 'paid', late = st.key === 'overdue';
     function key(e) { if ((e.key === 'Enter' || e.key === ' ') && p.onClick) { e.preventDefault(); p.onClick(); } }
     var under = late || paid || st.key === 'today' ? h('span', { className: PS.cx('ps-t-caption-xs', late ? 'ps-c-negative' : 'ps-c-tertiary') }, st.label)
       : p.minimum != null ? h('span', { className: 'ps-t-caption-xs ps-c-tertiary' }, 'Min ' + PS.money(p.minimum)) : null;
     return h(m.div, Object.assign({ role: 'button', tabIndex: 0, className: PS.cx('ps-bitem', paid && 'is-paid'), onClick: p.onClick, onKeyDown: key }, PS.press()),
-      h(PS.BillLogo, { platform: p.platform, dot: p.dot }),
-      h('span', { className: 'ps-bitem__main' }, h('span', { className: 'ps-bitem__name ps-t-label-md' }, p.platform), p.sub ? h('span', { className: 'ps-t-caption-sm ps-c-tertiary' }, p.sub) : null),
+      p.logo === false ? null : h(PS.BillLogo, { platform: p.platform, dot: p.dot }),
+      h('span', { className: 'ps-bitem__main' }, h('span', { className: 'ps-bitem__name ps-t-label-md' }, p.title || p.platform), p.sub ? h('span', { className: 'ps-t-caption-sm ps-c-tertiary' }, p.sub) : null),
       h('span', { className: 'ps-bitem__side' },
         p.amount == null ? h('span', { className: 'ps-t-caption-sm ps-c-tertiary' }, 'Amount not set') : h(PS.Amount, { value: p.amount, num: 'xs', className: 'ps-bitem__amt' }),
         under),
