@@ -141,7 +141,7 @@ window.BD = (function () {
   function expand(f, taken) {
     var used = taken || [1, 2, 3, 4], dot = 5;
     for (var k = 1; k <= 5; k++) if (used.indexOf(k) < 0) { dot = k; break; }
-    var count = f.kind === 'loan' ? Math.max(1, +f.count || 1) : f.kind === 'card' ? 1 : 3, amount = +f.amount;
+    var count = f.kind === 'loan' ? Math.max(1, +f.count || 1) : f.kind === 'card' ? 1 : 3, amount = f.amount == null || f.amount === '' || isNaN(+f.amount) ? null : +f.amount;   /* not typed: unknown, never 0 */
     var periods = [];
     for (var i = 0; i < count; i++) periods.push({ n: i + 1, of: f.kind === 'loan' ? count : null, dueISO: addMonths(f.dueISO, i), amount: amount,
       minimum: f.kind === 'card' && f.minimum != null && f.minimum !== '' ? +f.minimum : null, paid: false });

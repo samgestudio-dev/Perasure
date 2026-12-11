@@ -106,6 +106,20 @@
       kids.length ? h('div', { className: 'ps-bday__rows' }, kids) : h('p', { className: 'ps-bday__none ps-t-body-md' }, p.empty || 'Nothing due this day'));
   };
 
+  /* ReviewSteps: where something we check by hand stands — three steps down a line: sent, in review (with how long it takes), done. A done
+     step has a tick, the current one a ring, the next ones a grey dot. step (0 sent · 1 in review · 2 done) · items [{ title, sub }] (default:
+     a bill's: Sent · In review, usually within 2–12 hours · On your calendar) */
+  var STEPS = [{ title: 'Sent', sub: 'We’ve got your files' }, { title: 'In review', sub: 'Usually within 2–12 hours' }, { title: 'On your calendar', sub: 'We’ll let you know in the app and by SMS' }];
+  PS.ReviewSteps = function ReviewSteps(p) {
+    var items = p.items || STEPS, at = p.step == null ? 1 : p.step;
+    return h('ol', { className: 'ps-rsteps' }, items.map(function (it, i) {
+      var st = i < at || at >= items.length - 1 && i === at ? 'done' : i === at ? 'now' : 'next';
+      return h('li', { key: i, className: 'ps-rsteps__step is-' + st, 'aria-current': st === 'now' ? 'step' : undefined },
+        h('span', { className: 'ps-rsteps__mark', 'aria-hidden': true }, st === 'done' ? h(PS.Icon, { name: 'check', size: 8, color: 'inverse' }) : null),
+        h('span', { className: 'ps-rsteps__text' }, h('span', { className: 'ps-t-label-md' }, it.title), it.sub ? h('span', { className: 'ps-t-caption-sm ps-c-tertiary' }, it.sub) : null));
+    }));
+  };
+
   /* BillsPromo: what the Bills tab gives someone who hasn't added a bill yet (an Express user): a blurred month as a preview, three things they
      get, and two ways in. preview (a PS.BillsCalendar's props for the blurred month) · onUpload · onManual */
   var PERKS = [['calendar', 'Every bill on one calendar', 'Your PeraSure payments and the bills from other apps and cards, side by side.'],

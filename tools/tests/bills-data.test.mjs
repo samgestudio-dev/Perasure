@@ -90,3 +90,11 @@ test('expand: instalments keep the day, clip month ends; utility makes 3 months'
   assert.equal(BD.expand({ platform: 'PLDT', kind: 'utility', amount: 1699, dueISO: '2026-12-05' }).periods.length, 3);
   assert.equal(BD.expand({ platform: 'BDO', kind: 'card', amount: 5000, dueISO: '2026-12-01' }).periods[0].minimum, null);
 });
+
+test('expand: a bill typed in without an amount keeps it unknown (null), never 0', () => {
+  const { BD } = load(['prototypes/app/bills-data.js']);
+  const s = BD.expand({ platform: 'Converge', kind: 'utility', amount: null, dueISO: '2026-12-05' });
+  assert.deepEqual(plain(s.periods.map(p => p.amount)), [null, null, null]);
+  const occ = BD.occurrences([s]);
+  assert.equal(BD.summary(occ, 2026, 11).due, 0);
+});
