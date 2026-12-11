@@ -90,12 +90,13 @@
         h('div', { className: 'app-stack-8 app-bills__empty' }, h(PS.Button, { block: true, onClick: upload }, 'Upload a bill'), h(PS.Button, { block: true, variant: 'text', onClick: manual }, 'Add one by hand'))));
     }
 
-    /* a tool with three views (owner, 2026-12-11; Monzo Trends' tabs): List · Calendar · Insights, as pills under the header (the Credit history ones) */
-    var tabs = h('div', { className: 'app-ptabs' }, h(PS.Tabs, { id: 'app-bills', split: true, chip: true, fade: true, value: view, onChange: function (x) { APP.set({ billsView: x }); },
-      items: [{ id: 'list', label: 'List' }, { id: 'calendar', label: 'Calendar' }, { id: 'insights', label: 'Insights' }] }));
-    var tcol = Object.assign({}, col, { colTop: 160, top: Object.assign({}, head, { extraHeight: 44, extra: tabs }) });
-    if (view === 'calendar') return h(PS.Screen, Object.assign({}, tcol, { colBottom: cal.room, overlay: cal.sheet }), cal.body);
-    if (view === 'insights') return h(PS.Screen, tcol, h(Insights, { occ: occ }));
+    /* a tool with three views (owner, 2026-12-11; Monzo Trends): List · Calendar · Insights as small tabs (PS.ViewTabs) at the top of the
+       content — they scroll with the page, not part of the header */
+    var tabs = h(PS.ViewTabs, { key: 'tabs', id: 'app-bills', value: view, onChange: function (x) { APP.set({ billsView: x }); },
+      items: [{ id: 'list', label: 'List', icon: 'list' }, { id: 'calendar', label: 'Calendar', icon: 'calendar' }, { id: 'insights', label: 'Insights', icon: 'chart-bars' }] });
+    var withTabs = function (body) { return h('div', { className: 'app-stack-12' }, tabs, body); };
+    if (view === 'calendar') return h(PS.Screen, Object.assign({}, col, { colBottom: cal.room, overlay: cal.sheet }), withTabs(cal.body));
+    if (view === 'insights') return h(PS.Screen, col, withTabs(h(Insights, { occ: occ })));
 
     /* List (Monzo's "Scheduled" page): the PeraSure loan, every bill by its next payment (overdue first), then Add a bill */
     var next = BD.nextPeraSure(occ);
@@ -106,10 +107,10 @@
       .sort(function (a, b) { var la = BD.status(a).key === 'overdue', lb = BD.status(b).key === 'overdue'; return la !== lb ? (la ? -1 : 1) : a.dueISO < b.dueISO ? -1 : 1; });
     var list = mine.length ? group('list', 'Bills and loan apps', mine.map(function (o) { return h(PS.BillItem, itemProps(o)); })) : null;
     /* the Payment tab's rhythm: 12 between the cards up top, 20 between groups, 8 under a label */
-    return h(PS.Screen, tcol, h('div', { className: 'app-stack-20' }, repay, pending, loan, list,
+    return h(PS.Screen, col, withTabs(h('div', { className: 'app-stack-20' }, repay, pending, loan, list,
       h('div', { key: 'end', className: 'app-stack-8' },
         h(PS.Button, { key: 'add', block: true, onClick: add }, 'Add a bill'),
-        h(PS.Button, { key: 'paid', variant: 'text', block: true, onClick: function () { APP.go('paid-bills'); } }, 'See paid bills'))));
+        h(PS.Button, { key: 'paid', variant: 'text', block: true, onClick: function () { APP.go('paid-bills'); } }, 'See paid bills')))));
   };
 
   /* ---- the Calendar tab (Monzo's bills calendar): the month with each day's logo and total, the picked day's bills in a sheet docked above the
@@ -140,7 +141,7 @@
     var groups = {}, more = [];   /* open, the sheet lists the later days of that month only, never earlier ones (owner, 2026-12-11) */
     occ.forEach(function (o) { if (o.dueISO > shown && o.dueISO.slice(0, 7) === shown.slice(0, 7)) (groups[o.dueISO] = groups[o.dueISO] || []).push(o); });
     Object.keys(groups).sort().forEach(function (d) { more.push({ title: APP.fullDay(d), items: groups[d].map(function (o) { return h(PS.BillItem, itemProps(o)); }) }); });
-    var sheet = h(PS.BillsSheet, { nav: true, top: 160, title: APP.fullDay(shown), more: more, open: os[0], onOpen: os[1], onPeek: function (x) { if (Math.abs(x - pk[0]) > 1) pk[1](x); } },
+    var sheet = h(PS.BillsSheet, { nav: true, title: APP.fullDay(shown), more: more, open: os[0], onOpen: os[1], onPeek: function (x) { if (Math.abs(x - pk[0]) > 1) pk[1](x); } },
       day.map(function (o) { return h(PS.BillItem, itemProps(o)); }));
     var body = r ? h(PS.Card, null, h(PS.BillsMonth, { month: { y: v.y, m: v.m }, days: days, selected: v.sel, today: BD.TODAY, min: r.min, max: r.max,
       onSelect: function (d) { var p = BD.parts(d); set({ sel: d, y: p.y, m: p.m }); }, onMonth: function (mo) { set({ y: mo.y, m: mo.m }); } })) : null;

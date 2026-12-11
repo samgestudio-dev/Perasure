@@ -391,3 +391,5 @@ repay (the repayment pressure) the way Monzo shows a balance. Approved plan (own
 - **Approaches weighed:** the calendar staying its own page with Insights as another page (rejected: three places again); tabs with
   the charts drawn by a library (rejected: no chart library in `vendor/`, and the two charts are small enough to draw in SVG).
 - **Left to the builder:** the chart's exact look within tokens (`--border-accent-emphasis` line, `--bg-accent-muted` bars).
+- **Follow-up (owner, same day):** the tabs are a new small component (`ViewTabs`, Monzo's icon pills) that scrolls with the page,
+  not part of the header; the picked Year bar has a brand-green ring.

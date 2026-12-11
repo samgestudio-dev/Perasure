@@ -111,14 +111,15 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
 - **The calendar follows Apple Calendar** (owner, over UI UX Pro Max): month grid, Today and ‹ ›, sideways swipe, up to 3 dots under a day,
   the selected day on a circle; the day's bills under it. List view: overdue first, then the month's dates.
 - **Branch `feat/bills-monzo` copies Monzo's bills flow instead** (owner, 2026-12-11; Mobbin: Monzo iOS "Activity (calendar view)",
-  "Adding a repeating payment", Trends): the Bills tab is a tool with three tabs under its header (owner, 2026-12-11: Monzo Trends' tabs;
-  `PS.Tabs` split chip, as Credit history; `S.billsView` = `list` | `calendar` | `insights`; no tabs on the promo or the empty page).
+  "Adding a repeating payment", Trends): the Bills tab is a tool with three views (owner, 2026-12-11: Monzo Trends' tabs): small `PS.ViewTabs` (icon + label, a white
+  pill on the picked one) at the top of the content, scrolling with the page (not in the header); `S.billsView` = `list` | `calendar` |
+  `insights`; no tabs on the promo or the empty page.
   **List** is Monzo's Scheduled list (the PeraSure loan, every bill by its next payment, Add a bill, See paid bills). **Calendar** (`useCalendar`
-  in `screens-bills.js`; there is no `bills-calendar` page any more) is `BillsMonth` with each day's logo and total and `BillsSheet` (`nav`,
-  `top: 160`) for the picked day, a floating card docked above the tab bar on a light, low fade: drag the bar up for the later days of the month,
-  down to dock; an empty day shows the next payment still to pay. **Insights** is Monzo Trends' Balance for repayments: Month | Year
+  in `screens-bills.js`; there is no `bills-calendar` page any more) is `BillsMonth` with each day's logo and total and `BillsSheet` (`nav`)
+  for the picked day, a floating card docked above the tab bar on a light, low fade: drag the bar up for the later days of the month,
+  down to dock (open, it covers the tabs); an empty day shows the next payment still to pay. **Insights** is Monzo Trends' Balance for repayments: Month | Year
   (`Segmented`); Month is `BillsTrend` (what's left to repay each day, `BD.trend`: solid to today, the estimate dashed after, an overdue
-  payment stays; touch a day to read it), Year is `BillsYear` (bars per month, paid in green, `BD.year`); then a BREAKDOWN card (due, paid,
+  payment stays; touch a day to read it), Year is `BillsYear` (bars per month, paid in green, `BD.year`; the picked bar has a brand-green ring); then a BREAKDOWN card (due, paid,
   coming up, overdue in red (`KV` tone negative), heaviest week / month) and links to the List tab and paid bills. A bill typed in lands on the
   Calendar tab on its day; bills show their real logo when `PS.billLogo` knows the lender, wallet or bank (GCash, Shopee, Maya, the bank cards, Meralco: `assets/logos/bill-meralco.png` from meralco.com.ph),
   else a coloured letter tile; Add a bill is Monzo's "Add a payment" (`BillsHero` + `BillsOptions`); a utility added by hand

@@ -270,7 +270,7 @@
       n ? h('div', { className: 'ps-btrend__x ps-t-caption-xs ps-c-tertiary' }, h('span', null, d3(days[0].iso)), h('span', null, d3(end.iso))) : null);
   };
   /* BillsYear: each month's repayments as a bar — the part paid in green, the rest light green — so the heavy months stand out. Today's month
-     has a bold label; tap a bar to read that month in the head (tap the head to go back).
+     has a bold label; tap a bar to read that month in the head (a brand-green ring marks it; tap the head to go back).
      months [{ y, m, due, paid }] (BD.year) · current { y, m } · sel (index | null) · onSelect(index | null) · title · sub · value · caption (the head with nothing picked) */
   PS.BillsYear = function BillsYear(p) {
     var ms = p.months || [], top = Math.max.apply(null, [1].concat(ms.map(function (x) { return x.due; }))), sel = p.sel != null ? ms[p.sel] : null;

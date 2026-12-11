@@ -103,6 +103,18 @@
         h('span', null, it.label + (it.count != null ? ' (' + it.count + ')' : '')));   // the count is part of the label, no badge (owner, 2026-11-23)
     }));
   };
+  /* ViewTabs: small pill tabs with an icon, as Monzo Trends' Balance · Spending · Target (owner, 2026-12-11: Bills' List · Calendar · Insights).
+     They sit at the top of the page content and scroll with it. The picked one is on a white pill that glides to it; the others have no
+     background. items [{ id, label, icon }] · value · onChange(id) · id (pill layout id) */
+  PS.ViewTabs = function ViewTabs(p) {
+    return h('div', { className: 'ps-vtabs', role: 'tablist' }, p.items.map(function (it) {
+      var on = it.id === p.value;
+      return h(m.button, Object.assign({ key: it.id, type: 'button', role: 'tab', 'aria-selected': on, className: PS.cx('ps-vtabs__tab ps-t-label-sm', on && 'is-on'),
+        onClick: function () { if (!on && p.onChange) p.onChange(it.id); } }, PS.press()),
+        on ? h(m.span, { layoutId: (p.id || 'ps-vtabs') + '-pill', className: 'ps-vtabs__pill', transition: MT.SPRING }) : null,
+        it.icon ? h(PS.Icon, { name: it.icon, size: 14 }) : null, h('span', null, it.label));
+    }));
+  };
   /* Crossfade: content that is replaced (a tab's list) — the old leaves on LEAVE, the new comes in on ENTER, rising MT.Y.block
      k · className · style · rise: the new content comes in piece by piece instead (its children rise one after another, PS.Rise) */
   PS.Crossfade = function Crossfade(p) {
