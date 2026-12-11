@@ -92,7 +92,7 @@
 
     /* a tool with three views (owner, 2026-12-11; Monzo Trends): List · Calendar · Insights as small tabs (PS.ViewTabs) at the top of the
        content — they scroll with the page, not part of the header */
-    var tabs = h(PS.ViewTabs, { key: 'tabs', id: 'app-bills', value: view, onChange: function (x) { APP.set({ billsView: x }); },
+    var tabs = h(PS.ViewTabs, { key: 'tabs', id: 'app-bills', fill: true, value: view, onChange: function (x) { APP.set({ billsView: x }); },
       items: [{ id: 'list', label: 'List', icon: 'list' }, { id: 'calendar', label: 'Calendar', icon: 'calendar' }, { id: 'insights', label: 'Insights', icon: 'chart-bars' }] });
     var withTabs = function (body) { return h('div', { className: 'app-stack-12' }, tabs, body); };
     if (view === 'calendar') return h(PS.Screen, Object.assign({}, col, { colBottom: cal.room, overlay: cal.sheet }), withTabs(cal.body));

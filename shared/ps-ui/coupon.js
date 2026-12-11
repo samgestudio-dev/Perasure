@@ -105,9 +105,9 @@
   };
   /* ViewTabs: small pill tabs with an icon, as Monzo Trends' Balance · Spending · Target (owner, 2026-12-11: Bills' List · Calendar · Insights).
      They sit at the top of the page content and scroll with it. The picked one is on a white pill that glides to it; the others have no
-     background. items [{ id, label, icon }] · value · onChange(id) · id (pill layout id) */
+     background. items [{ id, label, icon }] · value · onChange(id) · id (pill layout id) · fill: the tabs share the row in equal widths (Bills) */
   PS.ViewTabs = function ViewTabs(p) {
-    return h('div', { className: 'ps-vtabs', role: 'tablist' }, p.items.map(function (it) {
+    return h('div', { className: PS.cx('ps-vtabs', p.fill && 'ps-vtabs--fill'), role: 'tablist' }, p.items.map(function (it) {
       var on = it.id === p.value;
       return h(m.button, Object.assign({ key: it.id, type: 'button', role: 'tab', 'aria-selected': on, className: PS.cx('ps-vtabs__tab ps-t-label-sm', on && 'is-on'),
         onClick: function () { if (!on && p.onChange) p.onChange(it.id); } }, PS.press()),
