@@ -122,18 +122,18 @@
     /* the sheet's day: the picked one, or — when nothing is due on it — the day of the next payment still to pay (from the picked day, never
        before today); no "None scheduled" (owner, 2026-12-11) */
     var byKind = function (a, b) { return (b.kind === 'perasure') - (a.kind === 'perasure'); };
-    var day = BD.onDay(occ, v.sel).slice().sort(byKind), shown = v.sel, note = null;
+    var day = BD.onDay(occ, v.sel).slice().sort(byKind), shown = v.sel;
     if (!day.length) {
       var from = v.sel > BD.TODAY ? v.sel : BD.TODAY;
       var nx = occ.filter(function (o) { return !o.paid && o.dueISO >= from; }).sort(function (a, b) { return a.dueISO < b.dueISO ? -1 : 1; })[0];
-      if (nx) { shown = nx.dueISO; day = BD.onDay(occ, shown).slice().sort(byKind); var sp = BD.parts(v.sel); note = 'Nothing due on ' + DAYS[new Date(Date.UTC(sp.y, sp.m, sp.d)).getUTCDay()] + ', ' + MON[sp.m] + ' ' + sp.d + '. Next payment:'; }
+      if (nx) { shown = nx.dueISO; day = BD.onDay(occ, shown).slice().sort(byKind); }   /* no note over it (owner, 2026-12-11): its own date says it */
     }
     var os = R.useState(false), pk = R.useState(160);   /* the docked sheet: expanded? · its docked height (the page keeps that much room) */
     R.useEffect(function () { os[1](false); }, [v.sel]);   /* another day: the sheet docks again */
     var groups = {}, more = [];   /* open, the sheet lists the month's other days too */
     inMonth.forEach(function (o) { if (o.dueISO !== shown) (groups[o.dueISO] = groups[o.dueISO] || []).push(o); });
     Object.keys(groups).sort().forEach(function (d) { more.push({ title: APP.fullDay(d), items: groups[d].map(function (o) { return h(PS.BillItem, itemProps(o, o.pinned ? function () { payPeraSure(o); } : null)); }) }); });
-    var sheet = h(PS.BillsSheet, { title: APP.fullDay(shown), note: note, more: more, open: os[0], onOpen: os[1], onPeek: function (x) { if (Math.abs(x - pk[0]) > 1) pk[1](x); } },
+    var sheet = h(PS.BillsSheet, { title: APP.fullDay(shown), more: more, open: os[0], onOpen: os[1], onPeek: function (x) { if (Math.abs(x - pk[0]) > 1) pk[1](x); } },
       day.map(function (o) { return h(PS.BillItem, itemProps(o, o.pinned ? function () { payPeraSure(o); } : null)); }));
     return h(APP.Page, { title: 'Calendar', colBottom: Math.round(pk[0]) + 24, overlay: sheet, right: h(PS.Glass, { icon: 'add', iconSize: 18, label: 'Add a bill', onClick: add }) },
       h('div', { className: 'app-stack-12' },

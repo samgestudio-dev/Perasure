@@ -114,7 +114,7 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   "Adding a repeating payment"): the Bills tab is Monzo's Scheduled list (View calendar, the PeraSure loan, every bill by its next payment,
   See paid bills, Add a bill); the calendar is its own page `bills-calendar` (`BillsStats` cards, `BillsMonth` with each day's logo and total,
   `BillsSheet` for the picked day, a floating card near the bottom (gaps left, right and below) on a dark fade: drag the bar up for the whole month, down to dock; no "None scheduled":
-  an empty day shows the next payment still to pay, under "Nothing due on …"; the fade is light and low; + to add); bills show their real logo when `PS.billLogo` knows the lender, wallet or bank (GCash, Shopee, Maya, the bank cards, Meralco: `assets/logos/bill-meralco.png` from meralco.com.ph),
+  an empty day shows the next payment still to pay (no note over it); the fade is light and low; + to add); bills show their real logo when `PS.billLogo` knows the lender, wallet or bank (GCash, Shopee, Maya, the bank cards, Meralco: `assets/logos/bill-meralco.png` from meralco.com.ph),
   else a coloured letter tile; Add a bill is Monzo's "Add a payment" (`BillsHero` + `BillsOptions`); a utility added by hand
   asks "How often does this bill repeat?" (`bill-repeat`: Every month = 3 payments, Just once = 1, `BD.expand({ once })`) and lands on the
   calendar on its day. Tapping a bill (list or calendar) opens its own page `bill-detail`, Monzo's "Payment detail" (the date in the

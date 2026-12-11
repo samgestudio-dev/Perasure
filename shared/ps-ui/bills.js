@@ -269,11 +269,11 @@
 
   /* BillsSheet: the picked day under Monzo's calendar, a floating card docked near the bottom of the page (a gap left, right and below). Docked it shows the day and its first bill, on a
      dark fade that sets it off the calendar; drag the bar up (or tap it) and it grows to fill the page under the header with all the day's bills, drag it
-     down to dock it again. There is no empty state: on a day with nothing the page passes the next payment's day, with note ("Nothing due on …")
-     as a small line over its title. With no bill at all it shows nothing. The panel is a shade lighter than the page.
+     down to dock it again. There is no empty state: on a day with nothing the page passes the next payment's day. With no bill at all it
+     shows nothing. The panel is a shade lighter than the page.
      Place it in the page's overlay (APP.Page overlay); the page keeps room for it under its content with onPeek.
      Open, it also lists the month's other days under it (more: one card per day), so the whole month reads as one list.
-     title · note (a small line over the title) · open (expanded) · onOpen(bool) · onPeek(px: the docked height) · children (BillItem) · more [{ title, items: BillItem[] }] */
+     title · open (expanded) · onOpen(bool) · onPeek(px: the docked height) · children (BillItem) · more [{ title, items: BillItem[] }] */
   PS.BillsSheet = function BillsSheet(p) {
     var kids = R.Children.toArray(p.children).filter(Boolean), open = !!p.open;
     var room = R.useRef(null), panel = R.useRef(null), peekEl = R.useRef(null), scroller = R.useRef(null), hv = M.useMotionValue(0), sz = R.useRef({ peek: 0, full: 0 }), drag = R.useRef(null);
@@ -312,7 +312,7 @@
         h('div', { ref: scroller, className: 'ps-bsheet__scroll' },   /* the cards scroll here; the bar above them stays put */
           h('div', { className: 'ps-bsheet__card' },
             h('div', { ref: peekEl, className: 'ps-bsheet__peek' },
-              h('div', { className: 'ps-bsheet__head' }, p.note ? h('p', { className: 'ps-t-caption-sm ps-c-tertiary' }, p.note) : null, h('p', { className: 'ps-bsheet__title ps-t-label-md' }, p.title)),
+              h('p', { className: 'ps-bsheet__title ps-t-label-md' }, p.title),
               kids[0]),
             rest.length ? h('div', { className: 'ps-bsheet__rows' }, rest) : null),
           open && p.more ? p.more.map(function (g) {

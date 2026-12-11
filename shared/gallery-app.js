@@ -54,7 +54,7 @@
     var it = function (k, pl, dot, sub, amt, st) { return h(PS.BillItem, { key: k, platform: pl, dot: dot, sub: sub, amount: amt, status: st || { key: 'later', label: '' }, onClick: noop }); };
     var more = [{ title: 'Sunday, November 8', items: [it('g', 'GLoan', 2, '4 of 6 · Nov 8', 2100, { key: 'overdue', label: 'Overdue · 4 days' })] }, { title: 'Sunday, November 15', items: [it('s', 'SPayLater', 3, '2 of 4 · Nov 15', 1240)] }];
     return h('div', { style: { position: 'relative', height: '34rem', borderRadius: '1.5rem', overflow: 'hidden', background: 'var(--bg-page)', '--ps-bsheet-top': '1rem' } },
-      h(PS.BillsSheet, { title: 'Wednesday, November 25', note: any ? null : 'Nothing due on Fri, Nov 13. Next payment:', open: v.o, onOpen: function (o) { set({ o: o }); }, more: more },
+      h(PS.BillsSheet, { title: 'Wednesday, November 25', open: v.o, onOpen: function (o) { set({ o: o }); }, more: more },
         it('b', 'BPI Visa', 1, 'Monthly on the 25th', 8200)));
   }
   var PENALTIES = [['Days 1-3', 'No penalty, but your payment is overdue.'], ['Day 4', '5% of the unpaid principal for each installment.'], ['Every 30 days', 'Another 5% on the principal that’s still unpaid.']];
@@ -436,11 +436,10 @@
           ['Overdue', function () { return h(PS.BillItem, { platform: 'GLoan', dot: 2, sub: '4 of 6 · Nov 8', amount: 2100, status: { key: 'overdue', label: 'Overdue · 4 days' }, onClick: noop }); }],
           ['Paid', function () { return h(PS.BillItem, { platform: 'SPayLater', dot: 3, sub: '1 of 4 · Oct 15', amount: 1240, status: { key: 'paid', label: 'Paid' }, onClick: noop }); }],
           ['Amount not set', function () { return h(PS.BillItem, { platform: 'Atome', dot: 5, sub: '1 of 3 · Nov 13', amount: null, status: { key: 'soon', label: 'Due tomorrow' }, onClick: noop }); }]] },
-      { name: 'BillsSheet', desc: 'The picked day as a floating card near the bottom of Monzo’s calendar (a gap left, right and below), on a dark fade; a shade lighter than the page. It grows as you drag. Drag the bar up (or tap it) and it fills the page with that day and the month’s other days; drag it down to dock it. No empty state: a day with nothing shows the next payment, with a small line over its title.',
-        props: 'title · note · open · onOpen(bool) · onPeek(px) · children (BillItem) · more [{ title, items }]',
+      { name: 'BillsSheet', desc: 'The picked day as a floating card near the bottom of Monzo’s calendar (a gap left, right and below), on a dark fade; a shade lighter than the page. It grows as you drag. Drag the bar up (or tap it) and it fills the page with that day and the month’s other days; drag it down to dock it. No empty state: a day with nothing shows the next payment’s day.',
+        props: 'title · open · onOpen(bool) · onPeek(px) · children (BillItem) · more [{ title, items }]',
         states: [['Docked · one bill', live({ o: false }, function (v, set) { return sheetBox(v, set, true); })],
-          ['Open · the whole month', live({ o: true }, function (v, set) { return sheetBox(v, set, true); })],
-          ['Empty day · next payment', live({ o: false }, function (v, set) { return sheetBox(v, set, false); })]] },
+          ['Open · the whole month', live({ o: true }, function (v, set) { return sheetBox(v, set, true); })]] },
       { name: 'BillsOptions', desc: 'Monzo’s card of ways in, in PeraSure’s spacing: a Card (16 in) whose rows are BillsNudge’s green tile, a title, a line under it and a chevron, 16 and a line between rows (the Add a bill page).',
         props: 'items [{ icon, title, sub, onClick }]',
         states: [['Two ways in', function () { return h(PS.BillsOptions, { items: [{ icon: 'upload', title: 'Upload a bill', sub: 'A statement or a screenshot. It can count toward Plus.', onClick: noop }, { icon: 'edit', title: 'Add one by hand', sub: 'Type in the app, the amount and the due date', onClick: noop }] }); }],
