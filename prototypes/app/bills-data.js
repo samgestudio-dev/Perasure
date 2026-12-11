@@ -102,11 +102,12 @@ window.BD = (function () {
     });
     return order.sort(function (a, b) { return b.due - a.due; });
   }
-  /* the months that can be shown: the first payment's to the last one's */
-  function range(occs) {
-    if (!occs || !occs.length) return null;
-    var lo = occs[0].dueISO, hi = occs[0].dueISO;
-    occs.forEach(function (o) { if (o.dueISO < lo) lo = o.dueISO; if (o.dueISO > hi) hi = o.dueISO; });
+  /* the months that can be shown: the first payment's to the last one's, and today's month when today is given (Today must land inside) */
+  function range(occs, today) {
+    var all = (occs || []).map(function (o) { return o.dueISO; }).concat(today ? [today] : []);
+    if (!all.length) return null;
+    var lo = all[0], hi = all[0];
+    all.forEach(function (d) { if (d < lo) lo = d; if (d > hi) hi = d; });
     var a = parts(lo), b = parts(hi);
     return { min: { y: a.y, m: a.m }, max: { y: b.y, m: b.m } };
   }
@@ -144,14 +145,16 @@ window.BD = (function () {
 
   /* a bill typed in by hand → a series: a loan app's instalments month by month, a card's one statement, a monthly bill for 3 months */
   var seq = 0;
-  function expand(f, taken) {
+  /* keep: the bill being edited — the new one keeps its id (so marks as paid and reminders stay), its dot and its paid payments */
+  function expand(f, taken, keep) {
     var used = taken || [1, 2, 3, 4], dot = 5;
     for (var k = 1; k <= 5; k++) if (used.indexOf(k) < 0) { dot = k; break; }
     var count = f.kind === 'loan' ? Math.max(1, +f.count || 1) : f.kind === 'card' ? 1 : 3, amount = f.amount == null || f.amount === '' || isNaN(+f.amount) ? null : +f.amount;   /* not typed: unknown, never 0 */
     var periods = [];
     for (var i = 0; i < count; i++) periods.push({ n: i + 1, of: f.kind === 'loan' ? count : null, dueISO: addMonths(f.dueISO, i), amount: amount,
       minimum: f.kind === 'card' && f.minimum != null && f.minimum !== '' ? +f.minimum : null, paid: false });
-    return { id: 'm' + (++seq) + '-' + String(f.platform).toLowerCase().replace(/[^a-z0-9]+/g, ''), platform: f.platform, kind: f.kind, source: 'manual', dot: dot, periods: periods };
+    if (keep) { periods.forEach(function (p) { var o = keep.periods[p.n - 1]; if (o && o.paid) p.paid = true; }); dot = keep.dot; }
+    return { id: keep ? keep.id : 'm' + (++seq) + '-' + String(f.platform).toLowerCase().replace(/[^a-z0-9]+/g, ''), platform: f.platform, kind: f.kind, source: 'manual', dot: dot, periods: periods };
   }
 
   return { TODAY: TODAY, sample: sample, perasure: perasure, occurrences: occurrences, onDay: onDay, marks: marks, summary: summary, byPlatform: byPlatform,

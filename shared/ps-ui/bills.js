@@ -18,12 +18,12 @@
   /* BillsCalendar: one month, as Apple Calendar's month view — the month and year with Today and ‹ ›, the weekday letters, the days in as many
      rows as the month needs (lines between rows). Today's number is green; the picked day sits on a circle (green on today, navy on any other).
      Under a day, up to three dots: one per platform with a payment that day, the PeraSure loan first. A sideways swipe or ‹ › changes the
-     month; it stops at min and max (the first and the last payment's month).
+     month; it stops at min and max (the first and the last payment's month) — when the month on show is outside them, it can still move back toward them.
      month { y, m } · marks { [day]: dot[] } · selected 'YYYY-MM-DD' · today 'YYYY-MM-DD' · min · max ({ y, m }) · onSelect(iso) · onMonth({ y, m }) */
   PS.BillsCalendar = function BillsCalendar(p) {
     var v = p.month, marks = p.marks || {}, t0 = p.min ? idx(p.min) : -Infinity, t1 = p.max ? idx(p.max) : Infinity, cur = idx(v);
     var td = (p.today || '').split('-'), tm = td.length === 3 ? { y: +td[0], m: +td[1] - 1 } : null;
-    function go(dm) { var t = cur + dm; if (t < t0 || t > t1) return; p.onMonth({ y: Math.floor(t / 12), m: t % 12 }); }
+    function go(dm) { var t = cur + dm; if ((dm < 0 && t < t0) || (dm > 0 && t > t1)) return; p.onMonth({ y: Math.floor(t / 12), m: t % 12 }); }   /* never further out, always back in */
     function today() { if (!tm) return; if (idx(tm) !== cur) p.onMonth(tm); p.onSelect(p.today); }
     var sw = R.useRef(null);
     function swipeStart(e) { sw.current = { x: e.clientX, y: e.clientY }; }

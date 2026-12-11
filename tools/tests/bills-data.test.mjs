@@ -110,3 +110,22 @@ test('dueSoon: unpaid bills from other platforms due today to 7 days ahead, soon
     { id: 'f', kind: 'utility', platform: 'F', dueISO: '2026-11-15', paid: true }];
   assert.deepEqual(plain(BD.dueSoon(occ).map(o => o.id)), ['b', 'a']);
 });
+
+test('range includes today’s month, so Today never lands outside it (review I2)', () => {
+  const { BD } = load(files, { loan: 'active' });
+  const one = BD.occurrences([{ id: 'x', platform: 'X', kind: 'utility', dot: 5, source: 'manual', periods: [{ dueISO: '2027-03-20', amount: 100 }] }]);
+  assert.deepEqual(plain(BD.range(one, '2026-11-12')), { min: { y: 2026, m: 10 }, max: { y: 2027, m: 2 } });
+  assert.deepEqual(plain(BD.range(one)), { min: { y: 2027, m: 2 }, max: { y: 2027, m: 2 } });
+  assert.deepEqual(plain(BD.range([], '2026-11-12')), { min: { y: 2026, m: 10 }, max: { y: 2026, m: 10 } });
+});
+
+test('editing a bill keeps its id, dot and paid payments (review I5)', () => {
+  const { BD } = load(files, { loan: 'active' });
+  const old = BD.expand({ platform: 'Home Credit', kind: 'loan', amount: 1500, dueISO: '2026-10-05', count: 6 }, [1, 2, 3, 4]);
+  old.periods[0].paid = true; old.periods[1].paid = true;
+  const se = BD.expand({ platform: 'Home Credit', kind: 'loan', amount: 1600, dueISO: '2026-10-05', count: 6 }, [1, 2, 3, 4, 5], old);
+  assert.equal(se.id, old.id);
+  assert.equal(se.dot, old.dot);
+  assert.deepEqual(plain(se.periods.map(p => p.paid)), [true, true, false, false, false, false]);
+  assert.equal(se.periods[2].amount, 1600);
+});

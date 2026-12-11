@@ -9,8 +9,9 @@
   /* ---- the bills: the sample ones (Tune → Bills from other platforms), the ones typed in, minus the ones removed, and the PeraSure loan
      being repaid (not for Bills only: they have no loan). Uploads waiting for our check (S.pending) are not here: they show once checked. ---- */
   APP.billSeries = function () {
-    var S = APP.S, list = (String(T.bills) === 'none' || S.fresh ? [] : BD.sample()).concat(S.added || []);   /* fresh: just signed up on the choice page, no bills yet */
-    if (S.mode !== 'bills') list.push(BD.perasure(CS.current));
+    var S = APP.S, added = S.added || [], ids = added.map(function (x) { return x.id; });
+    var list = (String(T.bills) === 'none' || S.fresh ? [] : BD.sample()).filter(function (x) { return ids.indexOf(x.id) < 0; }).concat(added);   /* fresh: just signed up on the choice page, no bills yet; a sample bill edited is replaced by its edit (same id) */
+    if (S.mode !== 'bills' && S.repay) list.push(BD.perasure(CS.current));   /* only a loan being repaid (not one in review or failed) */
     return list.filter(function (s) { return s && (S.removed || []).indexOf(s.id) < 0; });
   };
   APP.billOccs = function () { return BD.occurrences(APP.billSeries(), APP.S.paid); };
@@ -58,11 +59,13 @@
     var col = { colBottom: 120, className: 'app-bills', top: head, scrollRef: billsScroll };
     /* version B: the loan is repaid here, at the top (APP.RepayList, the Payment tab's list); the pinned "next payment" row goes */
     var repayHere = !APP.hasTab('payment') && S.mode !== 'bills' && S.repay && AD.dues.length;
+    var repay = repayHere ? h('div', { key: 'repay', className: 'app-stack-8' }, h(PS.SectionLabel, null, 'YOUR PERASURE LOAN'), h(APP.RepayList)) : null;
 
     /* Express (or Plus) with nothing from other platforms yet: what Bills gives them (owner) */
     if (S.mode !== 'bills' && !outside.length && !S.pending.length) {
       var sample = BD.occurrences(BD.sample());
-      return h(PS.Screen, col, h(PS.BillsPromo, { preview: { month: { y: t.y, m: t.m }, marks: BD.marks(sample, t.y, t.m), selected: BD.TODAY, today: BD.TODAY }, onUpload: upload, onManual: manual }));
+      var promo = h(PS.BillsPromo, { key: 'promo', preview: { month: { y: t.y, m: t.m }, marks: BD.marks(sample, t.y, t.m), selected: BD.TODAY, today: BD.TODAY }, onUpload: upload, onManual: manual });
+      return h(PS.Screen, col, repay ? h('div', { className: 'app-stack-12' }, repay, promo) : promo);   /* version B: Bills is the only place to repay, so the loan stays on top */
     }
     /* Bills only with no bill yet */
     if (S.mode === 'bills' && !occ.length && !S.pending.length) {
@@ -70,7 +73,7 @@
         h('div', { className: 'app-stack-8 app-bills__empty' }, h(PS.Button, { block: true, onClick: upload }, 'Upload a bill'), h(PS.Button, { block: true, variant: 'text', onClick: manual }, 'Add one by hand'))));
     }
 
-    var r = BD.range(occ) || { min: { y: t.y, m: t.m }, max: { y: t.y, m: t.m } }, sum = BD.summary(occ, v.y, v.m);
+    var r = BD.range(occ, BD.TODAY), sum = BD.summary(occ, v.y, v.m);
     var pending = S.pending.length ? h(PS.Strip, { key: 'rev', icon: 'clock', title: S.pending.length + (S.pending.length === 1 ? ' bill' : ' bills') + ' in review', sub: 'Usually within 2–12 hours', chevron: true,
       onClick: function () { if (APP.screens['bills-review']) APP.go('bills-review'); else soon('The review list'); } }) : null;
     var summary = h(PS.Card, { key: 'sum', as: m.button, type: 'button', className: 'app-bills__sum', 'aria-label': 'See ' + MONTHS[v.m] + ' by platform', onClick: function () { APP.open('bills-month', { y: v.y, m: v.m }); } },
@@ -79,7 +82,7 @@
 
     var body;
     if (v.view === 'calendar') {
-      var next = BD.nextPeraSure(occ), day = BD.onDay(occ, v.sel).filter(function (o) { return !next || o.id !== next.id; });
+      var next = BD.nextPeraSure(occ), day = BD.onDay(occ, v.sel).filter(function (o) { return repayHere || !next || o.id !== next.id; });   /* the next payment has its own card (not in version B) */
       body = [
         h(PS.Card, { key: 'cal' }, h(PS.BillsCalendar, { month: { y: v.y, m: v.m }, marks: BD.marks(occ, v.y, v.m), selected: v.sel, today: BD.TODAY, min: r.min, max: r.max,
           onSelect: function (d) { var p = BD.parts(d); set({ sel: d, y: p.y, m: p.m }); }, onMonth: function (mo) { set({ y: mo.y, m: mo.m }); } })),
@@ -100,7 +103,6 @@
           : late.length ? null : h(PS.BillsDay, { empty: 'Nothing due this month' })),
         h(PS.Button, { key: 'paid', variant: 'text', block: true, onClick: function () { APP.go('paid-bills'); } }, 'See paid bills')];
     }
-    var repay = repayHere ? h('div', { key: 'repay', className: 'app-stack-8' }, h(PS.SectionLabel, null, 'YOUR PERASURE LOAN'), h(APP.RepayList)) : null;
     return h(PS.Screen, col, h('div', { className: 'app-stack-12' }, repay, pending, summary, toggle, body));
   };
 
@@ -166,7 +168,7 @@
     return h(PS.Screen, { secondary: true, colBottom: 48, top: { right: [APP.tune(), h(PS.Glass, { key: 'skip', round: false, onClick: express }, 'Skip')] } },
       h(APP.Head, { title: 'How do you want to start?', body: 'You choose this once. With Express, you can still add a bill later to move to Plus.' }),
       h(PS.ProductChoice, { onExpress: express,
-        onPlus: function () { APP.set({ mode: 'plus', plus: 'none', path: 'plus', fresh: true }); APP.home('home', 1); APP.apply(); },
+        onPlus: function () { APP.set({ mode: 'plus', plus: 'none', path: 'plus', fresh: true }); APP.apply(); },   /* the application opens over this page: Back returns here to pick again (spec §9) */
         onBillsOnly: function () { APP.set({ mode: 'bills', fresh: true }); APP.home('bills', 1); } }));
   });
 
@@ -187,7 +189,7 @@
     var S = APP.use(), editing = p.params && p.params.seriesId ? APP.billSeries().filter(function (x) { return x.id === p.params.seriesId; })[0] : null;
     var first = editing && editing.periods[0], f0 = editing ? { platform: editing.platform, type: TYPEOF[editing.kind] || 'Other', amount: first.amount == null ? '' : String(first.amount),
       minimum: first.minimum == null ? '' : String(first.minimum), due: BD.parts(first.dueISO), count: String(editing.periods.length) } : { platform: '', type: '', amount: '', minimum: '', due: null, count: '' };
-    var st = R.useState(f0), f = st[0], sh = R.useState(false), shown = sh[0], rs = R.useState({ d3: true, d1: true, d0: true }), rem = rs[0];
+    var st = R.useState(f0), f = st[0], sh = R.useState(false), shown = sh[0], rs = R.useState(function () { return editing ? APP.reminders(editing.id) : { d3: true, d1: true, d0: true }; }), rem = rs[0];
     function set(k, v) { st[1](function (o) { var n = Object.assign({}, o); n[k] = v; return n; }); }
     var kind = KINDOF[f.type], dirty = JSON.stringify(f) !== JSON.stringify(f0);
     var errs = { platform: !f.platform.trim() ? 'Enter the app, card or company' : null, type: !f.type ? 'Choose a type' : null, due: !f.due ? 'Choose the due date' : null,
@@ -197,9 +199,8 @@
     function save() {
       if (Object.keys(errs).some(function (k) { return errs[k]; })) { sh[1](true); APP.say('Check the highlighted fields.'); return; }
       var due = BD.iso(f.due.y, f.due.m, f.due.d), taken = APP.billSeries().filter(function (x) { return !editing || x.id !== editing.id; }).map(function (x) { return x.dot; });
-      var se = BD.expand({ platform: f.platform.trim(), kind: kind, amount: num(f.amount), minimum: kind === 'card' ? num(f.minimum) : null, dueISO: due, count: kind === 'loan' ? num(f.count) : null }, taken);
-      var added = (S.added || []).filter(function (x) { return !editing || x.id !== editing.id; }).concat([se]), removed = S.removed || [];
-      if (editing && !(S.added || []).some(function (x) { return x.id === editing.id; })) removed = removed.concat([editing.id]);   /* a sample bill edited: the new one replaces it */
+      var se = BD.expand({ platform: f.platform.trim(), kind: kind, amount: num(f.amount), minimum: kind === 'card' ? num(f.minimum) : null, dueISO: due, count: kind === 'loan' ? num(f.count) : null }, taken, editing);
+      var added = (S.added || []).filter(function (x) { return !editing || x.id !== editing.id; }).concat([se]), removed = S.removed || [];   /* an edit keeps the id: it replaces the bill (a sample one too) */
       var r = Object.assign({}, S.reminders); r[se.id] = rem;
       APP.set({ added: added, removed: removed, reminders: r, billsFocus: due, tab: 'bills' });
       APP.back();
