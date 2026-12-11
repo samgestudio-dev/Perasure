@@ -351,7 +351,8 @@
      down to dock it again. There is no empty state: on a day with nothing the page passes the next payment's day. With no bill at all it
      shows nothing. The panel is a shade lighter than the page.
      Place it in the page's overlay (APP.Page overlay); the page keeps room for it under its content with onPeek.
-     Open, it also lists the days after it in that month (more: one card per day; the page passes only later days).
+     Open, it also lists the days after it in that month (more: one card per day; the page passes only later days). Those cards are always there
+     under the clip and fade in (rising 10 px) with the drag's progress, so they follow the finger and closing runs it backwards.
      title · open (expanded) · onOpen(bool) · onPeek(px: the docked height) · children (BillItem) · more [{ title, items: BillItem[] }]
      · nav: on a tab page — it docks (and grows) above the app's tab bar · top (px): the header's height when it isn't 116 (tabs under it), so it
      grows to just under them */
@@ -382,6 +383,10 @@
       set(open ? !(dy > 72 || v > 0.5) : (dy < -48 || v < -0.5));
     }
     function key(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(!open); } }
+    /* the later days stay in place under the clip and come in with the drag (Apple Maps): 0 docked → 1 open, from the panel's own height, so a
+       half-way drag shows them half-way, they follow the finger and the spring, and closing plays the same thing backwards */
+    var prog = M.useTransform(hv, function (v) { var s = sz.current, d = s.full - s.peek; return d > 1 ? Math.max(0, Math.min(1, (v - s.peek) / d)) : 0; });
+    var moreO = M.useTransform(prog, [0.2, 0.9], [0, 1]), moreY = M.useTransform(prog, [0, 1], [MT.Y.block, 0]);
     var rest = kids.slice(1);
     if (!kids.length) return null;   /* no bill at all: no sheet */
     return h('div', { className: PS.cx('ps-bsheet', p.nav && 'ps-bsheet--nav'), style: p.top ? { '--ps-top-h': PS.y(p.top) } : null },
@@ -396,8 +401,8 @@
               h('p', { className: 'ps-bsheet__title ps-t-label-md' }, p.title),
               kids[0]),
             rest.length ? h('div', { className: 'ps-bsheet__rows' }, rest) : null),
-          open && p.more ? p.more.map(function (g) {
-            return h('div', { key: g.title, className: 'ps-bsheet__card' }, h('div', { className: 'ps-bsheet__peek' }, h('p', { className: 'ps-bsheet__title ps-t-label-md' }, g.title), g.items[0]),
+          p.more ? p.more.map(function (g) {   /* always here (clipped when docked), so nothing pops in or out */
+            return h(m.div, { key: g.title, className: 'ps-bsheet__card', style: { opacity: moreO, y: moreY }, 'aria-hidden': open ? undefined : true }, h('div', { className: 'ps-bsheet__peek' }, h('p', { className: 'ps-bsheet__title ps-t-label-md' }, g.title), g.items[0]),
               g.items.length > 1 ? h('div', { className: 'ps-bsheet__rows' }, g.items.slice(1)) : null);
           }) : null)));
   };
