@@ -124,7 +124,7 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   Calendar tab on its day; bills show their real logo when `PS.billLogo` knows the lender, wallet or bank (GCash, Shopee, Maya, the bank cards, Meralco: `assets/logos/bill-meralco.png` from meralco.com.ph),
   else a coloured letter tile; Add a bill is Monzo's "Add a payment" (`BillsHero` + `BillsOptions`); a utility added by hand
   asks "How often does this bill repeat?" (`bill-repeat`: Every month = 3 payments, Just once = 1, `BD.expand({ once })`) and lands on the
-  calendar on its day. Tapping a bill (list or calendar) opens its own page `bill-detail`, Monzo's "Payment detail" (the date in the
+  calendar on its day. Tapping a bill (list or calendar) opens its own page `bill-detail` as a page sheet (`APP.go(…, 'sheet')`), Monzo's "Payment detail" (the date in the
   header; `BillHead`; one button under it: Mark as paid / Mark as not paid, never a row with a chevron; the PeraSure loan has no Pay in the lists
   (a chevron like every bill) and its page has Repay in a `BottomBar`, which goes to Payment (`APP.payFromBills`) and no REMINDERS (PeraSure sends its own); the page's top glow takes its logo's colour (`PS.useBillTone` → `Page` `tint`; colours stored in `LOGO_COLOURS` in `shared/ps-ui/bills.js`, fixed there by hand); REMINDERS, SCHEDULE and HISTORY
   are the demo's `Section` + `Card.ps-details` + `Rows` (`KV` `sub` / `strong`, `Switch` `row`); Edit / Delete a `LinkList` (`tone: 'danger'`)). Calendar day numbers use `.ps-t-calendar-day` (11 px bold: `--ps-bill-cal-day-*` in ps-ui.css, no text

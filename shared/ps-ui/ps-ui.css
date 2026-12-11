@@ -87,16 +87,20 @@ html.ps-edge .ps-frame { margin-top: var(--ftop); overflow: visible; }
 
 /* ---- pages (PS.Pages) and a screen: its own scroller, header and bottom bar ---- */
 .ps-page { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-/* page sheet (PS.PageSheet): the page behind shrinks under the scrim; the card starts a padding under the status bar (room for its shadow);
+/* page sheet (PS.PageSheet): the page behind stays as it is under the scrim; the card starts a padding under the status bar (room for its shadow);
    the page in it keeps its 40 px status strip above the card's edge, so its header sits just inside the card */
-.ps-psheet__base { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 0; transition: border-radius 0.3s; }
-.ps-psheet__base.is-under { border-radius: var(--radius-xl); }
+.ps-psheet__base { position: absolute; inset: 0; overflow: hidden; }
 .ps-psheet__scrim { position: absolute; inset: 0; z-index: 8; background: var(--overlay-scrim); }
 .ps-psheet__card { position: absolute; left: 0; right: 0; top: calc(40px + var(--spacing-padding-md)); bottom: 0; z-index: 8; overflow: hidden;
   border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--bg-page); box-shadow: var(--blur-glass-shadow); }
 html.ps-edge .ps-psheet__card { top: calc(40px + var(--e) + var(--spacing-padding-md)); }
 .ps-psheet__body { position: absolute; left: 0; right: 0; top: -40px; bottom: 0; }
 html.ps-edge .ps-psheet__body { top: calc(-40px - var(--e)); }
+/* its header: no solid band — a veil in the glow's colour (the page's --ps-tint, else the page colour), with Gradient/Top-nav-filled's stops */
+.ps-psheet__card .ps-top--solid, .ps-psheet__card .ps-screen--tint .ps-top--solid { background: none; }
+.ps-psheet__card .ps-top--solid .ps-pb { display: block; top: calc(40px + var(--e, 0px)); }   /* from the card's edge, not the hidden status strip */
+.ps-psheet__card .ps-pb--top > .ps-veil { background: linear-gradient(180deg, color-mix(in srgb, var(--ps-tint, var(--bg-page)) 80%, transparent) 0%,
+  color-mix(in srgb, var(--ps-tint, var(--bg-page)) 40%, transparent) 70%, color-mix(in srgb, var(--ps-tint, var(--bg-page)) 0%, transparent) 100%); }
 .ps-screen { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--bg-page); overflow: hidden; }
 html.ps-edge .ps-screen { top: calc(-1 * var(--e)); height: calc(100% + var(--e)); }
 .ps-screen--tint { --ps-tint-glow: linear-gradient(180deg, var(--ps-tint, var(--palette-green-100)) 0%, color-mix(in srgb, var(--ps-tint, var(--palette-green-100)) 0%, transparent) 100%); }

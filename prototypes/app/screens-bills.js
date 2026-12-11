@@ -27,7 +27,7 @@
   function subOf(o) { var p = BD.parts(o.dueISO); return o.of ? o.n + ' of ' + o.of + ' · ' + MON[p.m] + ' ' + p.d : 'Monthly on the ' + ord(p.d); }
   function itemProps(o) {   /* every row, the PeraSure loan too, opens its page with a chevron; no Pay in the list (owner, 2026-12-11) */
     return { key: o.id, platform: o.platform, dot: o.dot, sub: subOf(o), amount: o.amount, minimum: o.kind === 'card' ? o.minimum : null, status: BD.status(o),
-      onClick: function () { APP.go('bill-detail', { occId: o.id }); } };   /* Monzo: a bill opens its own page */
+      onClick: function () { APP.go('bill-detail', { occId: o.id }, 'sheet'); } };   /* Monzo: a bill opens its own page, rising as a sheet (owner, 2026-12-11) */
   }
   function nextOf(occ, sid) {
     var mine = occ.filter(function (o) { return o.seriesId === sid; }), open = mine.filter(function (o) { return !o.paid; });
