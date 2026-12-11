@@ -132,7 +132,7 @@ window.APP = (function () {
   /* Page: a secondary page with a back button and a title; `load` (a key) shows the loader first */
   function Page(p) {
     var top = Object.assign({ left: h(PS.Back, { onClick: p.onBack || function () { back(); } }), title: p.title, right: p.right === undefined ? tune() : p.right }, p.top);
-    return h(PS.Screen, { secondary: true, top: top, bottom: p.bottom, tint: p.tint, colTop: p.colTop, colBottom: p.colBottom == null ? (p.bottom ? 140 : 48) : p.colBottom, className: p.className, scrollRef: p.scrollRef },
+    return h(PS.Screen, { secondary: true, top: top, bottom: p.bottom, tint: p.tint, colTop: p.colTop, colBottom: p.colBottom == null ? (p.bottom ? 140 : 48) : p.colBottom, className: p.className, scrollRef: p.scrollRef, overlay: p.overlay },
       p.load ? h(Loaded, { k: p.load, className: 'app-col', fail: p.fail }, p.children) : p.children);
   }
   /* Head: a page's own big title + one line under it — PS.PageHead (shared/ps-ui/apply.js) */

@@ -113,12 +113,18 @@
       x.count++; if (o.amount != null) x.amount = (x.amount || 0) + o.amount;
     });
     var day = BD.onDay(occ, v.sel).slice().sort(function (a, b) { return (b.kind === 'perasure') - (a.kind === 'perasure'); });
-    return h(APP.Page, { title: 'Calendar', right: h(PS.Glass, { icon: 'add', iconSize: 18, label: 'Add a bill', onClick: add }) },
+    var os = R.useState(false), pk = R.useState(160);   /* the docked sheet: expanded? · its docked height (the page keeps that much room) */
+    R.useEffect(function () { os[1](false); }, [v.sel]);   /* another day: the sheet docks again */
+    var groups = {}, more = [];   /* open, the sheet lists the month's other days too */
+    inMonth.forEach(function (o) { if (o.dueISO !== v.sel) (groups[o.dueISO] = groups[o.dueISO] || []).push(o); });
+    Object.keys(groups).sort().forEach(function (d) { more.push({ title: APP.fullDay(d), items: groups[d].map(function (o) { return h(PS.BillItem, itemProps(o, o.pinned ? function () { payPeraSure(o); } : null)); }) }); });
+    var sheet = h(PS.BillsSheet, { title: APP.fullDay(v.sel), more: more, open: os[0], onOpen: os[1], onPeek: function (x) { if (Math.abs(x - pk[0]) > 1) pk[1](x); } },
+      day.map(function (o) { return h(PS.BillItem, itemProps(o, o.pinned ? function () { payPeraSure(o); } : null)); }));
+    return h(APP.Page, { title: 'Calendar', colBottom: Math.round(pk[0]) + 24, overlay: sheet, right: h(PS.Glass, { icon: 'add', iconSize: 18, label: 'Add a bill', onClick: add }) },
       h('div', { className: 'app-stack-12' },
         h(PS.BillsStats, { total: sum.due, count: inMonth.length, left: sum.left, next: nextTxt, overdue: sum.overdue }),
         h(PS.Card, null, h(PS.BillsMonth, { month: { y: v.y, m: v.m }, days: days, selected: v.sel, today: BD.TODAY, min: r.min, max: r.max,
-          onSelect: function (d) { var p = BD.parts(d); set({ sel: d, y: p.y, m: p.m }); }, onMonth: function (mo) { set({ y: mo.y, m: mo.m }); } })),
-        h(PS.BillsSheet, { title: APP.fullDay(v.sel) }, day.map(function (o) { return h(PS.BillItem, itemProps(o, o.pinned ? function () { payPeraSure(o); } : null)); }))));
+          onSelect: function (d) { var p = BD.parts(d); set({ sel: d, y: p.y, m: p.m }); }, onMonth: function (mo) { set({ y: mo.y, m: mo.m }); } }))));
   });
 
   /* ---- one bill: what it is, its reminders, Mark as paid (with Undo), Edit (typed-in bills only), Delete ---- */

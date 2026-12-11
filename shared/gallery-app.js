@@ -49,6 +49,14 @@
     return h(PS.Card, null, h(PS.BillsMonth, { month: { y: v.y, m: v.m }, days: days, selected: v.sel, today: '2026-11-12', min: r && r.min, max: r && r.max,
       onSelect: function (d) { set({ y: v.y, m: v.m, sel: d }); }, onMonth: function (mo) { set({ y: mo.y, m: mo.m, sel: v.sel }); } }));
   }
+  /* BillsSheet sits at the bottom of a page: shown here in a phone-tall box */
+  function sheetBox(v, set, any) {
+    var it = function (k, pl, dot, sub, amt, st) { return h(PS.BillItem, { key: k, platform: pl, dot: dot, sub: sub, amount: amt, status: st || { key: 'later', label: '' }, onClick: noop }); };
+    var more = [{ title: 'Sunday, November 8', items: [it('g', 'GLoan', 2, '4 of 6 · Nov 8', 2100, { key: 'overdue', label: 'Overdue · 4 days' })] }, { title: 'Sunday, November 15', items: [it('s', 'SPayLater', 3, '2 of 4 · Nov 15', 1240)] }];
+    return h('div', { style: { position: 'relative', height: '34rem', borderRadius: '1.5rem', overflow: 'hidden', background: 'var(--bg-page)', '--ps-bsheet-top': '1rem' } },
+      h(PS.BillsSheet, { title: any ? 'Wednesday, November 25' : 'Friday, November 13', open: v.o, onOpen: function (o) { set({ o: o }); }, more: more },
+        any ? it('b', 'BPI Visa', 1, 'Monthly on the 25th', 8200) : null));
+  }
   var PENALTIES = [['Days 1-3', 'No penalty, but your payment is overdue.'], ['Day 4', '5% of the unpaid principal for each installment.'], ['Every 30 days', 'Another 5% on the principal that’s still unpaid.']];
   var REMINDERS = [{ icon: 'heart', title: 'A friendly reminder', body: 'Take a look at the estimated loan amounts and rates. If they work for you, continue to apply. We’ll review your details to work out your final offer.' },
     { icon: 'shield', title: 'Your choice. Your control.', body: 'No forced disbursement. Once your credit limit is approved, you can place your order manually whenever you’re ready. You stay in control every step of the way!' }];
@@ -416,9 +424,9 @@
         states: [['Next in 5 days', function () { return h(PS.BillsStats, { total: 15321.25, count: 5, left: 13190, next: 'Next in 5 days' }); }],
           ['Overdue', function () { return h(PS.BillsStats, { total: 15321.25, count: 5, left: 15321.25, overdue: 1 }); }],
           ['All paid', function () { return h(PS.BillsStats, { total: 4200, count: 2, left: 0 }); }]] },
-      { name: 'BillLogo', desc: 'A platform’s rounded-square tile, where Monzo shows the app’s logo: its colour and first letter. sm under a calendar day, md in a row.',
+      { name: 'BillLogo', desc: 'A platform’s rounded-square tile, as Monzo shows each app’s logo. Known Philippine lenders, wallets and banks show their real logo (GCash’s GLoan, GGives, GCredit · Shopee’s SPayLater · Maya · GrabPay · BPI, BDO, Metrobank and other bank cards); PeraSure its mark; anything else its colour and first letter. sm under a calendar day, md in a row.',
         props: 'platform · dot (1…5 | brand) · size sm | md',
-        states: [['Sizes', function () { return h('div', { style: { display: 'flex', gap: 12, alignItems: 'center' } }, h(PS.BillLogo, { platform: 'PeraSure', dot: 'brand' }), h(PS.BillLogo, { platform: 'GLoan', dot: 2 }), h(PS.BillLogo, { platform: 'BPI Visa', dot: 1, size: 'sm' }), h(PS.BillLogo, { platform: 'Meralco', dot: 4, size: 'sm' })); }]] },
+        states: [['Sizes', function () { return h('div', { style: { display: 'flex', gap: 12, alignItems: 'center' } }, h(PS.BillLogo, { platform: 'PeraSure', dot: 'brand' }), h(PS.BillLogo, { platform: 'GLoan', dot: 2 }), h(PS.BillLogo, { platform: 'SPayLater', dot: 3 }), h(PS.BillLogo, { platform: 'Maya Credit', dot: 5 }), h(PS.BillLogo, { platform: 'Meralco', dot: 4 }), h(PS.BillLogo, { platform: 'BPI Visa', dot: 1, size: 'sm' }), h(PS.BillLogo, { platform: 'BDO Mastercard', dot: 1, size: 'sm' })); }]] },
       { name: 'BillItem', desc: 'One bill as a row of Monzo’s list: logo, name and a line under it (“4 of 6 · Nov 8”, “Monthly on the 25th”), the amount with small decimals and a chevron. A card shows its minimum under the amount; overdue shows red under it; paid is greyed. The PeraSure loan has Pay in place of the chevron.',
         props: 'platform · dot · sub · amount · minimum · status { key, label } · onPay · onClick',
         states: [['PeraSure (Pay)', function () { return h(PS.BillItem, { platform: 'PeraSure', dot: 'brand', sub: '1 of 4 · Nov 17', amount: 1331.25, status: { key: 'soon', label: 'Due in 5 days' }, onPay: noop, onClick: noop }); }],
@@ -426,10 +434,11 @@
           ['Overdue', function () { return h(PS.BillItem, { platform: 'GLoan', dot: 2, sub: '4 of 6 · Nov 8', amount: 2100, status: { key: 'overdue', label: 'Overdue · 4 days' }, onClick: noop }); }],
           ['Paid', function () { return h(PS.BillItem, { platform: 'SPayLater', dot: 3, sub: '1 of 4 · Oct 15', amount: 1240, status: { key: 'paid', label: 'Paid' }, onClick: noop }); }],
           ['Amount not set', function () { return h(PS.BillItem, { platform: 'Atome', dot: 5, sub: '1 of 3 · Nov 13', amount: null, status: { key: 'soon', label: 'Due tomorrow' }, onClick: noop }); }]] },
-      { name: 'BillsSheet', desc: 'The panel under Monzo’s calendar for the picked day: a grab bar, then a white card with the day and its bills, or “None scheduled”.',
-        props: 'title · empty (text) · children (BillItem)',
-        states: [['One bill', function () { return h(PS.BillsSheet, { title: 'Wednesday, November 25' }, h(PS.BillItem, { platform: 'BPI Visa', dot: 1, sub: 'Monthly on the 25th', amount: 8200, minimum: 850, status: { key: 'later', label: 'Due Nov 25' }, onClick: noop })); }],
-          ['None scheduled', function () { return h(PS.BillsSheet, { title: 'Friday, November 13' }); }]] },
+      { name: 'BillsSheet', desc: 'The picked day, docked to the bottom of Monzo’s calendar on a dark fade; a shade lighter than the page. Drag the bar up (or tap it) and it fills the page with that day and the month’s other days; drag it down to dock it. “None scheduled” has no bar and doesn’t move.',
+        props: 'title · empty · open · onOpen(bool) · onPeek(px) · children (BillItem) · more [{ title, items }]',
+        states: [['Docked · one bill', live({ o: false }, function (v, set) { return sheetBox(v, set, true); })],
+          ['Open · the whole month', live({ o: true }, function (v, set) { return sheetBox(v, set, true); })],
+          ['None scheduled', live({ o: false }, function (v, set) { return sheetBox(v, set, false); })]] },
       { name: 'BillsOptions', desc: 'Monzo’s card of ways in: an icon on a navy tile, a title, a line under it and a chevron, with lines between rows (Bills’ View calendar, the Add a bill page).',
         props: 'items [{ icon, title, sub, onClick }]',
         states: [['Two ways in', function () { return h(PS.BillsOptions, { items: [{ icon: 'upload', title: 'Upload a bill', sub: 'A statement or a screenshot. It can count toward Plus.', onClick: noop }, { icon: 'edit', title: 'Add one by hand', sub: 'Type in the app, the amount and the due date', onClick: noop }] }); }],
