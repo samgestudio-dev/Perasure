@@ -114,7 +114,7 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   "Adding a repeating payment", Trends): the Bills tab is a tool with three views (owner, 2026-12-11: Monzo Trends' tabs): small `PS.ViewTabs` (`even`: each as wide as the average of the three, not filling the row; icon + label, a white
   pill on the picked one) at the top of the content, scrolling with the page (not in the header); `S.billsView` = `list` | `calendar` |
   `insights`; no tabs on the promo or the empty page.
-  **List** is Monzo's Scheduled list (the PeraSure loan, every bill by its next payment, Add a bill, See paid bills). **Calendar** (`useCalendar`
+  **List** is Monzo's Scheduled list (the PeraSure loan, every bill by its next payment, Add a bill; no See paid bills under it: Insights links to paid bills). **Calendar** (`useCalendar`
   in `screens-bills.js`; there is no `bills-calendar` page any more) is `BillsMonth` with each day's logo and total and `BillsSheet` (`nav`)
   for the picked day, a floating card docked above the tab bar on a light, low fade: drag the bar up for the later days of the month,
   down to dock (open, it covers the tabs); an empty day shows the next payment still to pay. **Insights** is Monzo Trends' Balance for repayments: Month | Year

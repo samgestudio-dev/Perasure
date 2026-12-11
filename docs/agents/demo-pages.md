@@ -72,7 +72,8 @@ bundle was unpacked onto the shared environment):
   Don't leave a coloured fixed overlay (scrim, backdrop) in the page, even at `opacity:0`: use
   `display:none` when closed, and give tap-outside catchers no background.
 - **Header and bottom bars** (PeraSure standard since tokens v2026.11.17, owner; components `PS.TopBar` / `PS.BottomBar` / `PS.Navigator`
-  / `PS.Bands`): **no progressive blur** (the Figma effect styles Top/Bottom-nav-effect are off; the Tune setting and `?blur=` are gone).
+  / `PS.Bands`; the tab bar takes a tap or a press-and-slide — the pill follows the finger and its green icon + label is a mask clipped to the
+  pill, owner 2026-12-11): **no progressive blur** (the Figma effect styles Top/Bottom-nav-effect are off; the Tune setting and `?blur=` are gone).
   Each bar is one token veil, chosen by the kind of page:
 
   | Page | Header | Bottom |

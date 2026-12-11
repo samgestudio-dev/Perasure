@@ -108,9 +108,7 @@
     var list = mine.length ? group('list', 'Bills and loan apps', mine.map(function (o) { return h(PS.BillItem, itemProps(o)); })) : null;
     /* the Payment tab's rhythm: 12 between the cards up top, 20 between groups, 8 under a label */
     return h(PS.Screen, col, withTabs(h('div', { className: 'app-stack-20' }, repay, pending, loan, list,
-      h('div', { key: 'end', className: 'app-stack-8' },
-        h(PS.Button, { key: 'add', block: true, onClick: add }, 'Add a bill'),
-        h(PS.Button, { key: 'paid', variant: 'text', block: true, onClick: function () { APP.go('paid-bills'); } }, 'See paid bills')))));
+      h(PS.Button, { key: 'add', block: true, onClick: add }, 'Add a bill'))));   /* no See paid bills under it (owner, 2026-12-11): Insights links there */
   };
 
   /* ---- the Calendar tab (Monzo's bills calendar): the month with each day's logo and total, the picked day's bills in a sheet docked above the

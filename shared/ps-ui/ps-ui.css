@@ -161,10 +161,13 @@ html.ps-edge .ps-nav { padding-bottom: calc(var(--sb) + var(--spacing-padding-md
   -webkit-backdrop-filter: blur(calc(var(--blur-backdrop-bg) / 2)); backdrop-filter: blur(calc(var(--blur-backdrop-bg) / 2)); }
 .ps-nav__tab { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-gap-xs);
   padding: var(--spacing-gap-xs) 0; color: var(--fg-default); }
-.ps-nav__tab > span:last-child { font: var(--font-weight-semi-bold) calc(0.625rem * var(--ps-tx, 1))/calc(1rem * var(--ps-tx, 1)) var(--font-family-body); letter-spacing: 0.01em; position: relative; }
+.ps-nav__label { font: var(--font-weight-semi-bold) calc(0.625rem * var(--ps-tx, 1))/calc(1rem * var(--ps-tx, 1)) var(--font-family-body); letter-spacing: 0.01em; position: relative; }
 .ps-nav__tab > .ps-icon { position: relative; }
-.ps-nav__tab[aria-current="page"] { color: var(--fg-accent); }   /* Figma .NavTab State=Active: icon + label Fg/Accent (inactive Fg/Default) */
-.ps-nav__pill { position: absolute; inset: -0.0625rem 0; border-radius: var(--radius-full); }
+.ps-nav__tab[aria-current="page"] { color: var(--fg-default); }   /* the green is .ps-nav__lit over it, masked by the pill */   /* Figma .NavTab State=Active: icon + label Fg/Accent (inactive Fg/Default) */
+.ps-nav__pill { position: absolute; left: 0; top: calc(var(--spacing-padding-xs) - 0.0625rem); bottom: calc(var(--spacing-padding-xs) - 0.0625rem); border-radius: var(--radius-full); }   /* one pill for the bar: its x and width follow the picked tab, or the finger while sliding */
+.ps-nav__bar { touch-action: pan-y; }   /* a sideways slide is ours */
+.ps-nav__lit { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-gap-xs); padding: var(--spacing-gap-xs) 0;
+  color: var(--fg-accent); pointer-events: none; }   /* the green copy of the tab, laid out as the tab, clipped to the pill (a mask) */
 .ps-nav__pill > i { position: absolute; inset: 0; border-radius: inherit; background: var(--palette-navy-950); opacity: var(--layer-opacity-minimum); }
 
 /* ======================================================================================= atoms */
@@ -306,7 +309,7 @@ html.ps-text-big .ps-tabs--split .ps-tabs__tab { padding-left: var(--spacing-pad
 .ps-vtabs { display: flex; flex-wrap: wrap; gap: var(--spacing-gap-xs); }   /* ViewTabs: Monzo Trends' small tabs */
 .ps-vtabs__tab { position: relative; display: inline-flex; align-items: center; gap: var(--spacing-gap-xs); height: 2rem; padding: 0 var(--spacing-padding-md);
   border-radius: var(--radius-full); color: var(--fg-default); touch-action: manipulation; }
-.ps-vtabs__tab > :not(.ps-vtabs__pill) { position: relative; }
+.ps-vtabs__tab > :not(.ps-vtabs__pill) { position: relative; z-index: 1; }   /* over every pill: moving right, the pill sits in a later tab and covered the labels before it (a flash) */
 .ps-vtabs--even { flex-wrap: nowrap; }
 .ps-vtabs--even .ps-vtabs__tab { width: var(--ps-vtabs-w, auto); padding: 0; justify-content: center; }   /* even: all at the average of their own widths */
 .ps-vtabs--even.is-measuring .ps-vtabs__tab { width: auto; padding: 0 var(--spacing-padding-md); }   /* while measuring: each at its own width */
@@ -1667,7 +1670,7 @@ html.ps-landing body { -webkit-text-size-adjust: 100%; }
 .ps-bmon__bill { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-gap-2xs); }
 .ps-bmon__logo { position: relative; display: flex; }
 .ps-bmon__more { position: absolute; left: 100%; top: 0; padding-left: var(--spacing-padding-2xs); color: var(--fg-subtle); }
-.ps-bmon__amt { color: var(--fg-default); white-space: nowrap; }
+.ps-bmon__amt { color: var(--fg-default); white-space: nowrap; }   /* Label/xs: the day's total in semibold (owner, 2026-12-11) */
 .ps-bitem { display: flex; align-items: center; gap: var(--spacing-gap-md); cursor: pointer; }   /* no padding: the list spaces it (Card + Rows, 16 + a line) */
 .ps-bitem__main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-gap-2xs); }
 .ps-bitem__name { color: var(--fg-default); overflow-wrap: anywhere; }

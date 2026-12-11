@@ -50,17 +50,68 @@
       p.note ? h('p', { className: 'ps-bot__note ps-t-caption-xs ps-c-placeholder' }, p.note) : null, p.children);
   };
 
-  /* Navigator: the tab bar · tabs [{ id, label, icon }] · value · onChange(id). The pill glides between tabs. */
+  /* Navigator: the tab bar · tabs [{ id, label, icon }] · value · onChange(id). The pill glides between tabs. Tap a tab, or press and slide
+     along the bar (iOS): past a few px the pill follows the finger and letting go opens the tab under it (owner, 2026-12-11).
+     One pill for the bar, moved by its x and width, so a slide and a tap move the same thing. The green of the picked tab is a mask: each tab
+     has a green copy of its icon and label clipped to the pill, so a half-covered tab is half green (owner, 2026-12-11). */
   PS.Navigator = function Navigator(p) {
+    var bar = R.useRef(null), x = M.useMotionValue(0), w = M.useMotionValue(0), drag = R.useRef(null), placed = R.useRef(false);
+    var cur = p.tabs.map(function (t) { return t.id; }).indexOf(p.value);
+    function tabsEl() { return bar.current ? bar.current.querySelectorAll('.ps-nav__tab') : []; }
+    function slot(i) { var t = tabsEl()[i]; return t ? { x: t.offsetLeft, w: t.offsetWidth } : null; }
+    function place(i, now) {
+      var s = slot(i); if (!s) return;
+      if (now || !placed.current) { x.set(s.x); w.set(s.w); placed.current = true; }
+      else { M.animate(x, s.x, PS.MT.SPRING); M.animate(w, s.w, PS.MT.SPRING); }
+    }
+    function under(cx) {   /* the tab the finger is over (clamped to the ends) */
+      var els = tabsEl(), r = bar.current.getBoundingClientRect(), k = cx - r.left - bar.current.clientLeft;
+      for (var i = 0; i < els.length; i++) if (k < els[i].offsetLeft + els[i].offsetWidth) return i;
+      return els.length - 1;
+    }
+    R.useLayoutEffect(function () { if (!drag.current || !drag.current.on) place(cur); }, [cur, p.tabs.length]);
+    R.useEffect(function () {
+      function fit() { if (!drag.current || !drag.current.on) place(cur, true); }
+      var ro = window.ResizeObserver ? new ResizeObserver(fit) : null; if (ro && bar.current) ro.observe(bar.current);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+      return function () { if (ro) ro.disconnect(); };
+    }, [cur]);
+    function down(e) { if (e.button) return; drag.current = { id: e.pointerId, x0: e.clientX, on: false }; }
+    function move(e) {
+      var d = drag.current; if (!d || d.id !== e.pointerId) return;
+      if (!d.on) { if (Math.abs(e.clientX - d.x0) < 8) return; d.on = true; try { bar.current.setPointerCapture(e.pointerId); } catch (_) {} }
+      var r = bar.current.getBoundingClientRect(), pw = w.get(), inner = bar.current.clientWidth;
+      x.set(Math.max(0, Math.min(inner - pw, e.clientX - r.left - bar.current.clientLeft - pw / 2)));   /* the pill's middle under the finger */
+    }
+    function up(e) {
+      var d = drag.current; drag.current = null; if (!d || !d.on) return;
+      var i = under(e.clientX), t = p.tabs[i]; place(i);
+      drag.current = { swallow: true };   /* the click that follows the slide isn't a tap */
+      setTimeout(function () { if (drag.current && drag.current.swallow) drag.current = null; }, 0);
+      if (t && t.id !== p.value && p.onChange) p.onChange(t.id);
+    }
+    function cancel() { drag.current = null; place(cur); }
     return h('nav', { className: 'ps-nav', 'aria-label': 'Main' }, h(PS.Bands, { pos: 'bot' }),
-      h('div', { className: 'ps-nav__bar' }, p.tabs.map(function (t) {
-        var on = t.id === p.value;
-        return h(m.button, Object.assign({ key: t.id, type: 'button', className: 'ps-nav__tab', 'aria-current': on ? 'page' : undefined,
-          onClick: function () { if (!on && p.onChange) p.onChange(t.id); } }, PS.press()),
-          on ? h(m.span, { layoutId: (p.id || 'ps-nav') + '-pill', className: 'ps-nav__pill', transition: PS.MT.SPRING }, h('i')) : null,
-          h(PS.Icon, { name: t.icon, size: 18 }), h('span', null, t.label));   // icon takes the tab's colour: Fg/Default, Fg/Accent when active (Figma .NavTab)
-      })));
+      h('div', { ref: bar, className: 'ps-nav__bar', onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: cancel },
+        h(m.span, { className: 'ps-nav__pill', style: { x: x, width: w }, 'aria-hidden': true }, h('i')),
+        p.tabs.map(function (t) {
+          var on = t.id === p.value;
+          return h(NavTab, { key: t.id, t: t, on: on, x: x, w: w, onClick: function () { if (drag.current && drag.current.swallow) { drag.current = null; return; } if (!on && p.onChange) p.onChange(t.id); } });
+        })));
   };
+  /* one tab of the Navigator: its icon and label in Fg/Default, and over them the same in Fg/Accent clipped to where the pill is (Figma .NavTab
+     State=Active: icon + label Fg/Accent). The copy sits inside the button, so a press scales both together. */
+  function NavTab(p) {
+    var el = R.useRef(null), t = p.t;
+    var clip = M.useTransform([p.x, p.w], function (v) {
+      var b = el.current; if (!b) return 'inset(0 100% 0 0)';
+      var l = Math.max(0, v[0] - b.offsetLeft), r = Math.max(0, b.offsetLeft + b.offsetWidth - v[0] - v[1]);
+      return 'inset(0px ' + Math.min(b.offsetWidth, r) + 'px 0px ' + Math.min(b.offsetWidth, l) + 'px round 999px)';
+    });
+    return h(m.button, Object.assign({ ref: el, type: 'button', className: 'ps-nav__tab', 'aria-current': p.on ? 'page' : undefined, onClick: p.onClick }, PS.press()),
+      h(PS.Icon, { name: t.icon, size: 18 }), h('span', { className: 'ps-nav__label' }, t.label),
+      h(m.span, { className: 'ps-nav__lit', style: { clipPath: clip, WebkitClipPath: clip }, 'aria-hidden': true }, h(PS.Icon, { name: t.icon, size: 18 }), h('span', { className: 'ps-nav__label' }, t.label)));
+  }
 
   /* Screen: one page of the app. Owns its scroller. The bars have no colour while they cover nothing: the header's veil (and blur)
      comes in as content scrolls under it, the bottom bar's goes as the scroll reaches the end (CLAUDE.md → "Header and bottom bars").

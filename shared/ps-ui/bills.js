@@ -310,7 +310,7 @@
           h('span', { className: 'ps-bmon__num ps-t-calendar-day' }, d),
           x ? h('span', { className: 'ps-bmon__bill' },
             h('span', { className: 'ps-bmon__logo' }, h(PS.BillLogo, { platform: x.platform, dot: x.dot, size: 'sm' }), x.count > 1 ? h('span', { className: 'ps-bmon__more ps-t-caption-xs' }, '+' + (x.count - 1)) : null),
-            x.amount != null ? h('span', { className: 'ps-bmon__amt ps-t-caption-xs' }, PS.money(x.amount, 0)) : null) : null));
+            x.amount != null ? h('span', { className: 'ps-bmon__amt ps-t-label-xs' }, PS.money(x.amount, 0)) : null) : null));
       }
       weeks.push(h('div', { key: r, className: 'ps-bmon__week' }, cells));
     }
