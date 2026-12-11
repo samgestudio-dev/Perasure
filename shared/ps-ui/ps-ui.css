@@ -325,7 +325,6 @@ html.ps-edge .ps-layer { top: calc(-1 * var(--e)); height: calc(100% + var(--e))
 .ps-sheet { position: absolute; display: flex; flex-direction: column; }
 .ps-sheet__grab { position: absolute; z-index: 4; left: 50%; top: 0.5rem; width: 2.375rem; height: 0.375rem; margin-left: -1.1875rem; border-radius: var(--radius-full);   /* always the top layer (owner) */
   background: var(--palette-navy-950); opacity: var(--layer-opacity-subtle); }
-.ps-sheet__drag { position: absolute; left: 0; right: 0; top: 0; height: 1.75rem; z-index: 3; touch-action: none; }
 .ps-sheet--page { left: 0; right: 0; top: calc(40px + 4.75rem); bottom: 0; background: var(--bg-inset); border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   box-shadow: var(--elevation-2); overflow: hidden; }
 html.ps-edge .ps-sheet--page { top: calc(40px + 4.75rem + var(--e)); }

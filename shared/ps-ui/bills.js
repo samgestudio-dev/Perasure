@@ -348,8 +348,9 @@
   };
 
   /* BillsSheet: the picked day under Monzo's calendar, a floating card docked near the bottom of the page (a gap left, right and below). Docked it shows the day and its first bill, on a
-     dark fade that sets it off the calendar; drag the bar up (or tap it) and it grows to fill the page under the header with all the day's bills, drag it
-     down to dock it again. There is no empty state: on a day with nothing the page passes the next payment's day. With no bill at all it
+     dark fade that sets it off the calendar; drag the bar up (or tap it) and it grows to show all the day's bills — as tall as they are, at most the page under the header — drag it
+     down to dock it again — from anywhere on the card, not only the bar: docked a slide up grows it, open a slide down with the list at its top
+     docks it, and the page behind never scrolls under a finger on the card (PS.useSheetPull). There is no empty state: on a day with nothing the page passes the next payment's day. With no bill at all it
      shows nothing. The panel is a shade lighter than the page.
      Place it in the page's overlay (APP.Page overlay); the page keeps room for it under its content with onPeek.
      Open, it also lists the days after it in that month (more: one card per day; the page passes only later days). Those cards are always there
@@ -360,10 +361,12 @@
   PS.BillsSheet = function BillsSheet(p) {
     var kids = R.Children.toArray(p.children).filter(Boolean), open = !!p.open;
     var room = R.useRef(null), panel = R.useRef(null), peekEl = R.useRef(null), scroller = R.useRef(null), hv = M.useMotionValue(0), sz = R.useRef({ peek: 0, full: 0 }), drag = R.useRef(null);
-    function measure() {   /* peek: the bar, the day and its first bill · full: from under the header to the bottom gap */
+    function measure() {   /* peek: the bar, the day and its first bill · full: what it holds, at most from under the header to the bottom gap */
       var b = panel.current, k = peekEl.current, r = room.current; if (!b || !k || !r) return;
       var peek = k.offsetTop - (scroller.current ? scroller.current.scrollTop : 0) + k.offsetHeight + parseFloat(getComputedStyle(k.parentNode).paddingBottom) + parseFloat(getComputedStyle(b).paddingBottom);
-      sz.current = { peek: peek, full: Math.max(peek, r.offsetHeight) };
+      /* open, it's as tall as what's in it, up to the room under the header (owner, 2026-12-11): a short day doesn't leave an empty card */
+      var last = scroller.current && scroller.current.lastElementChild, need = last ? last.offsetTop + last.offsetHeight + parseFloat(getComputedStyle(b).paddingBottom) : peek;
+      sz.current = { peek: peek, full: Math.max(peek, Math.min(r.offsetHeight, need)) };
       if (p.onPeek) p.onPeek(peek + (r.offsetParent ? r.offsetParent.offsetHeight - r.offsetTop - r.offsetHeight : 0));
     }
     function to(o, now) { var t = o ? sz.current.full : sz.current.peek; if (now) hv.set(t); else M.animate(hv, t, PS.MT.SPRING); }
@@ -375,14 +378,23 @@
     });
     R.useEffect(function () { if (!open && scroller.current) scroller.current.scrollTop = 0; to(open); }, [open]);   /* docked: back to the day's own card */
     function set(o) { if (p.onOpen) p.onOpen(o); if (o === open) to(o); }
-    function down(e) { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { y: e.clientY, h: hv.get(), t: Date.now() }; }
-    function move(e) { var d = drag.current; if (!d) return; var s = sz.current; hv.set(Math.max(s.peek, Math.min(s.full, d.h - (e.clientY - d.y)))); }
+    /* the whole card takes the slide (PS.useSheetPull, owner 2026-12-11): docked, a slide up anywhere on it grows it; open, a slide down with its
+       list at the top shrinks it back; a slide that scrolls the list is the list's; the page behind never scrolls under a finger on the card.
+       A tap on the bar toggles it. */
+    var tap = R.useRef(null);
+    var pull = PS.useSheetPull(panel, { grow: function () { return !open; }, start: function (e) {
+      try { panel.current.setPointerCapture(e.pointerId); } catch (_) {}
+      drag.current = { y: e.clientY, h: hv.get(), t: Date.now() };
+    } });
+    function down(e) { pull.onPointerDown(e); tap.current = e.target.closest && e.target.closest('.ps-bsheet__bar') ? { y: e.clientY } : null; }
+    function move(e) { pull.onPointerMove(e); var d = drag.current; if (!d) return; var s = sz.current; hv.set(Math.max(s.peek, Math.min(s.full, d.h - (e.clientY - d.y)))); }
     function up(e) {
-      var d = drag.current; drag.current = null; if (!d) return;
+      pull.onPointerUp(e); var d = drag.current, t = tap.current; drag.current = null; tap.current = null;
+      if (!d) { if (t && Math.abs(e.clientY - t.y) < 6) set(!open); return; }   /* a tap on the bar */
       var dy = e.clientY - d.y, v = dy / Math.max(1, Date.now() - d.t);
-      if (Math.abs(dy) < 6) return set(!open);   /* a tap on the bar */
       set(open ? !(dy > 72 || v > 0.5) : (dy < -48 || v < -0.5));
     }
+    function cancel(e) { pull.onPointerCancel(e); tap.current = null; if (drag.current) { drag.current = null; to(open); } }
     function key(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(!open); } }
     /* the later days stay in place under the clip and come in with the drag (Apple Maps): 0 docked → 1 open, from the panel's own height, so they
        follow the finger and the spring, and closing plays the same thing backwards. Each card has its own step (owner, 2026-12-11): see LaterDay */
@@ -392,9 +404,10 @@
     return h('div', { className: PS.cx('ps-bsheet', p.nav && 'ps-bsheet--nav'), style: p.top ? { '--ps-top-h': PS.y(p.top) } : null },
       h('span', { className: 'ps-bsheet__fade', 'aria-hidden': true }),
       h('span', { ref: room, className: 'ps-bsheet__room', 'aria-hidden': true }),
-      h(m.section, { ref: panel, className: PS.cx('ps-bsheet__panel', open && 'is-open'), style: { height: hv }, 'aria-label': p.title },
+      h(m.section, { ref: panel, className: PS.cx('ps-bsheet__panel', open && 'is-open'), style: { height: hv }, 'aria-label': p.title,
+          onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: cancel },
         h('div', { className: 'ps-bsheet__bar', role: 'button', tabIndex: 0, 'aria-expanded': open, 'aria-label': open ? 'Show the calendar' : 'Show the bills after this day',
-          onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: function () { drag.current = null; to(open); }, onKeyDown: key }, h('span', { className: 'ps-bsheet__grab' })),
+          onKeyDown: key }, h('span', { className: 'ps-bsheet__grab' })),
         h('div', { ref: scroller, className: 'ps-bsheet__scroll' },   /* the cards scroll here; the bar above them stays put */
           h('div', { className: 'ps-bsheet__card' },
             h('div', { ref: peekEl, className: 'ps-bsheet__peek' },

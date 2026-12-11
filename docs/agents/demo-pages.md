@@ -65,6 +65,10 @@ bundle was unpacked onto the shared environment):
 - iOS Safari 26+ (floating toolbar): `viewport-fit=cover`, extend the top/bottom bars behind the status bar
   and search bar; bottom nav / primary button sits 24px above the search bar. `?debug=1` on the withdraw
   demo shows the measured insets.
+- **Sheets with a handle bar** (`PS.Sheet`, `PS.BillsSheet`, any new one: owner 2026-12-11) take a touch through `PS.useSheetPull`: a vertical
+  slide anywhere on the sheet is the sheet's — pulling down with its content at the top closes / docks it, a docked card grows on a slide up,
+  a slide that scrolls its content is the content's — and the page behind never scrolls while a finger is on the sheet. A sheet that grows is
+  as tall as its content, at most the room under the header.
 - Bottom sheets with text inputs must avoid the on-screen keyboard: lift the sheet with a transform using
   `visualViewport` (`offsetTop + height` = keyboard top), and don't re-fit / re-zoom the page on resize while
   an input has focus (Android keyboards resize the viewport). See the OTP demo's head script.

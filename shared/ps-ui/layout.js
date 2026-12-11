@@ -205,23 +205,65 @@
     return h(AP, { initial: false, custom: p.dir || 0 }, h(PageBox, { key: p.id, dir: p.dir || 0 }, p.children));
   };
 
+  /* useSheetPull: how every sheet with a handle bar takes a touch (owner, 2026-12-11). A vertical slide anywhere on the sheet is the sheet's,
+     never the page's behind it (that doesn't scroll while a finger is on the sheet), unless it scrolls the sheet's own content: pulling down
+     while that content is at its top moves the sheet (closes or docks it), and pushing up moves it when o.grow() says it can grow (a docked
+     card). o.start(pointerEvent) runs once, when the slide turns out to be the sheet's; the sheet drives the rest.
+     ref: the sheet's element · returns onPointerDown / onPointerMove / onPointerUp / onPointerCancel to put on it */
+  PS.useSheetPull = function (ref, o) {
+    var g = R.useRef(null), oo = R.useRef(o); oo.current = o;
+    function scrollerOf(t) {
+      for (var n = t; n && n !== ref.current; n = n.parentElement) {
+        var oy = getComputedStyle(n).overflowY; if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight + 1) return n;
+      }
+      return null;
+    }
+    R.useEffect(function () {   /* touchmove must be cancelable to keep the page (and iOS) from scrolling: React's are passive */
+      var el = ref.current; if (!el) return;
+      function tm(e) {
+        var s = g.current; if (!s || !e.cancelable) return;
+        var dy = e.touches[0] ? e.touches[0].clientY - s.y : 0;
+        if (s.mode === 'sheet' || s.mode === 'lock' || (!s.mode && (!s.sc || (dy > 0 && s.sc.scrollTop <= 0)))) e.preventDefault();
+      }
+      el.addEventListener('touchmove', tm, { passive: false });
+      return function () { el.removeEventListener('touchmove', tm); };
+    });
+    return {
+      onPointerDown: function (e) {
+        if (e.button) return;
+        var sc = scrollerOf(e.target); if (sc) sc.style.overscrollBehavior = 'contain';   /* its own scroll never runs on into the page */
+        g.current = { x: e.clientX, y: e.clientY, sc: sc, mode: null };
+      },
+      onPointerMove: function (e) {
+        var s = g.current; if (!s || s.mode) return;
+        var dx = e.clientX - s.x, dy = e.clientY - s.y; if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return;
+        if (Math.abs(dx) > Math.abs(dy)) { s.mode = 'free'; return; }   /* sideways: a swipe inside the sheet */
+        var grow = dy < 0 && !!(oo.current.grow && oo.current.grow());
+        s.mode = s.sc ? ((dy > 0 && s.sc.scrollTop <= 0) || grow ? 'sheet' : 'free') : (dy > 0 || grow ? 'sheet' : 'lock');
+        if (s.mode === 'sheet') oo.current.start(e);
+      },
+      onPointerUp: function () { g.current = null; },
+      onPointerCancel: function () { g.current = null; }
+    };
+  };
+
   /* Sheet: open · kind page (fills below the header: coupon picker) | card (floating, scrim: decisions) | plain (bottom, white: plans)
      onClose · label (aria) · scrim (default: on; false = none) · children. Slides on the Smooth spring; the scrim fades in 0.2 s and
-     out on LEAVE. Drag the top edge down to close. While it closes it no longer blocks the page.
+     out on LEAVE. Pull it down to close: from anywhere on it, or with its content at the top (PS.useSheetPull). While it closes it no longer blocks the page.
      A page sheet takes the Flat scrim (Overlay/Scrim, navy 40 %): only the header strip above it shows, where the Gradient one is still
      clear (owner 2026-11-24: the coupon picker had no scrim). */
   function SheetBody(p) {
     var kind = p.kind || 'plain', controls = M.useDragControls(), scrim = p.scrim != null ? p.scrim : true, present = M.useIsPresent(), box = R.useRef(null);
+    var pull = PS.useSheetPull(box, { start: function (e) { controls.start(e); } });
     R.useLayoutEffect(function () { PS.rise(box.current, { skip: 2, delay: 110, y: PS.MT.Y.text }); }, []);   /* what is in the sheet rises in piece by piece while it slides up */
     return h('div', { className: 'ps-layer', role: 'dialog', 'aria-modal': true, 'aria-label': p.label, style: present ? null : { pointerEvents: 'none' } },
       scrim ? h(m.div, { className: PS.cx('ps-scrim', kind === 'page' && 'ps-scrim--flat'), initial: { opacity: 0 }, animate: { opacity: 1, transition: { duration: 0.2 } }, exit: { opacity: 0, transition: PS.MT.LEAVE }, onClick: p.onClose })
             : h('div', { className: 'ps-scrim ps-scrim--clear', onClick: p.onClose }),
-      h(m.div, { ref: box, className: PS.cx('ps-sheet', 'ps-sheet--' + kind, p.className), initial: { y: '100%' }, animate: { y: '0%' }, exit: { y: '100%' }, transition: PS.MT.SPRING_PCT,
+      h(m.div, Object.assign({ ref: box, className: PS.cx('ps-sheet', 'ps-sheet--' + kind, p.className), initial: { y: '100%' }, animate: { y: '0%' }, exit: { y: '100%' }, transition: PS.MT.SPRING_PCT,
         drag: 'y', dragListener: false, dragControls: controls, dragConstraints: { top: 0, bottom: 0 }, dragElastic: { top: 0, bottom: 0.6 },
         dragTransition: { bounceStiffness: 240, bounceDamping: 30 },
-        onDragEnd: function (e, i) { if (i.offset.y > 96 || i.velocity.y > 640) p.onClose(); } },
+        onDragEnd: function (e, i) { if (i.offset.y > 96 || i.velocity.y > 640) p.onClose(); } }, pull),
         h('span', { className: 'ps-sheet__grab', 'aria-hidden': true }),
-        h('div', { className: 'ps-sheet__drag', onPointerDown: function (e) { controls.start(e); } }),
         p.children));
   }
   PS.Sheet = function Sheet(p) { return h(AP, null, p.open ? h(SheetBody, Object.assign({ key: 'sheet' }, p)) : null); };
