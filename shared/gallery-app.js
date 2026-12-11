@@ -104,15 +104,18 @@
             h(PS.Tooltip, { key: 't', open: !!tip, anchor: tip && tip.anchor, icon: tip && tip.kind === 'icon' ? 'pending' : null, big: tip && tip.kind === 'big', width: tip && tip.kind === 'big' ? 288 : undefined,
               text: !tip ? '' : tip.kind === 'big' ? h(PS.PenaltyInfo, { rows: PENALTIES }) : 'Borrow ₱10,000 or more · 3 / 6 terms · One per account', onClose: function () { set(null); } })]); })]] },
       { name: 'Toasts', desc: 'Messages at the top, like iPhone notifications: every tap shows a new one at once, covering the one before (it slips down, shrinks and fades; three deep). Swipe one left to close it.',
-        props: 'items [{ id, text }] · onClose(id) · top',
+        props: 'items [{ id, text, action { label, onClick } }] · onClose(id) · top',
         states: [['Try it', live({ n: 0, items: [] }, function (v, set) {
           var texts = ['Code sent to +63 •••• 4567.', 'We’ve copied the reference number.', 'Your loan is now ₱6,000 · 6 terms.'];
           function close(id) { set(function (o) { return { n: o.n, items: o.items.filter(function (t) { return t.id !== id; }) }; }); }
           return frame(200, [h(PS.Toasts, { key: 't', items: v.items, onClose: close, top: 16 }),
             h('div', { key: 'b', style: { position: 'absolute', left: 0, right: 0, bottom: 16, display: 'flex', justifyContent: 'center' } },
-              h(PS.Button, { size: 'sm', onClick: function () { var id = v.n + 1; set({ n: id, items: v.items.concat([{ id: id, text: texts[id % 3] }]).slice(-4) }); setTimeout(function () { close(id); }, 2600); } }, 'Show a toast'))]); })]] }] },
+              h(PS.Button, { size: 'sm', onClick: function () { var id = v.n + 1; set({ n: id, items: v.items.concat([{ id: id, text: texts[id % 3] }]).slice(-4) }); setTimeout(function () { close(id); }, 2600); } }, 'Show a toast'))]); })],
+          ['With Undo', function () { return frame(120, h(PS.Toasts, { items: [{ id: 1, text: 'Marked as paid', action: { label: 'Undo', onClick: noop } }], onClose: noop, top: 16 })); }]] }] },
 
     { id: 'forms', title: 'Forms', items: [
+      { name: 'Switch', desc: 'A setting that is on or off: its label on the left, the switch on the right (the knob glides; green when on). Bills reminders use it.', props: 'on · onChange(next) · label',
+        states: [['On', live(true, function (v, set) { return h(PS.Switch, { on: v, onChange: set, label: '3 days before' }); })], ['Off', live(false, function (v, set) { return h(PS.Switch, { on: v, onChange: set, label: 'On the day' }); })]] },
       { name: 'Field · PhoneField', desc: 'The 56 px typing box with its label inside. A field that opens a picker shows a chevron.',
         props: 'label · value · onChange · placeholder · error · hint · clear · onClick (picker) · inputMode — PhoneField: value · onChange · error',
         states: [

@@ -43,9 +43,10 @@ window.APP = (function () {
      time or when it is swiped away. S.toast is the newest text (for checks), S.toasts the stack. */
   var toastN = 0;
   function dropToast(id) { var l = S.toasts.filter(function (t) { return t.id !== id; }); set({ toasts: l, toast: l.length ? l[l.length - 1].text : null }); }
-  function say(text, ms) {
-    var id = ++toastN; set({ toasts: S.toasts.concat([{ id: id, text: text }]).slice(-4), toast: text });
-    setTimeout(function () { dropToast(id); }, ms || 2600);
+  /* action { label, onClick }: a button on the toast (Undo); such a toast stays 5 s unless told otherwise */
+  function say(text, ms, action) {
+    var id = ++toastN; set({ toasts: S.toasts.concat([{ id: id, text: text, action: action || null }]).slice(-4), toast: text });
+    setTimeout(function () { dropToast(id); }, ms || (action ? 5000 : 2600));
   }
   /* tipAt(element, text, width, { icon, big }): the tooltip on what was tapped (it places itself: PS.Tooltip) */
   function tipAt(el, text, width, o) {

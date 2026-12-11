@@ -79,6 +79,12 @@
         on ? h(m.span, { layoutId: (p.id || 'ps-seg') + '-pill', className: 'ps-seg__pill', transition: MT.SPRING }) : null, h('span', null, it.label));
     }));
   };
+  /* Switch: a setting that is on or off, its label on the left and the iOS-style switch on the right (the knob glides) · on · onChange(next) · label */
+  PS.Switch = function Switch(p) {
+    return h('button', { type: 'button', role: 'switch', 'aria-checked': !!p.on, className: PS.cx('ps-switch', p.on && 'is-on', p.className), onClick: function () { p.onChange(!p.on); } },
+      h('span', { className: 'ps-t-body-md' }, p.label),
+      h('span', { className: 'ps-switch__track', 'aria-hidden': true }, h(m.span, { className: 'ps-switch__knob', animate: { x: p.on ? PS.px(18) : 0 }, transition: MT.SPRING, initial: false })));
+  };
   /* SelectBar: one option with a radio (withdrawal method, reasons) · on · label · logo (file in assets/logos, png) · icon · note (right, brand) · onClick · plain (no border: reason lists)
      trailing: the radio at the end (Figma SelectBar Style=Card-trailing: the choice sheets) */
   PS.SelectBar = function SelectBar(p) {

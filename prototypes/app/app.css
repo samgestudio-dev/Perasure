@@ -32,3 +32,4 @@ html.ps-edge .app-wd__tune { top: calc(56px + var(--e)); }
 .app-bills__sum { display: block; width: 100%; text-align: left; }
 .app-bills__monthbar { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-gap-sm); }
 .app-bills__empty { width: 100%; }
+.app-bills__acts { display: flex; justify-content: center; gap: var(--spacing-gap-lg); }

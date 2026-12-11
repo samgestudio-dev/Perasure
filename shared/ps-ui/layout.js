@@ -245,7 +245,8 @@
      It drops in from above on the Smooth spring, coming into focus from the 3 px blur; it leaves upwards on LEAVE. */
   /* Toasts: the app's notices, stacked like iPhone notifications (owner) — every call shows a new one (a repeat is not merged or held back):
      the newest sits on top, the ones before it slip a little lower behind it, smaller and fainter (two show behind at most), each goes
-     after its own time, and a swipe to the left closes one at once. items [{ id, text }] (oldest first) · onClose(id) · top (frame px) */
+     after its own time, and a swipe to the left closes one at once. items [{ id, text, action }] (oldest first; action { label, onClick }: a button
+     at the toast's end, e.g. Undo — tapping it does the action and closes the toast) · onClose(id) · top (frame px) */
   var STACK = [{ y: 0, s: 1, o: 1 }, { y: 10, s: 0.94, o: 0.55 }, { y: 18, s: 0.88, o: 0.3 }];
   PS.Toasts = function Toasts(p) {
     var items = (p.items || []).slice(-3), n = items.length, MT = PS.MT, b = 'blur(' + MT.BLUR + 'px)', sw = R.useState({}), swiped = sw[0];
@@ -259,7 +260,10 @@
           animate: { opacity: k.o, y: PS.px(k.y), scale: k.s, x: 0, filter: 'blur(0px)', transition: { default: spring, opacity: d ? { duration: 0.2 } : MT.ENTER, filter: MT.ENTER } },
           exit: swiped[t.id] ? { x: '-110%', opacity: 0, transition: { x: spring, opacity: MT.LEAVE } } : { opacity: 0, y: -10, scale: 0.98, filter: b, transition: MT.LEAVE },
           drag: top ? 'x' : false, dragConstraints: { left: 0, right: 0 }, dragElastic: { left: 0.9, right: 0.08 },
-          onDragEnd: function (e, info) { if (info.offset.x < -56 || info.velocity.x < -320) swipe(t.id); } }, t.text);
+          onDragEnd: function (e, info) { if (info.offset.x < -56 || info.velocity.x < -320) swipe(t.id); } },
+          t.action ? [h('span', { key: 't', className: 'ps-toast__text' }, t.text),
+            h('button', { key: 'a', type: 'button', className: 'ps-toast__act ps-t-label-md', onPointerDownCapture: function (e) { e.stopPropagation(); },
+              onClick: function () { t.action.onClick(); p.onClose(t.id, 'action'); } }, t.action.label)] : t.text);
       })));
   };
   PS.Toast = function Toast(p) {

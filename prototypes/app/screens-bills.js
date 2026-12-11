@@ -22,7 +22,8 @@
   };
   function rowProps(o, onPay) {
     return { key: o.id, platform: o.platform, dot: o.dot, period: o.of ? o.n + ' of ' + o.of : null, amount: o.amount, minimum: o.kind === 'card' ? o.minimum : null,
-      status: BD.status(o), source: o.source, pinned: o.pinned, onPay: onPay, onClick: function () { APP.open('bill', { occId: o.id }); } };
+      status: BD.status(o), source: o.source, pinned: o.pinned, onPay: onPay,
+      onClick: function () { if (o.pinned) APP.open('paydetail', { id: o.dueId }); else APP.open('bill', { occId: o.id }); } };   /* a PeraSure payment opens the Payment detail it already has */
   }
   function payPeraSure(o) { if (APP.payFromBills) APP.payFromBills(o); else APP.set({ tab: APP.payTab() }); }
   function upload() { if (APP.screens['bill-upload']) APP.go('bill-upload'); else soon('Uploading a bill'); }
@@ -82,6 +83,61 @@
     }
     return h(PS.Screen, col, h('div', { className: 'app-stack-12' }, pending, summary, toggle, body));
   };
+
+  /* ---- one bill: what it is, its reminders, Mark as paid (with Undo), Edit (typed-in bills only), Delete ---- */
+  var KIND = { card: 'Credit card', loan: 'Loan app', utility: 'Monthly bill' };
+  function longDate(iso) { var p = BD.parts(iso); return MONTHS[p.m] + ' ' + p.d + ', ' + p.y; }
+  function setPaid(id, val) { var n = Object.assign({}, APP.S.paid); if (val === undefined) delete n[id]; else n[id] = val; APP.set({ paid: n }); }
+  function markPaid(o, val) {
+    var before = Object.prototype.hasOwnProperty.call(APP.S.paid, o.id) ? APP.S.paid[o.id] : undefined;
+    setPaid(o.id, val); APP.close();
+    APP.say('Marked as paid', null, { label: 'Undo', onClick: function () { setPaid(o.id, before); } });
+  }
+  APP.reminders = function (seriesId) { return Object.assign({ d3: true, d1: true, d0: true }, (APP.S.reminders || {})[seriesId]); };   /* all on until changed (owner) */
+  APP.sheet('bill', { kind: 'plain', label: 'Bill', className: 'ps-sheet--inset', render: function Bill(p) {
+    var S = APP.use(), o = APP.findOcc(p.params.occId), cs = R.useState(null), choose = cs[0], ot = R.useState(''), other = ot[0];
+    if (!o) return null;
+    var st = BD.status(o), card = o.kind === 'card', rem = APP.reminders(o.seriesId), paid = !!o.paid;
+    function remSet(k) { return function (on) { var r = Object.assign({}, S.reminders); r[o.seriesId] = Object.assign({}, rem); r[o.seriesId][k] = on; APP.set({ reminders: r }); }; }
+    var rows = [{ label: 'Type', value: KIND[o.kind] || 'Bill' }, o.of ? { label: 'Payment', value: o.n + ' of ' + o.of } : null]
+      .concat(card ? [{ label: 'Statement balance', value: o.amount == null ? 'Not set' : PS.money(o.amount) }, { label: 'Minimum payment', value: o.minimum == null ? 'Not set' : PS.money(o.minimum) }]
+        : [{ label: 'Amount', value: o.amount == null ? 'Not set' : PS.money(o.amount) }])
+      .concat([{ label: 'Due date', value: longDate(o.dueISO) }, { label: 'Status', value: paid ? (o.paid === 'min' ? 'Minimum paid' : typeof o.paid === 'number' ? PS.money(o.paid) + ' paid' : 'Paid') : st.label },
+        { label: 'Added', value: o.source === 'manual' ? 'Added by you' : 'Uploaded · checked by us' }]).filter(Boolean);
+    var pay;
+    if (paid) pay = h(PS.Button, { block: true, variant: 'neutral', onClick: function () { setPaid(o.id, false); APP.close(); APP.say('Marked as not paid'); } }, 'Mark as not paid');
+    else if (card && choose) {
+      var amt = choose === 'full' ? o.amount : choose === 'min' ? o.minimum : +other, ok = amt > 0;
+      pay = h('div', { className: 'app-stack-12' },
+        h(PS.Segmented, { id: 'bill-paid', value: choose, onChange: cs[1], items: [{ id: 'full', label: 'Full' }, { id: 'min', label: 'Minimum' }, { id: 'other', label: 'Other' }] }),
+        choose === 'other' ? h(PS.Field, { label: 'Amount paid', value: other, onChange: function (x) { ot[1](x.replace(/[^0-9.]/g, '')); }, inputMode: 'decimal', prefix: h('span', { className: 'ps-t-body-md' }, '₱'), autoFocus: true }) : null,
+        h(PS.Button, { block: true, disabled: !ok, onClick: function () { markPaid(o, choose === 'other' ? amt : choose); } }, ok ? 'Mark ' + PS.money(amt) + ' as paid' : 'Mark as paid'));
+    } else pay = h(PS.Button, { block: true, onClick: function () { if (card && o.minimum != null) cs[1]('full'); else markPaid(o, 'full'); } }, 'Mark as paid');
+    return h(R.Fragment, null,
+      h(PS.SheetHead, { title: o.platform, type: 'ps-t-title-16', onClose: APP.close }),
+      h('div', { className: 'app-stack-12' },
+        h(PS.Card, { className: 'ps-details' }, h(PS.Rows, { rows: rows })),
+        h(PS.Card, null, h(PS.BillsDay, { title: 'Reminders' },
+          h(PS.Switch, { key: 'd3', on: rem.d3, onChange: remSet('d3'), label: '3 days before' }),
+          h(PS.Switch, { key: 'd1', on: rem.d1, onChange: remSet('d1'), label: '1 day before' }),
+          h(PS.Switch, { key: 'd0', on: rem.d0, onChange: remSet('d0'), label: 'On the day' }))),
+        pay,
+        h('div', { className: 'app-bills__acts' },
+          o.source === 'manual' ? h(PS.Button, { variant: 'text', onClick: function () { APP.close(); if (APP.screens['bill-manual']) APP.go('bill-manual', { seriesId: o.seriesId }); else soon('Editing a bill'); } }, 'Edit') : null,
+          h(PS.Button, { variant: 'text', className: 'app-bills__del', onClick: function () { APP.open('bill-delete', { seriesId: o.seriesId }); } }, 'Delete'))));
+  } });
+  APP.sheet('bill-delete', { kind: 'card', label: 'Delete this bill', className: 'ps-confirm', render: function Del(p) {
+    var se = APP.billSeries().filter(function (x) { return x.id === p.params.seriesId; })[0];
+    if (!se) return null;
+    var n = se.periods.length, body = 'This removes ' + (n === 1 ? 'it' : 'all ' + n + ' payments') + ' from your calendar and stops its reminders.'
+      + (se.source === 'upload' ? ' You’ll need to upload it again and wait for us to check it.' : '');
+    return h(PS.Confirm, { title: 'Delete ' + se.platform + '?', body: body, cancel: 'Cancel', ok: 'Delete', onClose: APP.close, onOk: function () {
+      var S = APP.S;
+      if (se.source === 'manual' && (S.added || []).some(function (x) { return x.id === se.id; })) APP.set({ added: S.added.filter(function (x) { return x.id !== se.id; }), sheet: null });
+      else APP.set({ removed: (S.removed || []).concat([se.id]), sheet: null });
+      APP.say(se.platform + ' deleted');
+    } });
+  } });
 
   /* ---- the month by platform (tap the totals) ---- */
   APP.sheet('bills-month', { kind: 'plain', label: 'This month by platform', className: 'ps-sheet--inset', render: function Month(p) {
