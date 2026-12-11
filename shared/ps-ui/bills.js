@@ -237,7 +237,7 @@
     }
     function arrow(dm, off, label) {
       return h(m.button, Object.assign({ type: 'button', className: 'ps-bmon__arrow', 'aria-label': label, disabled: off, onClick: function () { go(dm); } }, off ? null : PS.press(true)),
-        h(PS.Icon, { name: 'chevron-right', size: 16, color: 'var(--border-accent-emphasis)', style: dm < 0 ? { transform: 'scaleX(-1)' } : null }));   /* the date picker's arrow: one Chevron Right, turned for ‹ */
+        h(PS.Icon, { name: 'chevron-right', size: 16, color: 'primary', style: dm < 0 ? { transform: 'scaleX(-1)' } : null }));   /* the date picker's arrow (one Chevron Right, turned for ‹), in the default navy (owner, 2026-12-11) */
     }
     return h('div', { className: 'ps-bmon' },
       h('div', { className: 'ps-bmon__head' }, arrow(-1, cur <= t0, 'Previous month'),
