@@ -92,7 +92,10 @@ html.ps-edge .ps-frame { margin-top: var(--ftop); overflow: visible; }
 .ps-psheet__base { position: absolute; inset: 0; overflow: hidden; }
 .ps-psheet__scrim { position: absolute; inset: 0; z-index: 8; background: var(--overlay-scrim); }
 .ps-psheet__card { position: absolute; left: 0; right: 0; top: calc(40px + var(--spacing-padding-md)); bottom: 0; z-index: 8; overflow: hidden;
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--bg-page); box-shadow: var(--blur-glass-shadow); }
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--bg-page); box-shadow: var(--blur-glass-shadow); will-change: transform; }
+/* its own GPU layers (will-change): the card follows the finger down, its scroller bounces up — each frame only moves a layer, with no repaint
+   of the page or the card's large shadow (dropped frames on iOS, owner 2026-12-11) */
+.ps-psheet__card .ps-scroll { will-change: transform; }
 html.ps-edge .ps-psheet__card { top: calc(40px + var(--e) + var(--spacing-padding-md)); }
 .ps-psheet__body { position: absolute; left: 0; right: 0; top: -40px; bottom: 0; }   /* -40 only: on iOS Safari (ps-edge) the page's .ps-screen
    already grows up by --e behind the status bar — subtracting it here too lifted the header onto the card's edge (owner's iPhone, 2026-12-11) */

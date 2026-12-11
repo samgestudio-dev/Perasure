@@ -226,7 +226,8 @@
     /* pushed up past the end of its content (or with nothing to scroll), the card stays where it is and only its content over-scrolls: it
        follows the finger with a rubber band from the point the content ran out (also in the middle of a scroll) and springs back (owner,
        2026-12-11). iOS's own bounce is off on sheets (useSheetPull), so this is the bounce; on CSS `translate`. Same curve and spring back as
-       the Bills card's over-drag (bills.js rubber: iOS's (1 - 1/(x·0.55/d + 1))·d with d = the card's height; PS.MT.SPRING) */
+       the Bills card's over-drag (bills.js rubber: iOS's (1 - 1/(x·0.55/d + 1))·d with d = the card's height; PS.MT.SPRING). It moves the
+       scroller, held on its own GPU layer (ps-ui.css), so a frame is only a move, never a repaint of the page (iOS dropped frames, 2026-12-11) */
     R.useEffect(function () {
       var el = box.current; if (!el) return; var t = null, back = null;
       function scrollerOf(n) {
@@ -242,7 +243,7 @@
       function ts(e) {
         if (e.touches.length !== 1) { settle(); return; }
         if (back) { back.stop(); back = null; }
-        var sc = scrollerOf(e.target), c = sc ? sc.firstElementChild : el.querySelector('.ps-col');
+        var sc = scrollerOf(e.target), c = sc || el.querySelector('.ps-col');   /* the scroller itself moves (already its own layer), not its long content */
         if (c) put(c, 0);
         t = c ? { sc: sc, c: c, base: null, on: false, r: 0 } : null;
       }
