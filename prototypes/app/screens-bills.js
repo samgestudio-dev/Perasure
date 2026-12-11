@@ -251,7 +251,7 @@
         h('p', { className: 'app-bills__src ps-t-caption-xs' }, own ? 'Your PeraSure loan' : o.source === 'manual' ? 'Added by you' : 'Uploaded · checked by PeraSure')));
   });
   /* ---- your loans: every loan product and card in one place (owner, 2026-12-11) — the totals, then each product, grouped ---- */
-  var LOANKINDS = [['perasure', 'PeraSure'], ['loan', 'Loan apps'], ['card', 'Credit cards']];   /* monthly bills (utilities) aren't loans */
+  var LOANKINDS = [['perasure', 'PeraSure'], ['card', 'Credit cards'], ['loan', 'Loan apps']];   /* monthly bills (utilities) aren't loans · cards above loan apps (owner, 2026-12-11) */
   function loanSums(list) {
     var open = list.filter(function (x) { return !x.paid; }), done = list.filter(function (x) { return x.paid; });
     var sum = function (xs, f) { return xs.reduce(function (t, x) { return t + (f(x) || 0); }, 0); };
