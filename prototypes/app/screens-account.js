@@ -20,6 +20,12 @@
       { id: 'history', icon: 'history', label: 'Loan history', onClick: inUse ? go('history') : login }, { id: 'faq', icon: 'info', label: 'FAQs', onClick: go('faqs') },
       { id: 'contact', icon: 'support-chat', label: 'Contact us', onClick: APP.support }, { id: 'manage', icon: 'user-circle', label: 'Manage account', onClick: inUse ? go('manage') : login },
       { id: 'about', icon: 'help-circle', label: 'About PeraSure', onClick: go('about') }];
+    /* the bill tool's rows (spec): Express can move up to Plus, Bills only can check a limit, everyone has their documents */
+    var extra = [];
+    if (inUse && S.mode === 'express' && S.plus === 'none') extra.push({ id: 'plus', icon: 'arrow-up', label: 'Upgrade to Plus', onClick: go('plus-upload', { from: 'upgrade' }) });
+    if (S.mode === 'bills') extra.push({ id: 'limit', icon: 'wallet-filled', label: 'Check your limit', onClick: inUse ? function () { APP.apply(); } : login });
+    extra.push({ id: 'docs', icon: 'order', label: 'Documents', onClick: inUse ? go('documents') : login });
+    menu.splice(3, 0, extra[0]); extra.slice(1).forEach(function (x, i) { menu.splice(4 + i, 0, x); });
     if (!inUse) return h(PS.Screen, { colBottom: 120, className: 'app-account', top: head },
       h(PS.GuestProfile, { onLogin: login }),
       h(PS.CreditLimitCard, { masked: true, onClick: login }),
@@ -45,6 +51,7 @@
     var body = function (unknown) { return [
       h(PS.HubCard, { key: 'card', unknown: unknown, total: c.total, used: used, available: c.available, onWithdraw: function () { APP.borrow(); }, onInfo: function (e) { APP.tipAt(e.currentTarget, 'Your total credit limit is the most you can borrow at one time.', null, { icon: 'pending' }); } }),
       h(PS.Tiles, { key: 'tiles', title: 'Credit history', items: [{ id: 'adj', art: 'credit-adjustments', label: 'Credit adjustments', onClick: go('credit', { tab: 'adj' }) }, { id: 'act', art: 'borrowing-activity', label: 'Borrowing activity', onClick: go('credit', { tab: 'act' }) }] }),
+      APP.S.mode === 'express' && APP.S.plus === 'none' ? h(PS.BillsNudge, { key: 'plus', icon: 'arrow-up', title: 'Add a bill to raise your limit', sub: 'Plus usually comes with a higher limit', onClick: go('plus-upload', { from: 'upgrade' }) }) : null,
       h(PS.Tips, { key: 'tips', title: 'How to improve your credit limit', items: [
         { title: 'Repay on time', body: 'Pay on or before your due date to qualify for limit increases from ₱5,000 to ₱15,000.' },
         { title: 'Use loans responsibly', body: 'Regular and responsible borrowing and repayment can help build a better credit profile.' },

@@ -123,6 +123,12 @@ window.BD = (function () {
     var list = occs.filter(function (o) { return o.kind === 'perasure' && !o.paid; });
     return list.length ? list[0] : null;
   }
+  /* bills from other platforms still to pay, due today up to `within` days ahead (7), soonest first — Plus's "due this week" on Home */
+  function dueSoon(occs, within, today) {
+    var w = within == null ? 7 : within;
+    return occs.filter(function (o) { var left = days(today || TODAY, o.dueISO); return o.kind !== 'perasure' && !o.paid && left >= 0 && left <= w; })
+      .sort(function (a, b) { return a.dueISO < b.dueISO ? -1 : a.dueISO > b.dueISO ? 1 : 0; });
+  }
   /* paying from Bills: tapping a payment ticks it and every unpaid one before it (owner: payments are paid in order) */
   function ticksFor(o, occs) {
     return occs.filter(function (x) { return x.seriesId === o.seriesId && !x.paid && x.n <= o.n; }).length;
@@ -149,5 +155,5 @@ window.BD = (function () {
   }
 
   return { TODAY: TODAY, sample: sample, perasure: perasure, occurrences: occurrences, onDay: onDay, marks: marks, summary: summary, byPlatform: byPlatform,
-    range: range, status: status, nextPeraSure: nextPeraSure, ticksFor: ticksFor, tabs: tabs, expand: expand, addMonths: addMonths, parts: parts, iso: iso, days: days };
+    range: range, status: status, nextPeraSure: nextPeraSure, dueSoon: dueSoon, ticksFor: ticksFor, tabs: tabs, expand: expand, addMonths: addMonths, parts: parts, iso: iso, days: days };
 })();

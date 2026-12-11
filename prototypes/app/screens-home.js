@@ -64,19 +64,38 @@
     return null;
   }
   APP.plusCards = plusCards;
+  /* ---- the bill tool on Home, by product: Express gets a card that can be put away (S.promoClosed, for this visit), Plus the bills due in
+     the next 7 days (none due: no card). Both lead to the Bills tab ---- */
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function billsCard(S) {
+    var toBills = function () { APP.set({ tab: 'bills' }); };
+    if (S.mode === 'express' && !S.promoClosed && S.plus === 'none') return h(PS.BillsNudge, { key: 'bills', icon: 'calendar', title: 'See all your bills in one place', sub: 'Due dates on one calendar, with reminders',
+      onClick: toBills, onClose: function () { APP.set({ promoClosed: true }); }, closeLabel: 'Hide this card' });
+    if (S.mode === 'plus' && APP.billOccs) {
+      var soon = BD.dueSoon(APP.billOccs());
+      if (!soon.length) return null;
+      var sub = soon.slice(0, 2).map(function (o) { var p = BD.parts(o.dueISO); return o.platform + ' on ' + MON[p.m] + ' ' + p.d; }).join(' · ') + (soon.length > 2 ? ' · …' : '');
+      return h(PS.BillsNudge, { key: 'bills', icon: 'bell', title: soon.length + (soon.length === 1 ? ' bill' : ' bills') + ' due this week', sub: sub, onClick: toBills });
+    }
+    return null;
+  }
 
   var opened = false;
   APP.tabs.home = function Home() {
     var S = APP.use(), st = AD.states[S.user], credit = CS.credit, body;
-    if (S.user === 'guest' || S.user === 'new') {
+    if (S.mode === 'bills') {   /* Bills only: no loan yet — just the way to check a limit (applying adds bills and moves to Plus) */
+      body = [h(PS.Hero, Object.assign({ key: 'hero' }, AD.hero, { onClick: apply }))].concat(trust());
+    } else if (S.user === 'guest' || S.user === 'new') {
       body = [h(PS.Hero, Object.assign({ key: 'hero' }, AD.hero, { onClick: apply })), h(PS.Reviews, { key: 'rev', items: AD.reviews })].concat(trust());
     } else if (S.user === 'review') {
-      body = (plusCards(S) || [h(PS.StateCard, { key: 's', icon: 'history', title: st.title, body: st.body })]).concat([paymentCard(S)]).concat(trust());
+      body = (plusCards(S) || [h(PS.StateCard, { key: 's', icon: 'history', title: st.title, body: st.body })]).concat([paymentCard(S), billsCard(S)]).concat(trust());
     } else if (S.user === 'docs') {
       body = [h(PS.StateCard, { key: 's', title: st.title, body: st.body, timer: { label: 'Time remaining', value: st.timer }, button: { label: 'Add documents', tone: 'white', onClick: function () { APP.go('docs'); } } }),
         h(PS.Strip, { key: 'chat', raised: true, icon: 'support-chat', text: 'Have a question about your application? Chat with support!', chevron: true, onClick: APP.support })].concat(trust());
     } else if (S.user === 'declined') {
-      body = [h(PS.StateCard, { key: 's', title: st.title, body: st.body, support: { text: st.ask, onClick: APP.support } }),
+      /* declined: a quiet way to add a bill for next time — no upgrade, no limit promised (spec) */
+      body = [h(PS.StateCard, { key: 's', title: st.title, body: st.body + ' Adding a credit card or loan app bill gives us more to go on when you apply again.', support: { text: st.ask, onClick: APP.support },
+          second: { label: 'Add a bill', onClick: function () { APP.go('plus-upload', { from: 'declined' }); } } }),
         h('div', { key: 'offer', className: 'app-stack-8' }, h(PS.DotTitle, null, 'More for you'), h(PS.OfferCard, Object.assign({}, AD.offer, { onClick: function () { APP.say('LoadCash opens outside the test app.'); } })))].concat(trust());
     } else if (S.user === 'expired') {
       body = [h(PS.StateCard, { key: 's', title: st.title, body: st.body, button: { label: 'Reapply now', onClick: function () { APP.apply(); } } }), paymentCard(S)].concat(trust());
@@ -105,7 +124,7 @@
               onWithdraw: function () { APP.borrow(); }, onInfo: function (e) { APP.tipAt(e.currentTarget, tip, null, { icon: 'pending' }); } }),
         plusCards(S),   /* Express moving up to Plus: the check shows under the credit card */
         update ? h(PS.Strip, { key: 'upd', raised: true, icon: 'info', title: 'You have updates on your loan', sub: 'Tap to view the latest status', count: 1, onClick: function () { APP.go('order'); } }) : null,
-        paymentCard(S),
+        paymentCard(S), billsCard(S),
         h(PS.HomeCoupons, { key: 'coupons', coupons: cards, onOpen: function () { APP.go('coupons'); } }), more()].concat(trust());
     }
     var first = R.useRef(!opened); opened = true;   /* the first time home shows (after the splash) its cards rise in */

@@ -98,3 +98,15 @@ test('expand: a bill typed in without an amount keeps it unknown (null), never 0
   const occ = BD.occurrences([s]);
   assert.equal(BD.summary(occ, 2026, 11).due, 0);
 });
+
+test('dueSoon: unpaid bills from other platforms due today to 7 days ahead, soonest first; never the PeraSure loan or overdue ones', () => {
+  const { BD } = load(['prototypes/app/bills-data.js']);
+  const occ = [
+    { id: 'a', kind: 'card', platform: 'A', dueISO: '2026-11-19', paid: false },   // +7: in
+    { id: 'b', kind: 'loan', platform: 'B', dueISO: '2026-11-12', paid: false },   // today: in
+    { id: 'c', kind: 'loan', platform: 'C', dueISO: '2026-11-20', paid: false },   // +8: out
+    { id: 'd', kind: 'loan', platform: 'D', dueISO: '2026-11-10', paid: false },   // overdue: out
+    { id: 'e', kind: 'perasure', platform: 'PeraSure', dueISO: '2026-11-17', paid: false },
+    { id: 'f', kind: 'utility', platform: 'F', dueISO: '2026-11-15', paid: true }];
+  assert.deepEqual(plain(BD.dueSoon(occ).map(o => o.id)), ['b', 'a']);
+});

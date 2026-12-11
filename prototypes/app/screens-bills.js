@@ -286,10 +286,12 @@
       var patch = { plus: 'review', pending: APP.S.pending.concat(sent) };
       if (APP.S.mode === 'bills') patch.mode = 'plus';   /* Bills only applying for a loan with bills: the Plus path */
       if (from === 'apply') { APP.set(patch); APP.sendApplication(); return; }
+      if (from === 'declined') { APP.run(function () { APP.set({ pending: patch.pending }); APP.back(); APP.say('Thanks, we’ve got your bills. We’ll look at them when you apply again.', 3600); }); return; }
       APP.run(function () { APP.set(patch); APP.back(); APP.say('Thanks, we’ve got your bills. We’ll check them, usually within 2–12 hours. You can still borrow with Express.', 3800); });
     }
     return h(APP.Page, { title: '', colBottom: 140, bottom: h(PS.BottomBar, null, h(PS.Button, { block: true, inactive: !ready, onClick: submit }, 'Submit')) },
-      h(APP.Head, { title: 'Add your bills for Plus', body: 'We check them by hand, usually within 2–12 hours. Screenshots are fine.' }),
+      from === 'declined' ? h(APP.Head, { title: 'Add a bill', body: 'A credit card or loan app bill gives us more to go on when you apply again. Screenshots are fine.' })   /* no upgrade, no limit (spec) */
+        : h(APP.Head, { title: 'Add your bills for Plus', body: 'We check them by hand, usually within 2–12 hours. Screenshots are fine.' }),
       h('div', { className: 'app-stack-20' },
         h('div', { className: 'app-stack-12' }, h(PS.SectionLabel, null, 'REQUIRED · ADD AT LEAST ONE'), PLUS_REQ.map(list)),
         h('div', { className: 'app-stack-12' }, h(PS.SectionLabel, null, 'OPTIONAL'), PLUS_OPT.map(list)),

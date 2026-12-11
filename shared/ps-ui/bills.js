@@ -106,6 +106,16 @@
       kids.length ? h('div', { className: 'ps-bday__rows' }, kids) : h('p', { className: 'ps-bday__none ps-t-body-md' }, p.empty || 'Nothing due this day'));
   };
 
+  /* BillsNudge: a white one-line card that leads to the bill tool or to Plus — an icon on a green tile, a title, a line under it, a chevron;
+     with onClose a × to put it away (Home's Bills card for Express). icon · title · sub · onClick · onClose (optional) · closeLabel */
+  PS.BillsNudge = function BillsNudge(p) {
+    return h('div', { className: 'ps-bnudge' },
+      h(m.button, Object.assign({ type: 'button', className: 'ps-bnudge__main', onClick: p.onClick }, PS.press()),
+        h('span', { className: 'ps-bnudge__tile' }, h(PS.Icon, { name: p.icon || 'calendar', size: 20, color: 'var(--fg-success-strong)' })),
+        h('span', { className: 'ps-bnudge__text' }, h('span', { className: 'ps-t-title-14' }, p.title), p.sub ? h('span', { className: 'ps-t-caption-xs ps-c-tertiary' }, p.sub) : null),
+        p.onClose ? null : h(PS.Icon, { name: 'chevron-right', size: 16, color: 'tertiary' })),
+      p.onClose ? h('button', { type: 'button', className: 'ps-bnudge__close', 'aria-label': p.closeLabel || 'Close', onClick: p.onClose }, h(PS.Icon, { name: 'close', size: 16, color: 'tertiary' })) : null);
+  };
   /* ProductChoice: the one-time choice after sign-up — Express and Plus side by side (they stack when the text is large), the same three facts
      in the same order on each so they compare line by line (limit · time · what you need), "Recommended" sitting on Plus's top edge and a
      light that runs round its border once (not with reduced motion), and a text link under them for people who only want the bill tool.
