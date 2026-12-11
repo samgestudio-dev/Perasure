@@ -136,11 +136,14 @@
       var nx = occ.filter(function (o) { return !o.paid && o.dueISO >= from; }).sort(function (a, b) { return a.dueISO < b.dueISO ? -1 : 1; })[0];
       if (nx) { shown = nx.dueISO; day = BD.onDay(occ, shown).slice().sort(byKind); }   /* no note over it (owner, 2026-12-11): its own date says it */
     }
+    /* the card's rows (Monzo's dated list, owner 2026-12-11): logo, name, amount — no "2 of 4 · Nov 15", no card minimum, no chevron
+       (overdue or paid still shows under the amount) */
+    var dayItem = function (o) { return h(PS.BillItem, Object.assign(itemProps(o), { sub: null, minimum: null, chevron: false, logoSize: 'md' })); };
     var groups = {}, more = [];   /* open, the sheet lists the later days of that month only, never earlier ones (owner, 2026-12-11) */
     occ.forEach(function (o) { if (o.dueISO > shown && o.dueISO.slice(0, 7) === shown.slice(0, 7)) (groups[o.dueISO] = groups[o.dueISO] || []).push(o); });
-    Object.keys(groups).sort().forEach(function (d) { more.push({ title: APP.fullDay(d), items: groups[d].map(function (o) { return h(PS.BillItem, itemProps(o)); }) }); });
+    Object.keys(groups).sort().forEach(function (d) { more.push({ title: APP.fullDay(d), items: groups[d].map(dayItem) }); });
     var sheet = h(PS.BillsSheet, { nav: true, title: APP.fullDay(shown), more: more, open: os[0], onOpen: os[1], onPeek: function (x) { if (Math.abs(x - pk[0]) > 1) pk[1](x); } },
-      day.map(function (o) { return h(PS.BillItem, itemProps(o)); }));
+      day.map(dayItem));
     var body = r ? h(PS.Card, null, h(PS.BillsMonth, { month: { y: v.y, m: v.m }, days: days, selected: v.sel, today: BD.TODAY, min: r.min, max: r.max,
       onSelect: function (d) { var p = BD.parts(d); set({ sel: d, y: p.y, m: p.m }); }, onMonth: function (mo) { set({ y: mo.y, m: mo.m }); } })) : null;
     return { body: body, sheet: sheet, room: Math.round(pk[0]) + 24 + 68 };   /* 68: the tab bar the sheet docks above */

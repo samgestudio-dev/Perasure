@@ -178,7 +178,7 @@
 
   /* BillLogo: a platform's square tile, as Monzo shows each app's logo. A known Philippine lender, wallet or bank (BILL_LOGOS: GCash, Shopee,
      Maya, GrabPay, the big banks, Meralco, the top loan apps — every platform is named by its app, owner 2026-12-11) shows its real logo on white; PeraSure its mark on navy;
-     anything else (a bill typed in) its colour (1…5) and first letter. platform · dot · size sm (a calendar day) | md (a row) */
+     anything else (a bill typed in) its colour (1…5) and first letter. platform · dot · size sm (a calendar day, 24) | none (a row, 36) | md (the calendar card's rows, 32) | lg (a page's head, 64) */
   var BILL_LOGOS = [[/perasure/i, 'perasure-mark.svg'], [/gcash|gloan|ggives|gcredit/i, 'pay-gcash.png'], [/shopee|spaylater|spay\b/i, 'pay-shopeepay.png'],
     [/maya/i, 'pay-maya.png'], [/grab/i, 'pay-grabpay.png'], [/gotyme/i, 'pay-gotyme.png'], [/coins/i, 'pay-coins.png'], [/\bbpi\b/i, 'pay-bpi.png'],
     [/\bbdo\b/i, 'pay-bdo.png'], [/metrobank/i, 'pay-metrobank.png'], [/security ?bank/i, 'pay-security-bank.png'], [/unionbank/i, 'pay-unionbank.png'],
@@ -261,10 +261,10 @@
     return 'color-mix(in oklch, var(--ps-bill-dot-' + (dot && /^[1-5]$/.test(String(dot)) ? dot : 1) + ') 24%, var(--bg-page))';
   };
   PS.BillLogo = function BillLogo(p) {
-    var sm = p.size === 'sm', lg = p.size === 'lg', file = PS.billLogo(p.platform), own = file === 'perasure-mark.svg';
-    if (file) return h('span', { className: PS.cx('ps-blogo', own ? 'ps-blogo--brand' : 'ps-blogo--img', sm && 'ps-blogo--sm', lg && 'ps-blogo--lg'), 'aria-hidden': true },
+    var sm = p.size === 'sm', md = p.size === 'md', lg = p.size === 'lg', file = PS.billLogo(p.platform), own = file === 'perasure-mark.svg';
+    if (file) return h('span', { className: PS.cx('ps-blogo', own ? 'ps-blogo--brand' : 'ps-blogo--img', sm && 'ps-blogo--sm', md && 'ps-blogo--md', lg && 'ps-blogo--lg'), 'aria-hidden': true },
       h('img', { src: PS.asset('logos/' + file), alt: '', className: own ? 'ps-blogo__mark' : null }));
-    return h('span', { className: PS.cx('ps-blogo', 'ps-blogo--' + (p.dot || 'brand'), sm && 'ps-blogo--sm', lg && 'ps-blogo--lg', sm ? 'ps-t-label-xs' : lg ? 'ps-t-title-md' : 'ps-t-label-md'), 'aria-hidden': true }, initial(p.platform));
+    return h('span', { className: PS.cx('ps-blogo', 'ps-blogo--' + (p.dot || 'brand'), sm && 'ps-blogo--sm', md && 'ps-blogo--md', lg && 'ps-blogo--lg', sm ? 'ps-t-label-xs' : lg ? 'ps-t-title-md' : 'ps-t-label-md'), 'aria-hidden': true }, initial(p.platform));
   };
 
   /* BillsStats: Monzo's two cards over the calendar — the month's total and how many payments, and what is still to pay with when the next one
@@ -406,20 +406,23 @@
      small decimals (a card's minimum under it) and a chevron. Overdue: the line under the amount is red; paid: greyed; the PeraSure loan has
      Pay in place of the chevron while unpaid. An unknown amount reads "Amount not set".
      On one platform's own page the platform is known: logo: false drops the logo and title replaces the name (the date, "Payment 2 of 4" under it).
-     platform · dot · title (in place of the platform's name) · logo (default true) · sub · amount · minimum · status { key, label } · onPay · onClick */
+     In the calendar's card (Monzo's dated list, owner 2026-12-11) a row is only logo, name and amount: no line under the name, no chevron
+     (chevron: false), a smaller logo (logoSize: 'md', 32 px).
+     platform · dot · title (in place of the platform's name) · logo (default true) · logoSize (BillLogo size) · sub · amount · num (the amount's size, default 'xs')
+     · minimum · status { key, label } · chevron (default true) · onPay · onClick */
   PS.BillItem = function BillItem(p) {
     var st = p.status || {}, paid = st.key === 'paid', late = st.key === 'overdue';
     function key(e) { if ((e.key === 'Enter' || e.key === ' ') && p.onClick) { e.preventDefault(); p.onClick(); } }
     var under = late || paid || st.key === 'today' ? h('span', { className: PS.cx('ps-t-caption-xs', late ? 'ps-c-negative' : 'ps-c-tertiary') }, st.label)
       : p.minimum != null ? h('span', { className: 'ps-t-caption-xs ps-c-tertiary' }, 'Min ' + PS.money(p.minimum)) : null;
     return h(m.div, Object.assign({ role: 'button', tabIndex: 0, className: PS.cx('ps-bitem', paid && 'is-paid'), onClick: p.onClick, onKeyDown: key }, PS.press()),
-      p.logo === false ? null : h(PS.BillLogo, { platform: p.platform, dot: p.dot }),
+      p.logo === false ? null : h(PS.BillLogo, { platform: p.platform, dot: p.dot, size: p.logoSize }),
       h('span', { className: 'ps-bitem__main' }, h('span', { className: 'ps-bitem__name ps-t-label-md' }, p.title || p.platform), p.sub ? h('span', { className: 'ps-t-caption-sm ps-c-tertiary' }, p.sub) : null),
       h('span', { className: 'ps-bitem__side' },
-        p.amount == null ? h('span', { className: 'ps-t-caption-sm ps-c-tertiary' }, 'Amount not set') : h(PS.Amount, { value: p.amount, num: 'xs', className: 'ps-bitem__amt' }),
+        p.amount == null ? h('span', { className: 'ps-t-caption-sm ps-c-tertiary' }, 'Amount not set') : h(PS.Amount, { value: p.amount, num: p.num || 'xs', decNum: p.num && p.num !== 'xs' ? 'xs' : null, className: 'ps-bitem__amt' }),
         under),
       p.onPay && !paid ? h(PS.Button, { size: 'sm', className: 'ps-bitem__pay', onClick: function (e) { e.stopPropagation(); p.onPay(); } }, 'Pay')
-        : h(PS.Icon, { name: 'chevron-right', size: 16, color: 'tertiary' }));
+        : p.chevron === false ? null : h(PS.Icon, { name: 'chevron-right', size: 16, color: 'tertiary' }));
   };
 
   /* BillsSheet: the picked day under Monzo's calendar, a floating card docked near the bottom of the page (a gap left, right and below). Docked it shows the day and its first bill, on a
@@ -430,6 +433,8 @@
      Place it in the page's overlay (APP.Page overlay); the page keeps room for it under its content with onPeek.
      Open, it also lists the days after it in that month (more: one card per day; the page passes only later days). Those cards are always there
      under the clip and fade in (rising 10 px) with the drag's progress, one card after another, so they follow the finger and closing runs it backwards.
+     Laid out as Monzo's dated list (owner, 2026-12-11): each day's date in capitals over its own white card of rows; open, the card's ground
+     turns from a shade lighter than the page to the page's own colour (Bg/Page), following the drag.
      title · open (expanded) · onOpen(bool) · onPeek(px: the docked height) · children (BillItem) · more [{ title, items: BillItem[] }]
      · the page behind darkens as it opens (Overlay/Scrim at full open; tap it to dock) · nav: on a tab page — it docks (and grows) above the app's tab bar · top (px): the header's height when it isn't 116 (tabs under it), so it
      grows to just under them */
@@ -504,16 +509,16 @@
       /* the scrim deepens as the card opens (owner, 2026-12-11): none docked, Overlay/Scrim open, following the drag; open, a tap on it docks the card */
       h(m.span, { className: 'ps-bsheet__scrim', style: { opacity: prog }, 'aria-hidden': true, onClick: function () { if (open) set(false); } }),
       h('span', { ref: room, className: 'ps-bsheet__room', 'aria-hidden': true }),
-      h(m.section, { ref: panel, className: PS.cx('ps-bsheet__panel', open && 'is-open'), style: { height: hv, y: oy }, 'aria-label': p.title,
+      h(m.section, { ref: panel, className: PS.cx('ps-bsheet__panel', open && 'is-open'), style: { height: hv, y: oy, '--ps-bsheet-p': prog }, 'aria-label': p.title,
           onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: cancel },
         h('div', { className: 'ps-bsheet__bar', role: 'button', tabIndex: 0, 'aria-expanded': open, 'aria-label': open ? 'Show the calendar' : 'Show the bills after this day',
           onKeyDown: key }, h('span', { className: 'ps-bsheet__grab' })),
         h('div', { ref: scroller, className: 'ps-bsheet__scroll' },   /* the cards scroll here; the bar above them stays put */
-          h('div', { className: 'ps-bsheet__card' },
-            h('div', { ref: peekEl, className: 'ps-bsheet__peek' },
-              h('p', { className: 'ps-bsheet__title ps-t-label-md' }, p.title),
-              kids[0]),
-            rest.length ? h('div', { className: 'ps-bsheet__rows' }, rest) : null),
+          h('div', { className: 'ps-bsheet__day' },
+            h('p', { className: 'ps-bsheet__title' }, p.title),
+            h('div', { className: 'ps-bsheet__card' },
+              h('div', { ref: peekEl, className: 'ps-bsheet__peek' }, kids[0]),
+              rest.length ? h('div', { className: 'ps-bsheet__rows' }, rest) : null)),
           p.more ? p.more.map(function (g, i) {   /* always here (clipped when docked), so nothing pops in or out */
             return h(LaterDay, { key: g.title, g: g, i: i, n: p.more.length, prog: prog, open: open });
           }) : null)));
@@ -523,9 +528,11 @@
   function LaterDay(p) {
     var w = 0.45, step = Math.min(0.15, (0.9 - w) / Math.max(1, p.n - 1)), a = 0.1 + p.i * step, g = p.g;
     var o = M.useTransform(p.prog, [a, a + w], [0, 1]), y = M.useTransform(p.prog, [a, a + w], [MT.Y.block, 0]);
-    return h(m.div, { className: 'ps-bsheet__card', style: { opacity: o, y: y }, 'aria-hidden': p.open ? undefined : true },
-      h('div', { className: 'ps-bsheet__peek' }, h('p', { className: 'ps-bsheet__title ps-t-label-md' }, g.title), g.items[0]),
-      g.items.length > 1 ? h('div', { className: 'ps-bsheet__rows' }, g.items.slice(1)) : null);
+    return h(m.div, { className: 'ps-bsheet__day', style: { opacity: o, y: y }, 'aria-hidden': p.open ? undefined : true },
+      h('p', { className: 'ps-bsheet__title' }, g.title),
+      h('div', { className: 'ps-bsheet__card' },
+        h('div', { className: 'ps-bsheet__peek' }, g.items[0]),
+        g.items.length > 1 ? h('div', { className: 'ps-bsheet__rows' }, g.items.slice(1)) : null));
   }
 
   /* BillsOptions: Monzo's card of ways in ("Track an existing payment", "Set up a new payment") — an icon on a tile, a title, a line under it,
