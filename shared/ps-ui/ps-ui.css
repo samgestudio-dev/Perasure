@@ -6,6 +6,9 @@
    responsive: they fill the phone's width with the 16 px page margins and are never scaled (phone-fit.js). */
 
 :root {
+  /* Bills: the platforms' dots, in Bills' order (the tokens have no category colours); the PeraSure loan uses --bg-brand */
+  --ps-bill-dot-1: var(--palette-blue-500); --ps-bill-dot-2: var(--palette-orange-500); --ps-bill-dot-3: var(--palette-green-500);
+  --ps-bill-dot-4: var(--palette-mist-500); --ps-bill-dot-5: var(--palette-blue-300);
   --ps-weight-light: 300;                   /* Figma text style Body/lg-light (Hanken Grotesk Light) — no weight token */
   --ps-shade-30: rgba(0, 1, 40, 0.3);        /* Figma: the shadow colour at 30% (credit card track, Withdraw button) — no token */
   --ps-countdown: #ff5e00;                   /* Figma: coupon countdown text and clock — no token */
@@ -1493,3 +1496,41 @@ html.ps-landing body { -webkit-text-size-adjust: 100%; }
 .ps-legal--inverse { gap: var(--spacing-gap-2xs); color: var(--ps-on-navy-faint); }
 .ps-legal--inverse p { text-wrap: balance; }
 .ps-legal--inverse > :first-child { margin-bottom: var(--spacing-gap-xs); color: var(--ps-on-navy-soft); letter-spacing: 0.06em; }   /* the company: a touch brighter, spaced caps */
+
+/* Bills (shared/ps-ui/bills.js): the platform dot, the month (Apple Calendar's month view), a payment row, the month's totals */
+.ps-bdot { flex: none; width: 0.625rem; height: 0.625rem; border-radius: var(--radius-full); background: var(--bg-brand); }
+.ps-bdot--sm { width: 0.3125rem; height: 0.3125rem; }
+.ps-bdot--1 { background: var(--ps-bill-dot-1); } .ps-bdot--2 { background: var(--ps-bill-dot-2); } .ps-bdot--3 { background: var(--ps-bill-dot-3); }
+.ps-bdot--4 { background: var(--ps-bill-dot-4); } .ps-bdot--5 { background: var(--ps-bill-dot-5); } .ps-bdot--brand { background: var(--bg-brand); }
+.ps-bcal { display: flex; flex-direction: column; gap: var(--spacing-gap-sm); }
+.ps-bcal__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--spacing-gap-sm); min-height: 2rem; }   /* large text: Today and ‹ › go under the month */
+.ps-bcal__title { color: var(--fg-default); white-space: nowrap; }
+.ps-bcal__acts { display: flex; align-items: center; gap: var(--spacing-gap-xs); margin-left: auto; }
+.ps-bcal__today { padding: var(--spacing-padding-xs) var(--spacing-padding-sm); border-radius: var(--radius-full); color: var(--fg-accent); touch-action: manipulation; }
+.ps-bcal__arrow { width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-full); touch-action: manipulation; }
+.ps-bcal__arrow:disabled { opacity: 0.35; }   /* the first or the last payment's month */
+.ps-bcal__week, .ps-bcal__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.ps-bcal__week { color: var(--fg-subtle); text-align: center; }
+.ps-bcal__body { position: relative; touch-action: pan-y; }   /* sideways swipes change the month */
+.ps-bcal__day { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-gap-xs); min-height: 3rem; padding-top: var(--spacing-padding-xs); border-top: var(--stroke-width-default) solid var(--border-muted); color: var(--fg-default); touch-action: manipulation; }   /* Apple: a line over each week */
+.ps-bcal__day.is-weekend { color: var(--fg-subtle); }
+.ps-bcal__num { width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-full); transition: background-color 0.15s ease, color 0.15s ease; }
+.ps-bcal__day.is-today { color: var(--fg-accent); }
+.ps-bcal__day.is-on .ps-bcal__num { background: var(--bg-brand); color: var(--fg-on-emphasis); }
+.ps-bcal__day.is-on.is-today .ps-bcal__num { background: var(--control-checked-bg); color: var(--fg-on-accent); }
+.ps-bcal__dots { display: flex; gap: var(--spacing-gap-2xs); min-height: 0.3125rem; }
+.ps-brow { display: flex; align-items: center; gap: var(--spacing-gap-md); padding: var(--spacing-padding-md) 0; cursor: pointer; }
+.ps-brow__main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-gap-2xs); }
+.ps-brow__name { color: var(--fg-default); overflow-wrap: anywhere; }
+.ps-brow__side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--spacing-gap-xs); text-align: right; }
+.ps-brow__amts { display: flex; flex-direction: column; align-items: flex-end; gap: var(--spacing-gap-2xs); }
+.ps-brow__amt { color: var(--fg-default); white-space: nowrap; }
+.ps-brow__min { white-space: nowrap; }
+.ps-brow__pay { flex: none; }
+.ps-brow.is-paid .ps-brow__name, .ps-brow.is-paid .ps-brow__amt { color: var(--fg-subtle); }
+.ps-bsum { display: flex; flex-direction: column; gap: var(--spacing-gap-md); }
+.ps-bsum__nums { display: flex; align-items: flex-start; gap: var(--spacing-gap-lg); flex-wrap: wrap; }
+.ps-bsum__stat { display: flex; flex-direction: column; gap: var(--spacing-gap-2xs); color: var(--fg-default); }
+.ps-bsum__late { margin-left: auto; }
+.ps-bsum__bar { height: 0.25rem; border-radius: var(--radius-full); background: var(--bg-muted); overflow: hidden; }
+.ps-bsum__bar > i { display: block; height: 100%; background: var(--bg-accent-emphasis); transform-origin: left; transition: transform 0.3s ease; }

@@ -35,6 +35,12 @@
       any ? h(PS.MethodPicker, { cats: CATS, q: k, value: p.v.c, onCat: function (c) { p.set({ q: p.v.q, c: c }); }, scroller: body, onPick: p.close })
         : h(PS.EmptyState, { title: 'No repayment method found', style: { marginTop: '4.5rem' } }));
   }
+  /* the Bills calendar on the sample bills (BD.sample(), today Nov 12, 2026) */
+  function billsCal(v, set) {
+    var BD = window.BD, occ = BD ? BD.occurrences(BD.sample()) : [], r = BD && BD.range(occ);
+    return h(PS.BillsCalendar, { month: { y: v.y, m: v.m }, marks: BD ? BD.marks(occ, v.y, v.m) : {}, selected: v.sel, today: '2026-11-12', min: r && r.min, max: r && r.max,
+      onSelect: function (d) { set({ y: v.y, m: v.m, sel: d }); }, onMonth: function (mo) { set({ y: mo.y, m: mo.m, sel: v.sel }); } });
+  }
   var PENALTIES = [['Days 1-3', 'No penalty, but your payment is overdue.'], ['Day 4', '5% of the unpaid principal for each installment.'], ['Every 30 days', 'Another 5% on the principal that’s still unpaid.']];
   var REMINDERS = [{ icon: 'heart', title: 'A friendly reminder', body: 'Take a look at the estimated loan amounts and rates. If they work for you, continue to apply. We’ll review your details to work out your final offer.' },
     { icon: 'shield', title: 'Your choice. Your control.', body: 'No forced disbursement. Once your credit limit is approved, you can place your order manually whenever you’re ready. You stay in control every step of the way!' }];
@@ -365,6 +371,28 @@
         props: 'data { old, new, inc, exp } · mode available | total · exit(o) · onDone · holdMs',
         states: [['Play', live(false, function (v, set) { return frame(640, [h('div', { key: 'b', className: 'g-center' }, h(PS.Button, { size: 'sm', onClick: function () { set(true); } }, 'Play')),
           v ? h(PS.CreditLimitIntro, { key: 'i', data: { old: 40000, new: 50000, inc: 10000, exp: 'Nov 20' }, holdMs: 1500, onDone: function () { set(false); } }) : null]); })]] }] }
+    ,
+    /* ---- Bills (bills.js): the bill manager tab's pieces, on the sample bills of prototypes/app/bills-data.js (BD) ---- */
+    { id: 'bills', title: 'Bills', items: [
+      { name: 'BillsCalendar', desc: 'One month of the Bills tab, as Apple Calendar’s month view: month and year with Today and ‹ ›, weekday letters, the days with a line over each week. Today’s number is green; the picked day sits on a circle (green on today, navy on any other). Up to three dots under a day, one per platform, the PeraSure loan (navy) first. Swipe sideways or use ‹ › to change month; it stops at the first and the last payment’s month.',
+        props: 'month { y, m } · marks { [day]: dot[] } · selected · today (YYYY-MM-DD) · min · max ({ y, m }) · onSelect(iso) · onMonth({ y, m })',
+        states: [['November · today picked', live({ y: 2026, m: 10, sel: '2026-11-12' }, function (v, set) { return billsCal(v, set); })],
+          ['25th picked', live({ y: 2026, m: 10, sel: '2026-11-25' }, function (v, set) { return billsCal(v, set); })],
+          ['First month (‹ off)', live({ y: 2026, m: 7, sel: '2026-08-08' }, function (v, set) { return billsCal(v, set); })],
+          ['Last month (› off)', live({ y: 2027, m: 0, sel: '2027-01-20' }, function (v, set) { return billsCal(v, set); })]] },
+      { name: 'BillRow', desc: 'One payment in the Bills list: the platform’s dot and name, which payment it is or “Added by you”, the amount and its status. A card shows its statement balance and minimum on two lines. Overdue is a red tag, due today navy, within a week grey, later plain text; a paid one is greyed. The PeraSure loan has a Pay button while unpaid.',
+        props: 'platform · dot (1…5 | brand) · period (‘2 of 4’) · amount · minimum · status { key, label } · source upload | manual | perasure · pinned · onPay · onClick',
+        states: [['PeraSure (pinned)', function () { return col([h(PS.BillRow, { key: 'a', platform: 'PeraSure', dot: 'brand', period: '1 of 4', amount: 3125, status: { key: 'soon', label: 'Due in 5 days' }, source: 'perasure', pinned: true, onPay: noop, onClick: noop })], 0); }],
+          ['Credit card', function () { return h(PS.BillRow, { platform: 'BPI Visa', dot: 1, amount: 8200, minimum: 850, status: { key: 'later', label: 'Due Nov 25' }, source: 'upload', onClick: noop }); }],
+          ['Overdue', function () { return h(PS.BillRow, { platform: 'GLoan', dot: 2, period: '4 of 6', amount: 2100, status: { key: 'overdue', label: 'Overdue · 4 days' }, source: 'upload', onClick: noop }); }],
+          ['Paid', function () { return h(PS.BillRow, { platform: 'SPayLater', dot: 3, period: '1 of 4', amount: 1240, status: { key: 'paid', label: 'Paid' }, source: 'upload', onClick: noop }); }],
+          ['Added by you', function () { return h(PS.BillRow, { platform: 'Meralco', dot: 4, amount: 2450, status: { key: 'today', label: 'Due today' }, source: 'manual', onClick: noop }); }],
+          ['Amount not set', function () { return h(PS.BillRow, { platform: 'Atome', dot: 5, period: '1 of 3', amount: null, status: { key: 'soon', label: 'Due tomorrow' }, source: 'manual', onClick: noop }); }]] },
+      { name: 'BillsSummary', desc: 'The month’s totals over the Bills list: Due this month, Left to pay, a thin bar of what is paid, and a red “N overdue” only when a payment is late. Unknown amounts are left out, never counted as 0.',
+        props: 'due · left · overdue',
+        states: [['With overdue', function () { return h(PS.BillsSummary, { due: 17115, left: 17115, overdue: 1 }); }],
+          ['Half paid', function () { return h(PS.BillsSummary, { due: 17115, left: 8000, overdue: 0 }); }],
+          ['All paid', function () { return h(PS.BillsSummary, { due: 17115, left: 0, overdue: 0 }); }]] }] }
     ,
     /* ---- the SMS landing page (landing.js): a scrolling web page, so the frames are page-wide strips, not the phone frame ---- */
     { id: 'landing', title: 'Landing page', items: [

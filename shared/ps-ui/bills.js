@@ -1,0 +1,99 @@
+/* PeraSure components — Bills (the bill manager tab, spec docs/superpowers/specs/2026-12-11-bills-planner-design.md).
+   BillDot · BillsCalendar (the month, as Apple Calendar's month view) · BillRow (one payment) · BillsSummary (the month's totals).
+   Dates are 'YYYY-MM-DD' strings; a month is { y, m } with m from 0. Gallery: shared/gallery-app.js → Bills. */
+(function () {
+  'use strict';
+  var R = window.React, PS = window.PS, h = R.createElement, m = PS.m, MT = PS.MT;
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var WEEK = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];   /* Apple Calendar: one letter */
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function iso(y, mo, d) { return y + '-' + pad(mo + 1) + '-' + pad(d); }
+  function idx(v) { return v.y * 12 + v.m; }
+
+  /* BillDot: a platform's colour (1…5 from Bills' order, 'brand' for the PeraSure loan) · dot · size sm (the calendar's) | md (a row's) */
+  PS.BillDot = function BillDot(p) {
+    return h('span', { className: PS.cx('ps-bdot', 'ps-bdot--' + p.dot, p.size === 'sm' && 'ps-bdot--sm'), 'aria-hidden': true });
+  };
+
+  /* BillsCalendar: one month, as Apple Calendar's month view — the month and year with Today and ‹ ›, the weekday letters, the days in as many
+     rows as the month needs (lines between rows). Today's number is green; the picked day sits on a circle (green on today, navy on any other).
+     Under a day, up to three dots: one per platform with a payment that day, the PeraSure loan first. A sideways swipe or ‹ › changes the
+     month; it stops at min and max (the first and the last payment's month).
+     month { y, m } · marks { [day]: dot[] } · selected 'YYYY-MM-DD' · today 'YYYY-MM-DD' · min · max ({ y, m }) · onSelect(iso) · onMonth({ y, m }) */
+  PS.BillsCalendar = function BillsCalendar(p) {
+    var v = p.month, marks = p.marks || {}, t0 = p.min ? idx(p.min) : -Infinity, t1 = p.max ? idx(p.max) : Infinity, cur = idx(v);
+    var td = (p.today || '').split('-'), tm = td.length === 3 ? { y: +td[0], m: +td[1] - 1 } : null;
+    function go(dm) { var t = cur + dm; if (t < t0 || t > t1) return; p.onMonth({ y: Math.floor(t / 12), m: t % 12 }); }
+    function today() { if (!tm) return; if (idx(tm) !== cur) p.onMonth(tm); p.onSelect(p.today); }
+    var sw = R.useRef(null);
+    function swipeStart(e) { sw.current = { x: e.clientX, y: e.clientY }; }
+    function swipeEnd(e) { var o = sw.current; sw.current = null; if (!o) return; var dx = e.clientX - o.x, dy = e.clientY - o.y;
+      if (Math.abs(dx) > PS.px(40) && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1); }
+    var first = new Date(v.y, v.m, 1).getDay(), days = new Date(v.y, v.m + 1, 0).getDate(), rows = Math.ceil((first + days) / 7), cells = [];
+    for (var i = 0; i < rows * 7; i++) {
+      var d = i - first + 1;
+      if (d < 1 || d > days) { cells.push(h('span', { key: i, className: 'ps-bcal__day is-empty' })); continue; }
+      var at = iso(v.y, v.m, d), on = at === p.selected, isToday = at === p.today, dots = marks[d] || [];
+      cells.push(h('button', { key: i, type: 'button', 'aria-pressed': on, 'aria-label': MONTHS[v.m] + ' ' + d + (dots.length ? ', ' + dots.length + (dots.length === 1 ? ' bill' : ' bills') : ''),
+        className: PS.cx('ps-bcal__day', on && 'is-on', isToday && 'is-today', (i % 7 === 0 || i % 7 === 6) && 'is-weekend'),
+        onClick: (function (a) { return function () { p.onSelect(a); }; })(at) },
+        h('span', { className: 'ps-bcal__num ps-t-body-md-em' }, d),
+        h('span', { className: 'ps-bcal__dots' }, dots.slice(0, 3).map(function (dot, j) { return h(PS.BillDot, { key: j, dot: dot, size: 'sm' }); }))));
+    }
+    var atStart = cur <= t0, atEnd = cur >= t1;
+    function arrow(dm, off, label) {
+      return h(m.button, Object.assign({ type: 'button', className: 'ps-bcal__arrow', 'aria-label': label, disabled: off, onClick: function () { go(dm); } }, off ? null : PS.press(true)),
+        h(PS.Icon, { name: 'chevron-right', size: 16, color: 'var(--fg-default)', style: dm < 0 ? { transform: 'scaleX(-1)' } : null }));
+    }
+    return h('div', { className: 'ps-bcal' },
+      h('div', { className: 'ps-bcal__head' },
+        h(PS.Swap, { k: cur, y: MT.Y.digit }, h('p', { className: 'ps-bcal__title ps-t-title-sm' }, MONTHS[v.m] + ' ' + v.y)),
+        h('div', { className: 'ps-bcal__acts' },
+          tm ? h(m.button, Object.assign({ type: 'button', className: 'ps-bcal__today ps-t-label-sm', onClick: today }, PS.press()), 'Today') : null,
+          arrow(-1, atStart, 'Previous month'), arrow(1, atEnd, 'Next month'))),
+      h('div', { className: 'ps-bcal__week ps-t-caption-xs' }, WEEK.map(function (w, j) { return h('span', { key: j }, w); })),
+      h('div', { className: 'ps-bcal__body', onPointerDown: swipeStart, onPointerUp: swipeEnd, onPointerCancel: function () { sw.current = null; } },
+        h(PS.Crossfade, { k: cur, className: 'ps-bcal__grid' }, cells)));
+  };
+
+  /* BillRow: one payment — the platform's dot and name, which payment it is ("2 of 4") or "Added by you" (typed in by hand), the amount and
+     its status. A card shows its statement balance and its minimum on two lines; an unknown amount shows "Amount not set". Overdue is a red
+     tag, due today a navy one, due within a week a grey one, later plain text; a paid one is greyed with a "Paid" tag. The PeraSure loan
+     (pinned) has a Pay button while unpaid.
+     platform · dot · period ('2 of 4' | null) · amount (₱ | null) · minimum (₱ | null) · status { key: paid | overdue | today | soon | later, label }
+     · source upload | manual | perasure · pinned · onPay · onClick */
+  var TONE = { overdue: 'negative', today: 'brand', soon: 'neutral', paid: 'neutral' };
+  PS.BillRow = function BillRow(p) {
+    var st = p.status || { key: 'later', label: '' }, paid = st.key === 'paid', meta = [];
+    if (p.period) meta.push(p.period);
+    if (p.source === 'manual') meta.push('Added by you');
+    var money = function (n) { return n == null ? null : PS.money(n); };
+    var amount = p.minimum != null
+      ? h('span', { className: 'ps-brow__amts' },
+          h('span', { className: 'ps-brow__amt ps-t-label-md' }, h('span', { className: 'ps-t-caption-xs ps-c-tertiary' }, 'Statement '), money(p.amount)),
+          h('span', { className: 'ps-brow__min ps-t-caption-sm ps-c-secondary' }, 'Minimum ' + money(p.minimum)))
+      : (p.amount == null ? h('span', { className: 'ps-t-caption-sm ps-c-tertiary' }, 'Amount not set') : h('span', { className: 'ps-brow__amt ps-t-label-md' }, money(p.amount)));
+    var tag = TONE[st.key] ? h(PS.Tag, { tone: TONE[st.key] }, st.label) : h('span', { className: 'ps-t-caption-sm ps-c-tertiary' }, st.label);
+    function key(e) { if ((e.key === 'Enter' || e.key === ' ') && p.onClick) { e.preventDefault(); p.onClick(); } }
+    return h(m.div, Object.assign({ role: 'button', tabIndex: 0, className: PS.cx('ps-brow', paid && 'is-paid', p.pinned && 'is-pinned'), onClick: p.onClick, onKeyDown: key }, PS.press()),
+      h(PS.BillDot, { dot: p.dot }),
+      h('span', { className: 'ps-brow__main' },
+        h('span', { className: 'ps-brow__name ps-t-label-md' }, p.platform),
+        meta.length ? h('span', { className: 'ps-t-caption-sm ps-c-tertiary' }, meta.join(' · ')) : null),
+      h('span', { className: 'ps-brow__side' }, amount, tag),
+      p.pinned && !paid && p.onPay ? h(PS.Button, { size: 'sm', className: 'ps-brow__pay', onClick: function (e) { e.stopPropagation(); p.onPay(); } }, 'Pay') : null);
+  };
+
+  /* BillsSummary: the month's totals — "Due this month" and "Left to pay", a thin bar of what is paid, and a red "N overdue" when any payment is
+     late (none: nothing). Unknown amounts are left out by BD.summary, never counted as 0. due · left · overdue */
+  PS.BillsSummary = function BillsSummary(p) {
+    var due = p.due || 0, left = Math.max(0, p.left || 0), done = due ? Math.min(1, (due - left) / due) : 0;
+    return h('div', { className: 'ps-bsum' },
+      h('div', { className: 'ps-bsum__nums' },
+        h('div', { className: 'ps-bsum__stat' }, h('span', { className: 'ps-t-caption-sm ps-c-secondary' }, 'Due this month'), h(PS.Amount, { value: due, num: 'xs' })),
+        h('div', { className: 'ps-bsum__stat' }, h('span', { className: 'ps-t-caption-sm ps-c-secondary' }, 'Left to pay'), h(PS.Amount, { value: left, num: 'xs' })),
+        p.overdue > 0 ? h(PS.Tag, { tone: 'negative', className: 'ps-bsum__late' }, p.overdue + ' overdue') : null),
+      h('div', { className: 'ps-bsum__bar', role: 'progressbar', 'aria-label': 'Paid this month', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(done * 100) },
+        h('i', { style: { transform: 'scaleX(' + done + ')' } })));
+  };
+})();
