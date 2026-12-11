@@ -35,6 +35,11 @@
   }
   APP.fullDay = function (iso) { var p = BD.parts(iso), d = new Date(Date.UTC(p.y, p.m, p.d)); return DAYSFULL[d.getUTCDay()] + ', ' + MONTHS[p.m] + ' ' + p.d; };
   function payPeraSure(o) { APP.payFromBills(o); }
+  /* a group as on every PeraSure page: the uppercase label above a card, rows split by a line (PS.Section + PS.Card + PS.Rows) */
+  function group(key, label, nodes, empty) {
+    return h(PS.Section, { key: key, label: label }, h(PS.Card, null, nodes.length ? h(PS.Rows, { rows: nodes.map(function (n) { return { node: n }; }) })
+      : h('p', { className: 'ps-t-body-md ps-c-tertiary' }, empty)));
+  }
   /* paying a PeraSure payment from Bills ticks it and every unpaid one before it (BD.ticksFor), then shows them: the Payment tab (version A),
      or the repay list at the top of Bills (version B, no Payment tab) */
   var billsScroll = { current: null };
@@ -86,15 +91,17 @@
     var sum = BD.summary(occ, t.y, t.m), next = BD.nextPeraSure(occ);
     var pending = S.pending.length ? h(PS.Strip, { key: 'rev', icon: 'clock', title: S.pending.length + (S.pending.length === 1 ? ' bill' : ' bills') + ' in review', sub: 'Usually within 2–12 hours', chevron: true,
       onClick: function () { if (APP.screens['bills-review']) APP.go('bills-review'); else soon('The review list'); } }) : null;
-    var cal = h(PS.BillsOptions, { key: 'cal', items: [{ icon: 'calendar', title: 'View calendar', onClick: function () { APP.go('bills-calendar'); },
-      sub: MONTHS[t.m] + ': ' + PS.money(sum.due) + ' due' + (sum.overdue ? ' · ' + sum.overdue + ' overdue' : '') }] });
-    var loan = next && !repayHere ? h(PS.Card, { key: 'loan' }, h(PS.BillsDay, { title: 'Your PeraSure loan' }, h(PS.BillItem, itemProps(next, function () { payPeraSure(next); })))) : null;
+    var cal = h(PS.BillsNudge, { key: 'cal', icon: 'calendar', title: 'View calendar', onClick: function () { APP.go('bills-calendar'); },   /* Home's Bills card */
+      sub: MONTHS[t.m] + ': ' + PS.money(sum.due) + ' due' + (sum.overdue ? ' · ' + sum.overdue + ' overdue' : '') });
+    var loan = next && !repayHere ? group('loan', 'Your PeraSure loan', [h(PS.BillItem, itemProps(next, function () { payPeraSure(next); }))]) : null;
     var mine = APP.billSeries().filter(function (x) { return x.kind !== 'perasure'; }).map(function (x) { return nextOf(occ, x.id); }).filter(Boolean)
       .sort(function (a, b) { var la = BD.status(a).key === 'overdue', lb = BD.status(b).key === 'overdue'; return la !== lb ? (la ? -1 : 1) : a.dueISO < b.dueISO ? -1 : 1; });
-    var list = mine.length ? h(PS.Card, { key: 'list' }, h(PS.BillsDay, { title: 'Bills and loan apps' }, mine.map(function (o) { return h(PS.BillItem, itemProps(o)); }))) : null;
-    return h(PS.Screen, col, h('div', { className: 'app-stack-12' }, repay, pending, cal, loan, list,
-      h(PS.Button, { key: 'paid', variant: 'text', block: true, onClick: function () { APP.go('paid-bills'); } }, 'See paid bills'),
-      h(PS.Button, { key: 'add', block: true, onClick: add }, 'Add a bill')));
+    var list = mine.length ? group('list', 'Bills and loan apps', mine.map(function (o) { return h(PS.BillItem, itemProps(o)); })) : null;
+    /* the Payment tab's rhythm: 12 between the cards up top, 20 between groups, 8 under a label */
+    return h(PS.Screen, col, h('div', { className: 'app-stack-20' }, repay, pending || cal ? h('div', { key: 'top', className: 'app-stack-12' }, pending, cal) : null, loan, list,
+      h('div', { key: 'end', className: 'app-stack-8' },
+        h(PS.Button, { key: 'add', block: true, onClick: add }, 'Add a bill'),
+        h(PS.Button, { key: 'paid', variant: 'text', block: true, onClick: function () { APP.go('paid-bills'); } }, 'See paid bills'))));
   };
 
   /* ---- Monzo's bills calendar: the two cards, the month with each day's logo and total, the picked day's bills underneath ---- */
@@ -166,7 +173,7 @@
     var sw = function (k, label) { return { node: h(PS.Switch, { row: true, on: rem[k], onChange: remSet(k), label: label }) }; };
     var many = function (n) { return n + (n === 1 ? ' payment' : ' payments'); };
     return h(APP.Page, { title: DAYSFULL[new Date(Date.UTC(d.y, d.m, d.d)).getUTCDay()] + ' ' + d.d + ' ' + MONTHS[d.m].slice(0, 3), tint: true },
-      h('div', { className: 'app-stack-16' },
+      h('div', { className: 'app-stack-20' },
         h(PS.BillHead, { platform: o.platform, dot: o.dot, sub: sub, amount: o.amount, status: status, note: card && o.minimum != null ? 'The minimum payment is ' + PS.money(o.minimum) + '.' : null }),
         act,
         h(PS.Section, { label: 'Reminders' }, rows([sw('d3', '3 days before'), sw('d1', '1 day before'), sw('d0', 'On the day')])),
@@ -207,7 +214,7 @@
   /* ---- Add a bill: upload one (we check it; it can count toward Plus) or type it in (on the calendar at once; it doesn't count) ---- */
   APP.screen('bill-add', function BillAdd() {   /* Monzo's "Add a payment": a picture, the line, two ways in */
     return h(APP.Page, { title: '' },
-      h('div', { className: 'app-stack-24' },
+      h('div', { className: 'app-stack-20' },
         h(PS.BillsHero, { title: 'Add a bill', body: 'We’ll add it to your bills calendar so you can see what’s coming up.' }),
         h(PS.BillsOptions, { items: [
           { icon: 'upload', title: 'Upload a bill', sub: 'A statement or a screenshot. It can count toward Plus.', onClick: function () { APP.swap('bill-upload', {}, 1); } },
@@ -252,8 +259,7 @@
         h(PS.FormField, { label: kind === 'loan' ? 'First due date' : 'Due date', value: f.due ? MONTHS[f.due.m] + ' ' + f.due.d + ', ' + f.due.y : '', placeholder: 'Choose a date', icon: 'calendar', error: err('due'),
           onClick: function () { APP.open('date', { value: f.due || { y: 2026, m: 10, d: 12 }, min: { y: 2026, m: 0, d: 1 }, max: { y: 2028, m: 11, d: 31 }, then: function (d) { set('due', d); } }); } }),
         kind === 'loan' ? h(PS.FormField, { label: 'Number of payments', value: f.count, placeholder: 'Choose', error: err('count'), menu: { options: COUNTS, onPick: function (o) { set('count', o); } } }) : null,
-        h(PS.Card, null, h(PS.BillsDay, { title: 'Reminders' },
-          ['d3', 'd1', 'd0'].map(function (k, i) { return h(PS.Switch, { key: k, on: rem[k], label: ['3 days before', '1 day before', 'On the day'][i], onChange: function (on) { var r = Object.assign({}, rem); r[k] = on; rs[1](r); } }); })))));
+        group('rem', 'Reminders', ['d3', 'd1', 'd0'].map(function (k, i) { return h(PS.Switch, { key: k, row: true, on: rem[k], label: ['3 days before', '1 day before', 'On the day'][i], onChange: function (on) { var r = Object.assign({}, rem); r[k] = on; rs[1](r); } }); }))));
   });
   /* ---- Monzo's "How often does this payment repeat?": a monthly bill, every month (the next 3) or just once ---- */
   APP.screen('bill-repeat', function BillRepeat(p) {
@@ -358,19 +364,19 @@
     APP.use();
     var paid = APP.billOccs().filter(function (o) { return o.paid && o.kind !== 'perasure'; }).reverse(), months = [];
     paid.forEach(function (o) { var k = o.dueISO.slice(0, 7); if (months.indexOf(k) < 0) months.push(k); });
-    return h(APP.Page, { title: 'Paid bills' }, months.length ? h('div', { className: 'app-stack-12' }, months.map(function (k) {
+    return h(APP.Page, { title: 'Paid bills' }, months.length ? h('div', { className: 'app-stack-20' }, months.map(function (k) {
       var p = BD.parts(k + '-01');
-      return h(PS.Card, { key: k }, h(PS.BillsDay, { title: MONTHS[p.m] + ' ' + p.y }, paid.filter(function (o) { return o.dueISO.slice(0, 7) === k; }).map(function (o) { return h(PS.BillItem, itemProps(o)); })));
+      return group(k, MONTHS[p.m] + ' ' + p.y, paid.filter(function (o) { return o.dueISO.slice(0, 7) === k; }).map(function (o) { return h(PS.BillItem, itemProps(o)); }));
     })) : h(PS.EmptyState, { page: true, title: 'No paid bills yet', body: 'Bills you mark as paid show up here.' }));
   });
 
   /* ---- documents: payslips and bank statements (they help an application; they're not bills, so they're not on the calendar) ---- */
   APP.screen('documents', function Documents() {
     return h(APP.Page, { title: 'Documents' },
-      h('div', { className: 'app-stack-12' },
+      h('div', { className: 'app-stack-20' },
         h('p', { className: 'ps-t-body-md ps-c-secondary' }, 'Payslips and bank statements you’ve sent us. They help when you apply. They don’t show on your calendar.'),
-        h(PS.Card, null, h(PS.BillsDay, { title: 'Payslips' }, h(PS.FileRow, { key: 'p1', name: 'Payslip_Oct_2026.pdf', size: 482000, state: 'done' }))),
-        h(PS.Card, null, h(PS.BillsDay, { title: 'Bank statements', empty: 'None yet' })),
+        group('pay', 'Payslips', [h(PS.FileRow, { key: 'p1', name: 'Payslip_Oct_2026.pdf', size: 482000, state: 'done' })]),
+        group('bank', 'Bank statements', [], 'None yet'),
         h(PS.Button, { variant: 'text', block: true, onClick: function () { soon('Adding a document'); } }, 'Add a document')));
   });
 

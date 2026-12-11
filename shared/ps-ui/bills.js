@@ -322,12 +322,15 @@
   /* BillsOptions: Monzo's card of ways in ("Track an existing payment", "Set up a new payment") — an icon on a tile, a title, a line under it,
      a chevron; lines between. items [{ icon, title, sub, onClick }] */
   PS.BillsOptions = function BillsOptions(p) {
-    return h('div', { className: 'ps-bopts' }, p.items.map(function (it, i) {
-      return h(m.button, Object.assign({ key: it.title, type: 'button', className: 'ps-bopts__row', onClick: it.onClick }, PS.press()),
-        h('span', { className: 'ps-bopts__icon' }, h(PS.Icon, { name: it.icon, size: 20, color: 'var(--fg-on-emphasis)' })),
-        h('span', { className: 'ps-bopts__text' }, h('span', { className: 'ps-t-label-md' }, it.title), h('span', { className: 'ps-t-caption-sm ps-c-tertiary' }, it.sub)),
-        h(PS.Icon, { name: 'chevron-right', size: 16, color: 'tertiary' }));
-    }));
+    var out = [];
+    p.items.forEach(function (it, i) {
+      if (i) out.push(h(PS.Divider, { key: 'd' + i }));
+      out.push(h(m.button, Object.assign({ key: it.title, type: 'button', className: 'ps-bopts__row', onClick: it.onClick }, PS.press()),
+        h('span', { className: 'ps-bnudge__tile' }, h(PS.Icon, { name: it.icon, size: 20, color: 'var(--fg-success-strong)' })),   /* BillsNudge's tile */
+        h('span', { className: 'ps-bopts__text' }, h('span', { className: 'ps-t-title-14' }, it.title), it.sub ? h('span', { className: 'ps-t-caption-xs ps-c-tertiary' }, it.sub) : null),
+        h(PS.Icon, { name: 'chevron-right', size: 16, color: 'tertiary' })));
+    });
+    return h(PS.Card, { className: 'ps-bopts' }, out);
   };
 
   /* BillsHero: the top of Monzo's "Add a payment" — an illustration (a calendar on a green disc), the title and a line under it. title · body */

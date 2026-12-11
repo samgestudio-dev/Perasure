@@ -441,7 +441,7 @@
         states: [['Docked · one bill', live({ o: false }, function (v, set) { return sheetBox(v, set, true); })],
           ['Open · the whole month', live({ o: true }, function (v, set) { return sheetBox(v, set, true); })],
           ['None scheduled', live({ o: false }, function (v, set) { return sheetBox(v, set, false); })]] },
-      { name: 'BillsOptions', desc: 'Monzo’s card of ways in: an icon on a navy tile, a title, a line under it and a chevron, with lines between rows (Bills’ View calendar, the Add a bill page).',
+      { name: 'BillsOptions', desc: 'Monzo’s card of ways in, in PeraSure’s spacing: a Card (16 in) whose rows are BillsNudge’s green tile, a title, a line under it and a chevron, 16 and a line between rows (the Add a bill page).',
         props: 'items [{ icon, title, sub, onClick }]',
         states: [['Two ways in', function () { return h(PS.BillsOptions, { items: [{ icon: 'upload', title: 'Upload a bill', sub: 'A statement or a screenshot. It can count toward Plus.', onClick: noop }, { icon: 'edit', title: 'Add one by hand', sub: 'Type in the app, the amount and the due date', onClick: noop }] }); }],
           ['View calendar', function () { return h(PS.BillsOptions, { items: [{ icon: 'calendar', title: 'View calendar', sub: 'November: ₱15,321.25 due · 1 overdue', onClick: noop }] }); }]] },

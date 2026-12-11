@@ -120,7 +120,9 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   calendar on its day. Tapping a bill (list or calendar) opens its own page `bill-detail`, Monzo's "Payment detail" (the date in the
   header; `BillHead`; one button under it: Pay / Mark as paid / Mark as not paid, never a row with a chevron; REMINDERS, SCHEDULE and HISTORY
   are the demo's `Section` + `Card.ps-details` + `Rows` (`KV` `sub` / `strong`, `Switch` `row`); Edit / Delete a `LinkList` (`tone: 'danger'`)). Calendar day numbers use `.ps-t-calendar-day` (11 px bold: `--ps-bill-cal-day-*` in ps-ui.css, no text
-  style has that pair). The Apple-style pieces (`BillsCalendar`, `BillRow`, `BillsSummary`) stay in the library but the app doesn't use them there.
+  style has that pair). Spacing follows the Payment tab (owner, 2026-12-11): each group is `PS.Section` (the uppercase label above) +
+  `PS.Card` + `PS.Rows` with the rows as nodes (16 and a line between rows; `BillItem` has no padding of its own), 12 between cards,
+  20 between groups (`app-stack-20`); View calendar is a `BillsNudge`, as on Home. The Apple-style pieces (`BillsCalendar`, `BillRow`, `BillsSummary`) stay in the library but the app doesn't use them there.
 - **Pay from Bills ticks in order:** Pay on a PeraSure payment ticks it and every unpaid one before it (`BD.ticksFor` → `S.payTicks`), each
   with the coupon that takes off the most, then opens Payment (version A) or the repay list at the top of Bills (version B, `APP.RepayList`).
   Opening the Payment tab yourself keeps its usual default ticks.
