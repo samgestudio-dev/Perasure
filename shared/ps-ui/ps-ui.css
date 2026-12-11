@@ -1637,7 +1637,7 @@ html.ps-landing body { -webkit-text-size-adjust: 100%; }
 /* ---- Bills, Monzo's look (branch feat/bills-monzo, bills.js): BillLogo, BillsStats, BillsMonth, BillItem, BillsSheet, BillsOptions, BillsHero ---- */
 .ps-blogo { flex: none; width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); color: var(--fg-on-emphasis); background: var(--bg-brand); }
 .ps-blogo--sm { width: 1.5rem; height: 1.5rem; border-radius: var(--radius-xs); }
-.ps-blogo--md { width: 1.75rem; height: 1.75rem; }   /* the calendar card's rows (owner, 2026-12-11) */
+.ps-blogo--md { width: 1.75rem; height: 1.75rem; border-radius: var(--radius-xs); }   /* the calendar card's rows (owner, 2026-12-11): 28, corner 8 (12 read as round) */
 .ps-blogo--1 { background: var(--ps-bill-dot-1); } .ps-blogo--2 { background: var(--ps-bill-dot-2); } .ps-blogo--3 { background: var(--ps-bill-dot-3); }
 .ps-blogo--4 { background: var(--ps-bill-dot-4); } .ps-blogo--5 { background: var(--ps-bill-dot-5); } .ps-blogo--brand { background: var(--bg-brand); }
 .ps-btrend { display: flex; flex-direction: column; gap: var(--spacing-gap-md); padding: var(--spacing-padding-sm) var(--spacing-padding-sm) var(--spacing-padding-lg); border-radius: var(--radius-xl); background: var(--bg-default); color: var(--fg-default); }   /* Insights: Monzo Trends' card */
