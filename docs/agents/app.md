@@ -113,7 +113,7 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
 - **Branch `feat/bills-monzo` copies Monzo's bills flow instead** (owner, 2026-12-11; Mobbin: Monzo iOS "Activity (calendar view)",
   "Adding a repeating payment"): the Bills tab is Monzo's Scheduled list (View calendar, the PeraSure loan, every bill by its next payment,
   See paid bills, Add a bill); the calendar is its own page `bills-calendar` (`BillsStats` cards, `BillsMonth` with each day's logo and total,
-  `BillsSheet` for the picked day, docked to the bottom on a dark fade: drag the bar up for the whole month, down to dock; "None scheduled"
+  `BillsSheet` for the picked day, a floating card near the bottom (gaps left, right and below) on a dark fade: drag the bar up for the whole month, down to dock; "None scheduled"
   doesn't move; + to add); bills show their real logo when `PS.billLogo` knows the lender, wallet or bank (GCash, Shopee, Maya, the bank cards),
   else a coloured letter tile; Add a bill is Monzo's "Add a payment" (`BillsHero` + `BillsOptions`); a utility added by hand
   asks "How often does this bill repeat?" (`bill-repeat`: Every month = 3 payments, Just once = 1, `BD.expand({ once })`) and lands on the

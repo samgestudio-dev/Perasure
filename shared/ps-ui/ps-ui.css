@@ -1629,8 +1629,10 @@ html.ps-landing body { -webkit-text-size-adjust: 100%; }
 .ps-bsheet { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; --ps-bsheet-top: var(--ps-top-h, calc(40px + 4.75rem)); }   /* above the page, under the header */
 html.ps-edge .ps-bsheet { --ps-bsheet-top: calc(var(--ps-top-h, calc(40px + 4.75rem)) + var(--e)); }
 .ps-bsheet__fade { position: absolute; left: 0; right: 0; bottom: 0; height: 45%; background: linear-gradient(180deg, var(--overlay-scrim-top) 0%, var(--shadow-backdrop) 45%, var(--shadow-default-1) 100%); }
-.ps-bsheet__panel { position: absolute; left: 0; right: 0; bottom: 0; top: var(--ps-bsheet-top); display: flex; flex-direction: column; gap: var(--spacing-gap-xs);
-  padding: 0 var(--spacing-padding-sm) var(--spacing-padding-md); border-radius: var(--radius-sheet) var(--radius-sheet) 0 0; background: var(--bg-page-subtle); pointer-events: auto; overflow: hidden; }
+.ps-bsheet__room { position: absolute; left: 0; right: 0; top: var(--ps-bsheet-top); bottom: var(--spacing-padding-sm); visibility: hidden; }   /* how tall the card may grow */
+.ps-bsheet__panel { position: absolute; left: var(--spacing-padding-sm); right: var(--spacing-padding-sm); bottom: var(--spacing-padding-sm);   /* a floating card: a gap left, right and below; its height follows the drag */
+  display: flex; flex-direction: column; gap: var(--spacing-gap-xs); padding: 0 var(--spacing-padding-sm) var(--spacing-padding-sm); border-radius: var(--radius-sheet);
+  background: var(--bg-page-subtle); box-shadow: 0 0.25rem 1.5rem var(--shadow-default-1); pointer-events: auto; overflow: hidden; }
 .ps-bsheet__panel.is-open { overflow-y: auto; }
 .ps-bsheet__bar { flex: none; display: flex; justify-content: center; padding: var(--spacing-padding-sm) 0 var(--spacing-padding-xs); cursor: grab; touch-action: none; }
 .ps-bsheet__bar.is-off { cursor: default; height: var(--spacing-padding-md); padding: 0; }

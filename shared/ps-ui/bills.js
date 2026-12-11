@@ -267,41 +267,46 @@
         : h(PS.Icon, { name: 'chevron-right', size: 16, color: 'tertiary' }));
   };
 
-  /* BillsSheet: the picked day under Monzo's calendar, docked to the bottom of the page. Collapsed it shows the day and its first bill, on a
-     dark fade that sets it off the calendar; drag the bar up (or tap it) and it fills the page under the header with all the day's bills, drag it
+  /* BillsSheet: the picked day under Monzo's calendar, a floating card docked near the bottom of the page (a gap left, right and below). Docked it shows the day and its first bill, on a
+     dark fade that sets it off the calendar; drag the bar up (or tap it) and it grows to fill the page under the header with all the day's bills, drag it
      down to dock it again. A day with nothing ("None scheduled") stays docked: no bar, no drag. The panel is a shade lighter than the page.
      Place it in the page's overlay (APP.Page overlay); the page keeps room for it under its content with onPeek.
      Open, it also lists the month's other days under it (more: one card per day), so the whole month reads as one list.
      title · empty · open (expanded) · onOpen(bool) · onPeek(px: the docked height) · children (BillItem) · more [{ title, items: BillItem[] }] */
   PS.BillsSheet = function BillsSheet(p) {
     var kids = R.Children.toArray(p.children).filter(Boolean), can = kids.length > 0, open = can && !!p.open;
-    var box = R.useRef(null), panel = R.useRef(null), peekEl = R.useRef(null), y = M.useMotionValue(0), controls = M.useDragControls(), st = R.useState(0), shut = st[0];
-    function measure() {
-      var b = panel.current, k = peekEl.current; if (!b || !k) return;
-      var cs = getComputedStyle(b), card = k.parentNode, cc = getComputedStyle(card);
-      var peek = k.offsetTop + card.offsetTop + k.offsetHeight + parseFloat(cc.paddingBottom) + parseFloat(cs.paddingBottom);
-      var closed = Math.max(0, b.offsetHeight - peek);
-      if (Math.abs(closed - shut) > 0.5) st[1](closed);
-      if (p.onPeek) p.onPeek(peek);
-      return closed;
+    var room = R.useRef(null), panel = R.useRef(null), peekEl = R.useRef(null), hv = M.useMotionValue(0), sz = R.useRef({ peek: 0, full: 0 }), drag = R.useRef(null);
+    function measure() {   /* peek: the bar, the day and its first bill · full: from under the header to the bottom gap */
+      var b = panel.current, k = peekEl.current, r = room.current; if (!b || !k || !r) return;
+      var peek = k.offsetTop + k.offsetHeight + parseFloat(getComputedStyle(k.parentNode).paddingBottom) + parseFloat(getComputedStyle(b).paddingBottom);
+      sz.current = { peek: peek, full: Math.max(peek, r.offsetHeight) };
+      if (p.onPeek) p.onPeek(peek + (r.offsetParent ? r.offsetParent.offsetHeight - r.offsetTop - r.offsetHeight : 0));
     }
-    R.useLayoutEffect(function () { var c = measure(); if (c != null && !open) y.set(c); });
+    function to(o, now) { var t = o ? sz.current.full : sz.current.peek; if (now) hv.set(t); else M.animate(hv, t, PS.MT.SPRING); }
+    R.useLayoutEffect(function () { measure(); if (!drag.current) to(open, !hv.get()); });
     R.useEffect(function () {
-      var ro = window.ResizeObserver ? new ResizeObserver(function () { measure(); }) : null;
-      if (ro && panel.current) ro.observe(panel.current);
+      var ro = window.ResizeObserver ? new ResizeObserver(function () { measure(); if (!drag.current) to(open, true); }) : null;
+      if (ro && room.current) ro.observe(room.current);
       return function () { if (ro) ro.disconnect(); };
-    }, []);
-    R.useEffect(function () { M.animate(y, open ? 0 : shut, PS.MT.SPRING); }, [open, shut]);
-    function set(o) { if (p.onOpen) p.onOpen(o); if (o === open) M.animate(y, o ? 0 : shut, PS.MT.SPRING); }
-    function end(e, i) { set(open ? !(i.offset.y > 72 || i.velocity.y > 480) : (i.offset.y < -48 || i.velocity.y < -480)); }
+    });
+    R.useEffect(function () { to(open); }, [open]);
+    function set(o) { if (p.onOpen) p.onOpen(o); if (o === open) to(o); }
+    function down(e) { if (!can) return; e.currentTarget.setPointerCapture(e.pointerId); drag.current = { y: e.clientY, h: hv.get(), t: Date.now() }; }
+    function move(e) { var d = drag.current; if (!d) return; var s = sz.current; hv.set(Math.max(s.peek, Math.min(s.full, d.h - (e.clientY - d.y)))); }
+    function up(e) {
+      var d = drag.current; drag.current = null; if (!d) return;
+      var dy = e.clientY - d.y, v = dy / Math.max(1, Date.now() - d.t);
+      if (Math.abs(dy) < 6) return set(!open);   /* a tap on the bar */
+      set(open ? !(dy > 72 || v > 0.5) : (dy < -48 || v < -0.5));
+    }
     function key(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(!open); } }
     var rest = kids.slice(1);
-    return h('div', { className: 'ps-bsheet', ref: box },
+    return h('div', { className: 'ps-bsheet' },
       h('span', { className: 'ps-bsheet__fade', 'aria-hidden': true }),
-      h(m.section, { ref: panel, className: PS.cx('ps-bsheet__panel', open && 'is-open'), style: { y: y }, 'aria-label': p.title,
-        drag: can ? 'y' : false, dragListener: false, dragControls: controls, dragConstraints: { top: 0, bottom: shut }, dragElastic: 0.08, dragMomentum: false, onDragEnd: end },
-        can ? h('div', { className: 'ps-bsheet__bar', role: 'button', tabIndex: 0, 'aria-expanded': open, 'aria-label': open ? 'Show the calendar' : 'Show all bills on this day',
-          onPointerDown: function (e) { controls.start(e); }, onClick: function () { set(!open); }, onKeyDown: key }, h('span', { className: 'ps-bsheet__grab' }))
+      h('span', { ref: room, className: 'ps-bsheet__room', 'aria-hidden': true }),
+      h(m.section, { ref: panel, className: PS.cx('ps-bsheet__panel', open && 'is-open'), style: { height: hv }, 'aria-label': p.title },
+        can ? h('div', { className: 'ps-bsheet__bar', role: 'button', tabIndex: 0, 'aria-expanded': open, 'aria-label': open ? 'Show the calendar' : 'Show all bills this month',
+          onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: function () { drag.current = null; to(open); }, onKeyDown: key }, h('span', { className: 'ps-bsheet__grab' }))
           : h('div', { className: 'ps-bsheet__bar is-off', 'aria-hidden': true }),
         h('div', { className: 'ps-bsheet__card' },
           h('div', { ref: peekEl, className: 'ps-bsheet__peek' }, h('p', { className: 'ps-bsheet__title ps-t-label-md' }, p.title),

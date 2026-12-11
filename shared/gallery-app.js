@@ -434,7 +434,7 @@
           ['Overdue', function () { return h(PS.BillItem, { platform: 'GLoan', dot: 2, sub: '4 of 6 · Nov 8', amount: 2100, status: { key: 'overdue', label: 'Overdue · 4 days' }, onClick: noop }); }],
           ['Paid', function () { return h(PS.BillItem, { platform: 'SPayLater', dot: 3, sub: '1 of 4 · Oct 15', amount: 1240, status: { key: 'paid', label: 'Paid' }, onClick: noop }); }],
           ['Amount not set', function () { return h(PS.BillItem, { platform: 'Atome', dot: 5, sub: '1 of 3 · Nov 13', amount: null, status: { key: 'soon', label: 'Due tomorrow' }, onClick: noop }); }]] },
-      { name: 'BillsSheet', desc: 'The picked day, docked to the bottom of Monzo’s calendar on a dark fade; a shade lighter than the page. Drag the bar up (or tap it) and it fills the page with that day and the month’s other days; drag it down to dock it. “None scheduled” has no bar and doesn’t move.',
+      { name: 'BillsSheet', desc: 'The picked day as a floating card near the bottom of Monzo’s calendar (a gap left, right and below), on a dark fade; a shade lighter than the page. It grows as you drag. Drag the bar up (or tap it) and it fills the page with that day and the month’s other days; drag it down to dock it. “None scheduled” has no bar and doesn’t move.',
         props: 'title · empty · open · onOpen(bool) · onPeek(px) · children (BillItem) · more [{ title, items }]',
         states: [['Docked · one bill', live({ o: false }, function (v, set) { return sheetBox(v, set, true); })],
           ['Open · the whole month', live({ o: true }, function (v, set) { return sheetBox(v, set, true); })],
