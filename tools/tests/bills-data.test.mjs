@@ -1,0 +1,92 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { load } from './load.mjs';
+const plain = (x) => JSON.parse(JSON.stringify(x));
+const files = ['prototypes/app/coupons-data.js', 'prototypes/app/bills-data.js'];
+
+test('sample occurrences are sorted and GLoan period 4 is 4 days overdue', () => {
+  const { BD } = load(files, { loan: 'active' });
+  const occ = BD.occurrences(BD.sample());
+  assert.deepEqual(plain(occ.map(o => o.dueISO)), plain(occ.map(o => o.dueISO)).sort());
+  const g4 = occ.find(o => o.id === 'gloan-4');
+  assert.deepEqual(plain(BD.status(g4)), { key: 'overdue', label: 'Overdue · 4 days' });
+  assert.deepEqual(plain(BD.status(occ.find(o => o.id === 'spay-2'))), { key: 'soon', label: 'Due in 3 days' });
+});
+
+test('PeraSure series comes from CS.current and sits first on its day', () => {
+  const { BD, CS } = load(files, { loan: 'active' });
+  const ps = BD.perasure(CS.current);
+  assert.equal(ps.periods.length, CS.current.dues.length);
+  const occ = BD.occurrences([...BD.sample(), ps]);
+  const day = BD.onDay(occ, occ.find(o => o.kind === 'perasure').dueISO);
+  assert.equal(day[0].kind, 'perasure');
+  assert.equal(BD.perasure(null), null);
+});
+
+test('November summary counts known amounts only, includes PeraSure, counts one overdue', () => {
+  const { BD, CS } = load(files, { loan: 'active' });
+  const ps = BD.perasure(CS.current);
+  const occ = BD.occurrences([...BD.sample(), ps]);
+  const psNov = ps.periods.filter(p => p.dueISO.startsWith('2026-11')).reduce((a, p) => a + p.amount, 0);
+  const s = plain(BD.summary(occ, 2026, 10));
+  assert.equal(s.due, 8200 + 2100 + 1240 + 2450 + psNov);
+  assert.equal(s.paid, 0);
+  assert.equal(s.overdue, 1);
+});
+
+test('marking paid moves money from left to paid; minimum counts the minimum', () => {
+  const { BD } = load(files, { loan: 'none' });
+  const occ = BD.occurrences(BD.sample(), { 'bpi-2': 'min', 'gloan-4': 'full' });
+  const s = plain(BD.summary(occ, 2026, 10));
+  assert.equal(s.paid, 850 + 2100);
+  assert.equal(s.left, s.due - 850 - 2100);
+  assert.equal(s.overdue, 0);
+});
+
+test('marks: one dot per platform, max 3, PeraSure first', () => {
+  const { BD } = load(files, { loan: 'none' });
+  const occ = BD.occurrences(BD.sample());
+  const mk = plain(BD.marks(occ, 2026, 10));
+  assert.deepEqual(mk[8], [2]); assert.deepEqual(mk[25], [1]); assert.equal(mk[12], undefined);
+});
+
+test('byPlatform sorts November totals by amount', () => {
+  const { BD } = load(files, { loan: 'none' });
+  const rows = plain(BD.byPlatform(BD.occurrences(BD.sample()), 2026, 10));
+  assert.deepEqual(rows.map(r => [r.platform, r.due]), [['BPI Visa', 8200], ['Meralco', 2450], ['GLoan', 2100], ['SPayLater', 1240]]);
+});
+
+test('range spans Aug 2026 to Jan 2027', () => {
+  const { BD } = load(files, { loan: 'none' });
+  assert.deepEqual(plain(BD.range(BD.occurrences(BD.sample()))), { min: { y: 2026, m: 7 }, max: { y: 2027, m: 0 } });
+  assert.equal(BD.range([]), null);
+});
+
+test('ticksFor counts unpaid periods up to this one', () => {
+  const { BD, CS } = load(files, { loan: 'active' });
+  const occ = BD.occurrences([BD.perasure(CS.current)]);
+  const ps = occ.filter(o => o.kind === 'perasure');
+  assert.equal(BD.ticksFor(ps[0], occ), 1);
+  assert.equal(BD.ticksFor(ps[2], occ), 3);
+  assert.equal(BD.nextPeraSure(occ).id, ps[0].id);
+});
+
+test('tabs per mode and nav version', () => {
+  const { BD } = load(files, {});
+  const ids = (m, n) => plain(BD.tabs(m, n).map(t => t.id));
+  assert.deepEqual(ids('express', 'a'), ['home', 'payment', 'bills', 'account']);
+  assert.deepEqual(ids('plus', 'a'), ['home', 'payment', 'bills', 'account']);
+  assert.deepEqual(ids('bills', 'a'), ['home', 'bills', 'account']);
+  assert.deepEqual(ids('express', 'b'), ['home', 'bills', 'account']);
+  assert.equal(BD.tabs('express', 'a')[2].label, 'Bills');
+  assert.equal(BD.tabs('express', 'a')[2].icon, 'nav-bills');
+});
+
+test('expand: instalments keep the day, clip month ends; utility makes 3 months', () => {
+  const { BD } = load(files, {});
+  const s = BD.expand({ platform: 'Atome', kind: 'loan', amount: 990, dueISO: '2027-01-31', count: 3 });
+  assert.deepEqual(plain(s.periods.map(p => p.dueISO)), ['2027-01-31', '2027-02-28', '2027-03-31']);
+  assert.equal(s.source, 'manual'); assert.equal(s.dot, 5);
+  assert.equal(BD.expand({ platform: 'PLDT', kind: 'utility', amount: 1699, dueISO: '2026-12-05' }).periods.length, 3);
+  assert.equal(BD.expand({ platform: 'BDO', kind: 'card', amount: 5000, dueISO: '2026-12-01' }).periods[0].minimum, null);
+});
