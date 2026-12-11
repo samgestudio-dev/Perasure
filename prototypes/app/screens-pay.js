@@ -32,12 +32,19 @@
     if (!APP.S.seenScam) APP.open('scams', { then: next }); else next();
   }
 
-  APP.tabs.payment = function Payment() {
+  /* RepayList: the payments to tick and what they come to — the Payment tab, and Bills in version B (no Payment tab). children(body, bar):
+     where the list and the pay bar go (default: one under the other). Paying from Bills sets S.payTicks: that many payments are ticked, each
+     with the coupon that takes off the most, then S.payTicks is cleared — otherwise the default (RC.defaultSelection) */
+  function ticked(list, coupons, n) { return { count: n, binding: RC.assign(list.slice(0, n), coupons) }; }
+  APP.RepayList = function RepayList(p) {
     /* payments are paid in order: what is ticked is always the first `count` (owner 2026-12-09). By default as many as there are coupons that
        get a payment (RC.defaultSelection), each with the coupon that takes off the most; ticking more gives the new ones a free coupon, unticking
        frees theirs (RC.fill / RC.release) — a choice the user made stays */
-    var S = APP.use(), list = dues(S), coupons = repayCoupons(), s = R.useState(null), cur = s[0];
-    if (!cur) { var n0 = RC.defaultSelection(list, coupons); cur = { count: n0, binding: RC.assign(list.slice(0, n0), coupons) }; }
+    var S = APP.use(), list = dues(S), coupons = repayCoupons(), s = R.useState(function () {
+      return S.payTicks != null ? ticked(list, coupons, Math.min(S.payTicks, list.length)) : null; }), cur = s[0];
+    if (!cur) cur = ticked(list, coupons, RC.defaultSelection(list, coupons));
+    /* the ticks from Bills: taken when this list starts (initial state above) or while it's showing (version B), then cleared */
+    R.useEffect(function () { if (S.payTicks == null) return; s[1](ticked(list, coupons, Math.min(S.payTicks, list.length))); APP.set({ payTicks: null }); }, [S.payTicks]);
     /* ticking adds a free coupon to the newly ticked payments only; unticking only frees coupons (spec: no other payment changes) */
     function toggle(i) { var n = i < cur.count ? i : i + 1;
       s[1]({ count: n, binding: n > cur.count ? RC.fill(cur.binding, n, list, coupons, cur.count) : RC.release(cur.binding, n, list) }); }
@@ -73,14 +80,20 @@
         sub: d.late ? 'Overdue ' + d.late + ' day' + (d.late === 1 ? '' : 's') : d.badge, note: note(d), noteIcon: d.late ? 'info' : 'order', coupon: on ? couponLine(d, e) : null,
         onDetail: function () { APP.open('paydetail', { id: d.id, coupon: on ? e.coupon : null, save: on ? e.save : 0 }); } });
     }
+    var pay = list.length && APP.signedIn() ? h(PS.PayBar, { total: total, was: was, disabled: !total, onPay: function () { startPay(total); } }) : null;
     if (!APP.signedIn()) body = h(PS.GuestPay, { onLogin: function () { APP.go('login'); } });
     else body = h(APP.Loaded, { k: 'payment', className: list.length ? 'app-stack-20' : null }, list.length ? [
         h(PS.ScamStrip, { key: 's', onClick: function () { APP.open('scams', {}); } }, 'Beware of scams. Contact in‑app customer service to verify transaction requests from outside the app.'),
         late.length ? h('div', { key: 'l', className: 'app-stack-8' }, h(PS.SectionLabel, { tone: 'negative' }, 'OVERDUE'), h('div', { className: 'app-stack-12' }, late.map(card))) : null,
         soon.length ? h('div', { key: 'u', className: 'app-stack-8' }, h(PS.SectionLabel, null, 'UPCOMING'), h('div', { className: 'app-stack-12' }, soon.map(card))) : null]
       : h(PS.EmptyState, { title: 'Nothing to repay right now', body: 'Your upcoming repayments will appear here.', page: true }));
-    return h(PS.Screen, { colBottom: list.length ? 196 : 120, top: { flat: true, left: h(PS.Glass, { round: false }, 'Payment'), right: [APP.tune(), h(PS.Glass, { key: 'h', icon: 'headset', label: 'Contact us', onClick: APP.support })] },
-      overlay: list.length && APP.signedIn() ? h(PS.PayDock, null, h(PS.PayBar, { total: total, was: was, disabled: !total, onPay: function () { startPay(total); } })) : null }, body);
+    return p.children ? p.children(body, pay, list) : h('div', { className: 'app-stack-12' }, body, pay ? h(PS.Card, null, pay) : null);   /* inline (Bills, version B): the bar on a card under the list */
+  };
+  APP.tabs.payment = function Payment() {
+    return h(APP.RepayList, null, function (body, pay, list) {
+      return h(PS.Screen, { colBottom: list.length ? 196 : 120, top: { flat: true, left: h(PS.Glass, { round: false }, 'Payment'), right: [APP.tune(), h(PS.Glass, { key: 'h', icon: 'headset', label: 'Contact us', onClick: APP.support })] },
+        overlay: pay ? h(PS.PayDock, null, pay) : null }, body);
+    });
   };
 
   /* Payment detail: what one repayment is made of */

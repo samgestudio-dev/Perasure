@@ -2,7 +2,7 @@
    The rules and sample bills are BD (bills-data.js); the PeraSure loan comes from CS.current. Pieces: shared/ps-ui/bills.js. */
 (function () {
   'use strict';
-  var R = window.React, PS = window.PS, APP = window.APP, BD = window.BD, CS = window.CS, h = R.createElement, m = PS.m, T = APP.T;
+  var AD = window.AD, R = window.React, PS = window.PS, APP = window.APP, BD = window.BD, CS = window.CS, h = R.createElement, m = PS.m, T = APP.T;
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], MONTHS = PS.MONTHS, DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   function soon(what) { APP.say(what + ' isn’t part of the test app yet.'); }
 
@@ -25,7 +25,15 @@
       status: BD.status(o), source: o.source, pinned: o.pinned, onPay: onPay,
       onClick: function () { if (o.pinned) APP.open('paydetail', { id: o.dueId }); else APP.open('bill', { occId: o.id }); } };   /* a PeraSure payment opens the Payment detail it already has */
   }
-  function payPeraSure(o) { if (APP.payFromBills) APP.payFromBills(o); else APP.set({ tab: APP.payTab() }); }
+  function payPeraSure(o) { APP.payFromBills(o); }
+  /* paying a PeraSure payment from Bills ticks it and every unpaid one before it (BD.ticksFor), then shows them: the Payment tab (version A),
+     or the repay list at the top of Bills (version B, no Payment tab) */
+  var billsScroll = { current: null };
+  APP.payFromBills = function (o) {
+    APP.set({ payTicks: BD.ticksFor(o, APP.billOccs()) });
+    if (APP.hasTab('payment')) { APP.set({ tab: 'payment' }); return; }
+    var el = billsScroll.current; if (el) el.scrollTo({ top: 0, behavior: PS.reduce ? 'auto' : 'smooth' });
+  };
   function upload() { if (APP.screens['bill-upload']) APP.go('bill-upload'); else soon('Uploading a bill'); }
   function manual() { if (APP.screens['bill-manual']) APP.go('bill-manual'); else soon('Adding a bill'); }
   function add() { if (APP.screens['bill-add']) APP.go('bill-add'); else soon('Adding a bill'); }
@@ -47,7 +55,9 @@
         h(PS.Popover, { key: 'menu', open: menu, anchor: moreRef, options: ['Paid bills', 'Documents'], onClose: function () { mn[1](false); },
           onPick: function (x) { mn[1](false); APP.go(x === 'Paid bills' ? 'paid-bills' : 'documents'); } })],
       right: [APP.tune(), h(PS.Glass, { key: 'add', icon: 'add', iconSize: 18, label: 'Add a bill', onClick: add })] };
-    var col = { colBottom: 120, className: 'app-bills', top: head };
+    var col = { colBottom: 120, className: 'app-bills', top: head, scrollRef: billsScroll };
+    /* version B: the loan is repaid here, at the top (APP.RepayList, the Payment tab's list); the pinned "next payment" row goes */
+    var repayHere = !APP.hasTab('payment') && S.mode !== 'bills' && S.repay && AD.dues.length;
 
     /* Express (or Plus) with nothing from other platforms yet: what Bills gives them (owner) */
     if (S.mode !== 'bills' && !outside.length && !S.pending.length) {
@@ -73,7 +83,7 @@
       body = [
         h(PS.Card, { key: 'cal' }, h(PS.BillsCalendar, { month: { y: v.y, m: v.m }, marks: BD.marks(occ, v.y, v.m), selected: v.sel, today: BD.TODAY, min: r.min, max: r.max,
           onSelect: function (d) { var p = BD.parts(d); set({ sel: d, y: p.y, m: p.m }); }, onMonth: function (mo) { set({ y: mo.y, m: mo.m }); } })),
-        next ? h(PS.Card, { key: 'next' }, h(PS.BillsDay, { title: 'Your PeraSure loan · next payment' }, h(PS.BillRow, rowProps(next, function () { payPeraSure(next); })))) : null,   /* always on show (owner): it isn't tied to the day picked */
+        next && !repayHere ? h(PS.Card, { key: 'next' }, h(PS.BillsDay, { title: 'Your PeraSure loan · next payment' }, h(PS.BillRow, rowProps(next, function () { payPeraSure(next); })))) : null,   /* always on show (owner): it isn't tied to the day picked */
         h(PS.Card, { key: 'day' }, h(PS.BillsDay, { title: APP.dayTitle(v.sel) }, day.map(function (o) { return h(PS.BillRow, rowProps(o, o.pinned ? function () { payPeraSure(o); } : null)); })))];
     } else {
       /* the list: what is overdue first (any month), then the month's dates in order; paid ones keep their place, greyed */
@@ -90,7 +100,8 @@
           : late.length ? null : h(PS.BillsDay, { empty: 'Nothing due this month' })),
         h(PS.Button, { key: 'paid', variant: 'text', block: true, onClick: function () { APP.go('paid-bills'); } }, 'See paid bills')];
     }
-    return h(PS.Screen, col, h('div', { className: 'app-stack-12' }, pending, summary, toggle, body));
+    var repay = repayHere ? h('div', { key: 'repay', className: 'app-stack-8' }, h(PS.SectionLabel, null, 'YOUR PERASURE LOAN'), h(APP.RepayList)) : null;
+    return h(PS.Screen, col, h('div', { className: 'app-stack-12' }, repay, pending, summary, toggle, body));
   };
 
   /* ---- one bill: what it is, its reminders, Mark as paid (with Undo), Edit (typed-in bills only), Delete ---- */
