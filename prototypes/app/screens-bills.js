@@ -69,8 +69,9 @@
       left: [h('span', { key: 'more', ref: moreRef }, h(PS.Glass, { icon: 'more-horizontal', iconSize: 18, label: 'More', onClick: function () { mn[1](true); } })),
         h(PS.Popover, { key: 'menu', open: menu, anchor: moreRef, options: ['Paid bills', 'Documents'], onClose: function () { mn[1](false); },
           onPick: function (x) { mn[1](false); APP.go(x === 'Paid bills' ? 'paid-bills' : 'documents'); } })],
-      right: [APP.tune(), h(PS.Glass, { key: 'loans', icon: 'wallet', iconSize: 18, label: 'Your loans', onClick: function () { APP.go('bills-loans'); } }),   /* every loan and card in one place (owner, 2026-12-11) */
-        h(PS.Glass, { key: 'add', icon: 'add', iconSize: 18, label: 'Add a bill', onClick: add })] };
+      right: [APP.tune(), h(PS.HomeActions, { key: 'acts', actions: [   /* one frosted pill, as Home's Inbox · Contact us (owner, 2026-12-11) */
+        { icon: 'wallet', label: 'Your loans', onClick: function () { APP.go('bills-loans'); } },   /* every loan and card in one place */
+        { icon: 'add', label: 'Add a bill', onClick: add }] })] };
     var col = { colBottom: 120, className: 'app-bills', top: head, scrollRef: billsScroll };
     /* version B: the loan is repaid here, at the top (APP.RepayList, the Payment tab's list); the pinned "next payment" row goes */
     var repayHere = !APP.hasTab('payment') && S.mode !== 'bills' && S.repay && AD.dues.length;
