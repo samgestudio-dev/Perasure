@@ -10,7 +10,7 @@
       var t = setTimeout(function () {
         var deep = APP.q.get('page');
         if (T.intro && +T.intro && APP.S.user === 'approved' && CS.credit.temporary > 0) APP.set({ intro: 'play' });
-        APP.home(deep === 'payment' || deep === 'account' ? deep : 'home', 0);
+        APP.home(deep === 'payment' || deep === 'account' || deep === 'bills' ? deep : 'home', 0);
         if (deep && APP.screens[deep]) APP.go(deep);
         else if (String(T.credit) === 'low' && APP.S.user === 'approved') APP.go('coupons');   /* Tune → Coupon you can’t use: start where it happens */
       }, APP.q.get('page') ? 60 : APP.rnd(900, 1500));

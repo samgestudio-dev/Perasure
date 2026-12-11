@@ -2,16 +2,23 @@
    52:11733 not approved, 52:11966 expired, 52:12141 in progress, 52:12782 add documents; "Onboarding" 52:9755). */
 (function () {
   'use strict';
-  var R = window.React, PS = window.PS, APP = window.APP, AD = window.AD, CS = window.CS, h = R.createElement, money = PS.money;
+  var R = window.React, PS = window.PS, APP = window.APP, AD = window.AD, CS = window.CS, BD = window.BD, h = R.createElement, money = PS.money;
   APP.tabs = {};
 
-  /* the three tab pages share one stack entry; the pill glides between them */
+  /* the tabs of the product picked after sign-up (BD.tabs, owner 2026-12-11): Express / Plus Home · Payment · Bills · Account in version A,
+     Bills only without Payment, version B (Tune → Bottom tabs) Home · Bills · Account for everyone */
+  APP.modeTabs = function () { return BD.tabs(APP.S.mode === 'choose' ? 'express' : APP.S.mode, (window.PS_TUNE || {}).nav || 'a'); };
+  APP.hasTab = function (id) { return APP.modeTabs().some(function (t) { return t.id === id; }); };
+  /* where repaying a PeraSure loan happens: the Payment tab, or Bills when there is no Payment tab (version B) */
+  APP.payTab = function () { return APP.hasTab('payment') ? 'payment' : 'bills'; };
+
+  /* the tab pages share one stack entry; the pill glides between them */
   APP.screen('tabs', function Tabs() {
-    var S = APP.use(), Tab = APP.tabs[S.tab] || APP.tabs.home;
+    var S = APP.use(), tabs = APP.modeTabs(), here = APP.hasTab(S.tab), Tab = here && APP.tabs[S.tab] || APP.tabs.home;
+    R.useEffect(function () { if (!here) APP.set({ tab: 'home' }); }, [here]);   /* a tab this product doesn't have (Bills only, version B): back to Home */
     return h('div', { className: PS.cx('app-tabs', S.intro === 'play' && 'is-intro') },
-      h(PS.Pages, { id: S.tab, dir: 0 }, h(Tab, null)),
-      h(PS.Navigator, { id: 'app-nav', value: S.tab, onChange: function (t) { APP.set({ tab: t, tip: null }); },
-        tabs: [{ id: 'home', label: 'Home', icon: 'nav-home' }, { id: 'payment', label: 'Payment', icon: 'nav-payment' }, { id: 'account', label: 'Account', icon: 'nav-account' }] }));
+      h(PS.Pages, { id: here ? S.tab : 'home', dir: 0 }, h(Tab, null)),
+      h(PS.Navigator, { id: 'app-nav', value: here ? S.tab : 'home', onChange: function (t) { APP.set({ tab: t, tip: null }); }, tabs: tabs }));
   });
 
   /* the penalty explainer (tooltip on the overdue card and in Payment detail) */
@@ -24,7 +31,7 @@
   }
   APP.showPenalty = showPenalty;
   function apply() { if (!APP.signedIn()) APP.go('login'); else APP.apply(); }   /* the loan estimate first (DS 3908:1341) */
-  function pay() { APP.set({ tab: 'payment' }); }
+  function pay() { APP.set({ tab: APP.payTab() }); }
 
   function actions(S) {
     var list = [{ icon: 'headset', label: 'Contact us', onClick: APP.support }];
