@@ -352,7 +352,7 @@
      shows nothing. The panel is a shade lighter than the page.
      Place it in the page's overlay (APP.Page overlay); the page keeps room for it under its content with onPeek.
      Open, it also lists the days after it in that month (more: one card per day; the page passes only later days). Those cards are always there
-     under the clip and fade in (rising 10 px) with the drag's progress, so they follow the finger and closing runs it backwards.
+     under the clip and fade in (rising 10 px) with the drag's progress, one card after another, so they follow the finger and closing runs it backwards.
      title · open (expanded) · onOpen(bool) · onPeek(px: the docked height) · children (BillItem) · more [{ title, items: BillItem[] }]
      · nav: on a tab page — it docks (and grows) above the app's tab bar · top (px): the header's height when it isn't 116 (tabs under it), so it
      grows to just under them */
@@ -383,10 +383,9 @@
       set(open ? !(dy > 72 || v > 0.5) : (dy < -48 || v < -0.5));
     }
     function key(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(!open); } }
-    /* the later days stay in place under the clip and come in with the drag (Apple Maps): 0 docked → 1 open, from the panel's own height, so a
-       half-way drag shows them half-way, they follow the finger and the spring, and closing plays the same thing backwards */
+    /* the later days stay in place under the clip and come in with the drag (Apple Maps): 0 docked → 1 open, from the panel's own height, so they
+       follow the finger and the spring, and closing plays the same thing backwards. Each card has its own step (owner, 2026-12-11): see LaterDay */
     var prog = M.useTransform(hv, function (v) { var s = sz.current, d = s.full - s.peek; return d > 1 ? Math.max(0, Math.min(1, (v - s.peek) / d)) : 0; });
-    var moreO = M.useTransform(prog, [0.2, 0.9], [0, 1]), moreY = M.useTransform(prog, [0, 1], [MT.Y.block, 0]);
     var rest = kids.slice(1);
     if (!kids.length) return null;   /* no bill at all: no sheet */
     return h('div', { className: PS.cx('ps-bsheet', p.nav && 'ps-bsheet--nav'), style: p.top ? { '--ps-top-h': PS.y(p.top) } : null },
@@ -401,11 +400,19 @@
               h('p', { className: 'ps-bsheet__title ps-t-label-md' }, p.title),
               kids[0]),
             rest.length ? h('div', { className: 'ps-bsheet__rows' }, rest) : null),
-          p.more ? p.more.map(function (g) {   /* always here (clipped when docked), so nothing pops in or out */
-            return h(m.div, { key: g.title, className: 'ps-bsheet__card', style: { opacity: moreO, y: moreY }, 'aria-hidden': open ? undefined : true }, h('div', { className: 'ps-bsheet__peek' }, h('p', { className: 'ps-bsheet__title ps-t-label-md' }, g.title), g.items[0]),
-              g.items.length > 1 ? h('div', { className: 'ps-bsheet__rows' }, g.items.slice(1)) : null);
+          p.more ? p.more.map(function (g, i) {   /* always here (clipped when docked), so nothing pops in or out */
+            return h(LaterDay, { key: g.title, g: g, i: i, n: p.more.length, prog: prog, open: open });
           }) : null)));
   };
+  /* one later day's card in BillsSheet: it fades in (0 → 1) and rises (10 px → 0) over its own slice of the drag, the next card a step after
+     the one above it — 0.45 of the drag each, starting at 0.1 and 0.15 apart (closer when there are many, so the last still ends by 1) */
+  function LaterDay(p) {
+    var w = 0.45, step = Math.min(0.15, (0.9 - w) / Math.max(1, p.n - 1)), a = 0.1 + p.i * step, g = p.g;
+    var o = M.useTransform(p.prog, [a, a + w], [0, 1]), y = M.useTransform(p.prog, [a, a + w], [MT.Y.block, 0]);
+    return h(m.div, { className: 'ps-bsheet__card', style: { opacity: o, y: y }, 'aria-hidden': p.open ? undefined : true },
+      h('div', { className: 'ps-bsheet__peek' }, h('p', { className: 'ps-bsheet__title ps-t-label-md' }, g.title), g.items[0]),
+      g.items.length > 1 ? h('div', { className: 'ps-bsheet__rows' }, g.items.slice(1)) : null);
+  }
 
   /* BillsOptions: Monzo's card of ways in ("Track an existing payment", "Set up a new payment") — an icon on a tile, a title, a line under it,
      a chevron; lines between. items [{ icon, title, sub, onClick }] */
