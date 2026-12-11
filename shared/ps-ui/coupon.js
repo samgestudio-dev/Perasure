@@ -105,9 +105,25 @@
   };
   /* ViewTabs: small pill tabs with an icon, as Monzo Trends' Balance · Spending · Target (owner, 2026-12-11: Bills' List · Calendar · Insights).
      They sit at the top of the page content and scroll with it. The picked one is on a white pill that glides to it; the others have no
-     background. items [{ id, label, icon }] · value · onChange(id) · id (pill layout id) · fill: the tabs share the row in equal widths (Bills) */
+     background. items [{ id, label, icon }] · value · onChange(id) · id (pill layout id) · even: every tab as wide as the average of their own widths
+     (measured once the font is in; the labels sit centred), not filling the row (Bills, owner 2026-12-11) */
   PS.ViewTabs = function ViewTabs(p) {
-    return h('div', { className: PS.cx('ps-vtabs', p.fill && 'ps-vtabs--fill'), role: 'tablist' }, p.items.map(function (it) {
+    var box = R.useRef(null), ws = R.useState(null), key = p.items.map(function (it) { return it.label; }).join('|');
+    R.useLayoutEffect(function () {
+      if (!p.even) return;
+      var el = box.current, live = true;
+      function measure() {   /* each tab at its own width (is-measuring), then the average for all */
+        if (!live || !el) return;
+        el.classList.add('is-measuring');
+        var w = [].map.call(el.children, function (b) { return b.getBoundingClientRect().width; });
+        el.classList.remove('is-measuring');
+        if (w.length) ws[1](Math.ceil(w.reduce(function (a, b) { return a + b; }, 0) / w.length));
+      }
+      measure();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+      return function () { live = false; };
+    }, [key, p.even]);
+    return h('div', { ref: box, className: PS.cx('ps-vtabs', p.even && 'ps-vtabs--even'), role: 'tablist', style: p.even && ws[0] ? { '--ps-vtabs-w': PS.rem(ws[0]) } : null }, p.items.map(function (it) {
       var on = it.id === p.value;
       return h(m.button, Object.assign({ key: it.id, type: 'button', role: 'tab', 'aria-selected': on, className: PS.cx('ps-vtabs__tab ps-t-label-sm', on && 'is-on'),
         onClick: function () { if (!on && p.onChange) p.onChange(it.id); } }, PS.press()),

@@ -307,8 +307,9 @@ html.ps-text-big .ps-tabs--split .ps-tabs__tab { padding-left: var(--spacing-pad
 .ps-vtabs__tab { position: relative; display: inline-flex; align-items: center; gap: var(--spacing-gap-xs); height: 2rem; padding: 0 var(--spacing-padding-md);
   border-radius: var(--radius-full); color: var(--fg-default); touch-action: manipulation; }
 .ps-vtabs__tab > :not(.ps-vtabs__pill) { position: relative; }
-.ps-vtabs--fill { flex-wrap: nowrap; }
-.ps-vtabs--fill .ps-vtabs__tab { flex: 1 1 0; min-width: 0; justify-content: center; }   /* fill: equal widths across the row */
+.ps-vtabs--even { flex-wrap: nowrap; }
+.ps-vtabs--even .ps-vtabs__tab { width: var(--ps-vtabs-w, auto); padding: 0; justify-content: center; }   /* even: all at the average of their own widths */
+.ps-vtabs--even.is-measuring .ps-vtabs__tab { width: auto; padding: 0 var(--spacing-padding-md); }   /* while measuring: each at its own width */
 .ps-vtabs__pill { position: absolute; inset: 0; border-radius: var(--radius-full); background: var(--bg-default); box-shadow: var(--elevation-1); }
 
 /* ---- sheet ---- */
