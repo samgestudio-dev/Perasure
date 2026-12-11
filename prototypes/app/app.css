@@ -34,3 +34,4 @@ html.ps-edge .app-wd__tune { top: calc(56px + var(--e)); }
 .app-bills__empty { width: 100%; }
 .app-bills__acts { display: flex; justify-content: center; gap: var(--spacing-gap-lg); }
 .app-brandrow { display: inline-flex; align-items: center; gap: var(--spacing-gap-sm); }   /* Home: the logo, then the Plus mark */
+.app-bills__src { padding: var(--spacing-padding-sm) 0 var(--spacing-padding-lg); color: var(--fg-subtle); text-align: center; text-transform: uppercase; }   /* where a bill came from, under its page (Monzo's merchant line) */

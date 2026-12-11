@@ -186,10 +186,10 @@
     [/hsbc/i, 'pay-hsbc.png'], [/maybank/i, 'pay-maybank.png'], [/psbank/i, 'pay-psbank.png'], [/meralco/i, 'bill-meralco.png']];   /* bill-meralco.png: meralco.com.ph's logomark, 2026-12-11 */
   PS.billLogo = function (platform) { var s = String(platform || ''); for (var i = 0; i < BILL_LOGOS.length; i++) if (BILL_LOGOS[i][0].test(s)) return BILL_LOGOS[i][1]; return null; };
   PS.BillLogo = function BillLogo(p) {
-    var sm = p.size === 'sm', file = PS.billLogo(p.platform), own = file === 'perasure-mark.svg';
-    if (file) return h('span', { className: PS.cx('ps-blogo', own ? 'ps-blogo--brand' : 'ps-blogo--img', sm && 'ps-blogo--sm'), 'aria-hidden': true },
+    var sm = p.size === 'sm', lg = p.size === 'lg', file = PS.billLogo(p.platform), own = file === 'perasure-mark.svg';
+    if (file) return h('span', { className: PS.cx('ps-blogo', own ? 'ps-blogo--brand' : 'ps-blogo--img', sm && 'ps-blogo--sm', lg && 'ps-blogo--lg'), 'aria-hidden': true },
       h('img', { src: PS.asset('logos/' + file), alt: '', className: own ? 'ps-blogo__mark' : null }));
-    return h('span', { className: PS.cx('ps-blogo', 'ps-blogo--' + (p.dot || 'brand'), sm && 'ps-blogo--sm', sm ? 'ps-t-label-xs' : 'ps-t-label-md'), 'aria-hidden': true }, initial(p.platform));
+    return h('span', { className: PS.cx('ps-blogo', 'ps-blogo--' + (p.dot || 'brand'), sm && 'ps-blogo--sm', lg && 'ps-blogo--lg', sm ? 'ps-t-label-xs' : lg ? 'ps-t-title-md' : 'ps-t-label-md'), 'aria-hidden': true }, initial(p.platform));
   };
 
   /* BillsStats: Monzo's two cards over the calendar — the month's total and how many payments, and what is still to pay with when the next one
@@ -228,7 +228,7 @@
         cells.push(h('button', { key: c, type: 'button', 'aria-pressed': on,
           'aria-label': MONTHS[v.m] + ' ' + d + (x ? ', ' + x.count + (x.count === 1 ? ' bill' : ' bills') : ''),
           className: PS.cx('ps-bmon__day', on && 'is-on', isToday && 'is-today'), onClick: (function (a) { return function () { p.onSelect(a); }; })(at) },
-          h('span', { className: 'ps-bmon__num ps-t-caption-sm' }, d),
+          h('span', { className: 'ps-bmon__num ps-t-calendar-day' }, d),
           x ? h('span', { className: 'ps-bmon__bill' },
             h('span', { className: 'ps-bmon__logo' }, h(PS.BillLogo, { platform: x.platform, dot: x.dot, size: 'sm' }), x.count > 1 ? h('span', { className: 'ps-bmon__more ps-t-caption-xs' }, '+' + (x.count - 1)) : null),
             x.amount != null ? h('span', { className: 'ps-bmon__amt ps-t-caption-xs' }, PS.money(x.amount, 0)) : null) : null));
@@ -275,10 +275,10 @@
      title · empty · open (expanded) · onOpen(bool) · onPeek(px: the docked height) · children (BillItem) · more [{ title, items: BillItem[] }] */
   PS.BillsSheet = function BillsSheet(p) {
     var kids = R.Children.toArray(p.children).filter(Boolean), can = kids.length > 0, open = can && !!p.open;
-    var room = R.useRef(null), panel = R.useRef(null), peekEl = R.useRef(null), hv = M.useMotionValue(0), sz = R.useRef({ peek: 0, full: 0 }), drag = R.useRef(null);
+    var room = R.useRef(null), panel = R.useRef(null), peekEl = R.useRef(null), scroller = R.useRef(null), hv = M.useMotionValue(0), sz = R.useRef({ peek: 0, full: 0 }), drag = R.useRef(null);
     function measure() {   /* peek: the bar, the day and its first bill · full: from under the header to the bottom gap */
       var b = panel.current, k = peekEl.current, r = room.current; if (!b || !k || !r) return;
-      var peek = k.offsetTop + k.offsetHeight + parseFloat(getComputedStyle(k.parentNode).paddingBottom) + parseFloat(getComputedStyle(b).paddingBottom);
+      var peek = k.offsetTop - (scroller.current ? scroller.current.scrollTop : 0) + k.offsetHeight + parseFloat(getComputedStyle(k.parentNode).paddingBottom) + parseFloat(getComputedStyle(b).paddingBottom);
       sz.current = { peek: peek, full: Math.max(peek, r.offsetHeight) };
       if (p.onPeek) p.onPeek(peek + (r.offsetParent ? r.offsetParent.offsetHeight - r.offsetTop - r.offsetHeight : 0));
     }
@@ -289,7 +289,7 @@
       if (ro && room.current) ro.observe(room.current);
       return function () { if (ro) ro.disconnect(); };
     });
-    R.useEffect(function () { to(open); }, [open]);
+    R.useEffect(function () { if (!open && scroller.current) scroller.current.scrollTop = 0; to(open); }, [open]);   /* docked: back to the day's own card */
     function set(o) { if (p.onOpen) p.onOpen(o); if (o === open) to(o); }
     function down(e) { if (!can) return; e.currentTarget.setPointerCapture(e.pointerId); drag.current = { y: e.clientY, h: hv.get(), t: Date.now() }; }
     function move(e) { var d = drag.current; if (!d) return; var s = sz.current; hv.set(Math.max(s.peek, Math.min(s.full, d.h - (e.clientY - d.y)))); }
@@ -308,14 +308,15 @@
         can ? h('div', { className: 'ps-bsheet__bar', role: 'button', tabIndex: 0, 'aria-expanded': open, 'aria-label': open ? 'Show the calendar' : 'Show all bills this month',
           onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: function () { drag.current = null; to(open); }, onKeyDown: key }, h('span', { className: 'ps-bsheet__grab' }))
           : h('div', { className: 'ps-bsheet__bar is-off', 'aria-hidden': true }),
-        h('div', { className: 'ps-bsheet__card' },
-          h('div', { ref: peekEl, className: 'ps-bsheet__peek' }, h('p', { className: 'ps-bsheet__title ps-t-label-md' }, p.title),
-            can ? kids[0] : h('p', { className: 'ps-bsheet__none ps-t-body-md ps-c-tertiary' }, p.empty || 'None scheduled')),
-          rest.length ? h('div', { className: 'ps-bsheet__rows' }, rest) : null),
-        open && p.more ? p.more.map(function (g) {
-          return h('div', { key: g.title, className: 'ps-bsheet__card' }, h('div', { className: 'ps-bsheet__peek' }, h('p', { className: 'ps-bsheet__title ps-t-label-md' }, g.title), g.items[0]),
-            g.items.length > 1 ? h('div', { className: 'ps-bsheet__rows' }, g.items.slice(1)) : null);
-        }) : null));
+        h('div', { ref: scroller, className: 'ps-bsheet__scroll' },   /* the cards scroll here; the bar above them stays put */
+          h('div', { className: 'ps-bsheet__card' },
+            h('div', { ref: peekEl, className: 'ps-bsheet__peek' }, h('p', { className: 'ps-bsheet__title ps-t-label-md' }, p.title),
+              can ? kids[0] : h('p', { className: 'ps-bsheet__none ps-t-body-md ps-c-tertiary' }, p.empty || 'None scheduled')),
+            rest.length ? h('div', { className: 'ps-bsheet__rows' }, rest) : null),
+          open && p.more ? p.more.map(function (g) {
+            return h('div', { key: g.title, className: 'ps-bsheet__card' }, h('div', { className: 'ps-bsheet__peek' }, h('p', { className: 'ps-bsheet__title ps-t-label-md' }, g.title), g.items[0]),
+              g.items.length > 1 ? h('div', { className: 'ps-bsheet__rows' }, g.items.slice(1)) : null);
+          }) : null)));
   };
 
   /* BillsOptions: Monzo's card of ways in ("Track an existing payment", "Set up a new payment") — an icon on a tile, a title, a line under it,
@@ -335,5 +336,37 @@
       h('span', { className: 'ps-bhero__art', 'aria-hidden': true }, h('span', { className: 'ps-bhero__disc' }, h(PS.Icon, { name: 'calendar', size: 40, color: 'var(--fg-on-emphasis)' })),
         h('span', { className: 'ps-bhero__plus' }, h(PS.Icon, { name: 'add', size: 20, color: 'var(--fg-on-accent)' }))),
       h('h1', { className: 'ps-t-title-md' }, p.title), p.body ? h('p', { className: 'ps-t-body-md ps-c-secondary' }, p.body) : null);
+  };
+  /* ---- Monzo's "Payment detail", for one bill (the bill-detail page) ---- */
+  /* BillHead: the top of a bill's page — its big logo, the name with a line under it, the amount (small decimals) with its status under it
+     (red when overdue), and a note across the bottom (a card's minimum). platform · dot · sub · amount (null: "Amount not set") · status
+     { label, tone: negative | neutral } · note */
+  PS.BillHead = function BillHead(p) {
+    var st = p.status || {};
+    return h('div', { className: 'ps-bhead' }, h(PS.BillLogo, { platform: p.platform, dot: p.dot, size: 'lg' }),
+      h('div', { className: 'ps-bhead__row' },
+        h('div', { className: 'ps-bhead__name' }, h('h1', { className: 'ps-t-title-md' }, p.platform), p.sub ? h('p', { className: 'ps-t-body-md ps-c-secondary' }, p.sub) : null),
+        h('div', { className: 'ps-bhead__amt' },
+          p.amount == null ? h('span', { className: 'ps-t-body-md ps-c-tertiary' }, 'Amount not set') : h(PS.Amount, { value: p.amount, num: 'lg', decNum: 'sm' }),
+          st.label ? h('span', { className: PS.cx('ps-t-caption-sm', st.tone === 'negative' ? 'ps-c-negative' : 'ps-c-tertiary') }, st.label) : null)),
+      p.note ? h('p', { className: 'ps-bhead__note ps-t-body-md ps-c-secondary' }, p.note) : null);
+  };
+  /* BillSection: a small capitals label over a white card of rows with lines between them (REMINDERS, GLOAN HISTORY…).
+     label · plain (no card: the children bring their own, e.g. BillsOptions) · children */
+  PS.BillSection = function BillSection(p) {
+    return h('section', { className: 'ps-bsec' }, p.label ? h('p', { className: 'ps-bsec__label ps-t-caption-sm' }, p.label) : null,
+      p.plain ? p.children : h('div', { className: 'ps-bsec__card' }, p.children));
+  };
+  /* BillFact: one line of a bill's page — a label (a small line under it) and its value on the right: text (tone link: Monzo's blue
+     "Monthly"), a number or an amount. label · sub · value (node | text) · tone link */
+  PS.BillFact = function BillFact(p) {
+    return h('div', { className: 'ps-bfact' },
+      h('span', { className: 'ps-bfact__label' }, h('span', { className: 'ps-t-body-lg' }, p.label), p.sub ? h('span', { className: 'ps-t-caption-xs ps-c-tertiary' }, p.sub) : null),
+      h('span', { className: PS.cx('ps-bfact__value ps-t-body-lg', p.tone === 'link' && 'ps-c-link') }, p.value));
+  };
+  /* BillLink: a row of text that does something — Monzo's "Improve name or logo" (tone link) and "Something wrong? Get help" (danger).
+     tone link | danger · onClick · children */
+  PS.BillLink = function BillLink(p) {
+    return h(m.button, Object.assign({ type: 'button', className: PS.cx('ps-blink ps-t-body-lg', p.tone === 'danger' ? 'ps-c-negative' : 'ps-c-link'), onClick: p.onClick }, PS.press()), p.children);
   };
 })();

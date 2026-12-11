@@ -9,6 +9,8 @@
   /* Bills: the platforms' dots, in Bills' order (the tokens have no category colours); the PeraSure loan uses --bg-brand */
   --ps-bill-dot-1: var(--palette-blue-500); --ps-bill-dot-2: var(--palette-orange-500); --ps-bill-dot-3: var(--palette-green-500);
   --ps-bill-dot-4: var(--palette-mist-500); --ps-bill-dot-5: var(--palette-blue-300);
+  /* Bills: the day numbers in Monzo's calendar — smaller than any caption style and bold (owner, 2026-12-11; no text style has this pair) */
+  --ps-bill-cal-day-size: var(--font-size-caption-xs); --ps-bill-cal-day-line: var(--font-line-height-caption-xs); --ps-bill-cal-day-weight: var(--font-weight-bold);
   --ps-weight-light: 300;                   /* Figma text style Body/lg-light (Hanken Grotesk Light) — no weight token */
   --ps-shade-30: rgba(0, 1, 40, 0.3);        /* Figma: the shadow colour at 30% (credit card track, Withdraw button) — no token */
   --ps-countdown: #ff5e00;                   /* Figma: coupon countdown text and clock — no token */
@@ -35,6 +37,7 @@ a { color: inherit; text-decoration: none; }
 /* ---- type styles (Figma text styles) ---- */
 .ps-t-caption-xs { font: var(--font-weight-regular) var(--font-size-caption-xs)/var(--font-line-height-caption-xs) var(--font-family-body); }
 .ps-t-caption-sm { font: var(--font-weight-regular) var(--font-size-caption-sm)/var(--font-line-height-caption-sm) var(--font-family-body); }
+.ps-t-calendar-day { font: var(--ps-bill-cal-day-weight) var(--ps-bill-cal-day-size)/var(--ps-bill-cal-day-line) var(--font-family-body); }   /* Bills calendar day numbers */
 .ps-t-body-md { font: var(--font-weight-regular) var(--font-size-body-md)/var(--font-line-height-body-md) var(--font-family-body); letter-spacing: 0.02em; }
 .ps-t-body-md-em { font: var(--font-weight-medium) var(--font-size-body-md)/var(--font-line-height-body-md) var(--font-family-body); letter-spacing: 0.02em; }
 .ps-t-body-lg-em { font: var(--font-weight-medium) var(--font-size-body-lg)/var(--font-line-height-body-lg) var(--font-family-body); letter-spacing: 0.02em; }
@@ -1633,7 +1636,8 @@ html.ps-edge .ps-bsheet { --ps-bsheet-top: calc(var(--ps-top-h, calc(40px + 4.75
 .ps-bsheet__panel { position: absolute; left: var(--spacing-padding-sm); right: var(--spacing-padding-sm); bottom: var(--spacing-padding-sm);   /* a floating card: a gap left, right and below; its height follows the drag */
   display: flex; flex-direction: column; gap: var(--spacing-gap-xs); padding: 0 var(--spacing-padding-sm) var(--spacing-padding-sm); border-radius: var(--radius-sheet);
   background: var(--bg-page-subtle); box-shadow: 0 0.25rem 1.5rem var(--shadow-default-1); pointer-events: auto; overflow: hidden; }
-.ps-bsheet__panel.is-open { overflow-y: auto; }
+.ps-bsheet__scroll { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--spacing-gap-xs); overflow: hidden; }
+.ps-bsheet__panel.is-open .ps-bsheet__scroll { overflow-y: auto; overscroll-behavior: contain; }
 .ps-bsheet__bar { flex: none; display: flex; justify-content: center; padding: var(--spacing-padding-sm) 0 var(--spacing-padding-xs); cursor: grab; touch-action: none; }
 .ps-bsheet__bar.is-off { cursor: default; height: var(--spacing-padding-md); padding: 0; }
 .ps-bsheet__grab { width: 2.25rem; height: 0.25rem; border-radius: var(--radius-full); background: var(--border-default); }
@@ -1655,3 +1659,18 @@ html.ps-edge .ps-bsheet { --ps-bsheet-top: calc(var(--ps-top-h, calc(40px + 4.75
 .ps-bhero__art { position: relative; display: flex; padding: var(--spacing-padding-md); }
 .ps-bhero__disc { width: 6rem; height: 6rem; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-full); background: var(--bg-brand); }
 .ps-bhero__plus { position: absolute; right: var(--spacing-padding-xs); top: var(--spacing-padding-xs); width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-full); background: var(--control-checked-bg); }
+
+/* ---- Bills, Monzo's Payment detail (bills.js): BillHead, BillSection, BillFact, BillLink ---- */
+.ps-blogo--lg { width: 4rem; height: 4rem; border-radius: var(--radius-lg); }
+.ps-bhead { display: flex; flex-direction: column; gap: var(--spacing-gap-sm); padding: var(--spacing-padding-lg) var(--spacing-padding-xs) var(--spacing-padding-xs); color: var(--fg-default); }
+.ps-bhead__row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-gap-md); }
+.ps-bhead__name { min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-gap-2xs); overflow-wrap: anywhere; }
+.ps-bhead__amt { display: flex; flex-direction: column; align-items: flex-end; gap: var(--spacing-gap-2xs); white-space: nowrap; }
+.ps-bsec { display: flex; flex-direction: column; gap: var(--spacing-gap-xs); }
+.ps-bsec__label { padding: 0 var(--spacing-padding-xs); color: var(--fg-subtle); text-transform: uppercase; }
+.ps-bsec__card { display: flex; flex-direction: column; padding: 0 var(--spacing-padding-md); border-radius: var(--radius-xl); background: var(--bg-default); }
+.ps-bsec__card > * + * { border-top: var(--stroke-width-default) solid var(--border-muted); }
+.ps-bfact { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-gap-md); padding: var(--spacing-padding-md) 0; color: var(--fg-default); }
+.ps-bfact__label { min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-gap-2xs); }
+.ps-bfact__value { flex: none; text-align: right; }
+.ps-blink { display: block; width: 100%; padding: var(--spacing-padding-md) 0; text-align: left; touch-action: manipulation; }
