@@ -94,10 +94,11 @@ html.ps-edge .ps-frame { margin-top: var(--ftop); overflow: visible; }
 .ps-psheet__card { position: absolute; left: 0; right: 0; top: calc(40px + var(--spacing-padding-md)); bottom: 0; z-index: 8; overflow: hidden;
   border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--bg-page); box-shadow: var(--blur-glass-shadow); }
 html.ps-edge .ps-psheet__card { top: calc(40px + var(--e) + var(--spacing-padding-md)); }
-.ps-psheet__body { position: absolute; left: 0; right: 0; top: -40px; bottom: 0; }
-html.ps-edge .ps-psheet__body { top: calc(-40px - var(--e)); }
+.ps-psheet__body { position: absolute; left: 0; right: 0; top: -40px; bottom: 0; }   /* -40 only: on iOS Safari (ps-edge) the page's .ps-screen
+   already grows up by --e behind the status bar — subtracting it here too lifted the header onto the card's edge (owner's iPhone, 2026-12-11) */
 /* its header: no solid band — a veil in the glow's colour (the page's --ps-tint, else the page colour), with Gradient/Top-nav-filled's stops */
 .ps-psheet__card .ps-top--solid, .ps-psheet__card .ps-screen--tint .ps-top--solid { background: none; }
+.ps-psheet__card .ps-col > :first-child { margin-top: var(--spacing-padding-lg); }   /* more room between the sheet's header and the page's first piece (owner, 2026-12-11) */
 .ps-psheet__card .ps-top--solid .ps-pb { display: block; top: calc(40px + var(--e, 0px)); }   /* from the card's edge, not the hidden status strip */
 .ps-psheet__card .ps-pb--top > .ps-veil { background: linear-gradient(180deg, color-mix(in srgb, var(--ps-tint, var(--bg-page)) 80%, transparent) 0%,
   color-mix(in srgb, var(--ps-tint, var(--bg-page)) 40%, transparent) 70%, color-mix(in srgb, var(--ps-tint, var(--bg-page)) 0%, transparent) 100%); }
