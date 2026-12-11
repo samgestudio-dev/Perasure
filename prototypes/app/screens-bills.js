@@ -237,12 +237,12 @@
     var rows = function (list) { return h(PS.Card, { className: 'ps-details' }, h(PS.Rows, { rows: list })); };
     var sw = function (k, label) { return { node: h(PS.Switch, { row: true, on: rem[k], onChange: remSet(k), label: label }) }; };
     var many = function (n) { return n + (n === 1 ? ' payment' : ' payments'); };
-    return h(APP.Page, { title: DAYSFULL[new Date(Date.UTC(d.y, d.m, d.d)).getUTCDay()] + ' ' + d.d + ' ' + MONTHS[d.m].slice(0, 3), tint: true,
+    return h(APP.Page, { title: DAYSFULL[new Date(Date.UTC(d.y, d.m, d.d)).getUTCDay()] + ' ' + d.d + ' ' + MONTHS[d.m].slice(0, 3),   /* no green glow behind it (owner, 2026-12-11) */
       bottom: own && !paid ? h(PS.BottomBar, null, h(PS.Button, { block: true, onClick: function () { payPeraSure(o); } }, 'Repay')) : null },
       h('div', { className: 'app-stack-20' },
         h(PS.BillHead, { platform: o.platform, dot: o.dot, sub: sub, amount: o.amount, status: status, note: card && o.minimum != null ? 'The minimum payment is ' + PS.money(o.minimum) + '.' : null }),
         act,
-        h(PS.Section, { label: 'Reminders' }, rows([sw('d3', '3 days before'), sw('d1', '1 day before'), sw('d0', 'On the day')])),
+        own ? null : h(PS.Section, { label: 'Reminders' }, rows([sw('d3', '3 days before'), sw('d1', '1 day before'), sw('d0', 'On the day')])),   /* PeraSure sends its own: none to set (owner, 2026-12-11) */
         h(PS.Section, { label: 'Schedule' }, rows([o.of ? { label: 'This payment', value: o.n + ' of ' + o.of } : { label: 'Repeats', value: all.length > 1 ? 'Monthly' : 'Just once' },
           { label: 'Due date', value: longDate(o.dueISO) }])),
         h(PS.Section, { label: o.platform + ' history', action: o.kind === 'utility' ? null : 'See all', onAction: function () { APP.go('bill-product', { seriesId: o.seriesId }); } }, rows([{ label: 'Number of payments', value: String(all.length) },
@@ -284,7 +284,7 @@
     var own = se.kind === 'perasure', t = loanSums(APP.billOccs().filter(function (o) { return o.seriesId === se.id; }));
     var many = function (n) { return n + (n === 1 ? ' payment' : ' payments'); }, item = function (o) { return h(PS.BillItem, itemProps(o)); };
     var status = t.late.length ? { label: t.late.length + ' overdue', tone: 'negative' } : { label: t.open.length ? 'Left to pay' : 'Paid off' };
-    return h(APP.Page, { title: se.platform, tint: true,
+    return h(APP.Page, { title: se.platform,   /* no green glow, as the bill's page */
       bottom: own && t.open.length ? h(PS.BottomBar, null, h(PS.Button, { block: true, onClick: function () { payPeraSure(t.open[0]); } }, 'Repay')) : null },
       h('div', { className: 'app-stack-20' },
         h(PS.BillHead, { platform: se.platform, dot: own ? 'brand' : se.dot, sub: own ? 'PeraSure loan' : KIND[se.kind] || 'Bill', amount: t.left, status: status }),

@@ -436,17 +436,19 @@
       h('h1', { className: 'ps-t-title-md' }, p.title), p.body ? h('p', { className: 'ps-t-body-md ps-c-secondary' }, p.body) : null);
   };
   /* ---- Monzo's "Payment detail", for one bill (the bill-detail page) ---- */
-  /* BillHead: the top of a bill's page — its big logo, the name with a line under it, the amount (small decimals) with its status under it
-     (red when overdue), and a note across the bottom (a card's minimum). platform · dot · sub · amount (null: "Amount not set") · status
-     { label, tone: negative | neutral } · note */
+  /* BillHead: the top of a bill's page — its big logo, then two lines: the name and the amount (small decimals) centred on one line, and under
+     them the line about it and the status (red when overdue); a note across the bottom (a card's minimum). platform · dot · sub · amount
+     (null: "Amount not set") · status { label, tone: negative | neutral } · note */
   PS.BillHead = function BillHead(p) {
     var st = p.status || {};
     return h('div', { className: 'ps-bhead' }, h(PS.BillLogo, { platform: p.platform, dot: p.dot, size: 'lg' }),
-      h('div', { className: 'ps-bhead__row' },
-        h('div', { className: 'ps-bhead__name' }, h('h1', { className: 'ps-t-title-md' }, p.platform), p.sub ? h('p', { className: 'ps-t-body-md ps-c-secondary' }, p.sub) : null),
-        h('div', { className: 'ps-bhead__amt' },
-          p.amount == null ? h('span', { className: 'ps-t-body-md ps-c-tertiary' }, 'Amount not set') : h(PS.Amount, { value: p.amount, num: 'lg', decNum: 'sm' }),
-          st.label ? h('span', { className: PS.cx('ps-t-caption-sm', st.tone === 'negative' ? 'ps-c-negative' : 'ps-c-tertiary') }, st.label) : null)),
+      h('div', { className: 'ps-bhead__text' },
+        h('div', { className: 'ps-bhead__row' },   /* the name and the amount, centred on each other (owner, 2026-12-11) */
+          h('h1', { className: 'ps-bhead__name ps-t-title-md' }, p.platform),
+          p.amount == null ? h('span', { className: 'ps-bhead__amt ps-t-body-md ps-c-tertiary' }, 'Amount not set') : h(PS.Amount, { className: 'ps-bhead__amt', value: p.amount, num: 'lg', decNum: 'sm' })),
+        p.sub || st.label ? h('div', { className: 'ps-bhead__row' },
+          h('p', { className: 'ps-bhead__name ps-t-body-md ps-c-secondary' }, p.sub || ''),
+          st.label ? h('span', { className: PS.cx('ps-bhead__amt ps-t-caption-sm', st.tone === 'negative' ? 'ps-c-negative' : 'ps-c-tertiary') }, st.label) : null) : null),
       p.note ? h('p', { className: 'ps-bhead__note ps-t-body-md ps-c-secondary' }, p.note) : null);
   };
 })();
