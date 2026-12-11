@@ -366,11 +366,21 @@
       var peek = k.offsetTop - (scroller.current ? scroller.current.scrollTop : 0) + k.offsetHeight + parseFloat(getComputedStyle(k.parentNode).paddingBottom) + parseFloat(getComputedStyle(b).paddingBottom);
       /* open, it's as tall as what's in it, up to the room under the header (owner, 2026-12-11): a short day doesn't leave an empty card */
       var last = scroller.current && scroller.current.lastElementChild, need = last ? last.offsetTop + last.offsetHeight + parseFloat(getComputedStyle(b).paddingBottom) : peek;
-      sz.current = { peek: peek, full: Math.max(peek, Math.min(r.offsetHeight, need)) };
+      sz.current = { peek: peek, full: Math.max(peek, Math.min(r.offsetHeight, need)), need: need };
       if (p.onPeek) p.onPeek(peek + (r.offsetParent ? r.offsetParent.offsetHeight - r.offsetTop - r.offsetHeight : 0));
     }
     function to(o, now) { var t = o ? sz.current.full : sz.current.peek; if (now) hv.set(t); else M.animate(hv, t, PS.MT.SPRING); }
-    R.useLayoutEffect(function () { measure(); if (!drag.current) to(open, !hv.get()); });
+    /* the list scrolls only when the card is all the way open and holds more than fits (owner's video, 2026-12-11): while the card is still
+       growing the list overflowed for a moment, a second flick scrolled it with iOS momentum, and when the card finished growing iOS threw the
+       content out of view and back (blank frames). Until then the card takes the slide. */
+    var openRef = R.useRef(open); openRef.current = open;
+    function fitScroll() {
+      var sc = scroller.current, s = sz.current; if (!sc) return;
+      var can = openRef.current && hv.get() >= s.full - 1 && s.need > s.full + 1, ov = can ? 'auto' : 'hidden';
+      if (sc.style.overflowY !== ov) sc.style.overflowY = ov;
+    }
+    R.useEffect(function () { return hv.on('change', fitScroll); }, []);
+    R.useLayoutEffect(function () { measure(); if (!drag.current) to(open, !hv.get()); fitScroll(); });
     R.useEffect(function () {
       var ro = window.ResizeObserver ? new ResizeObserver(function () { measure(); if (!drag.current) to(open, true); }) : null;
       if (ro && room.current) ro.observe(room.current);
@@ -384,6 +394,7 @@
     var tap = R.useRef(null);
     var pull = PS.useSheetPull(panel, { grow: function () { return !open; }, start: function (e) {
       try { panel.current.setPointerCapture(e.pointerId); } catch (_) {}
+      hv.stop();   /* caught mid-spring: the finger takes it from where it is */
       drag.current = { y: e.clientY, h: hv.get(), t: Date.now() };
     } });
     function down(e) { pull.onPointerDown(e); tap.current = e.target.closest && e.target.closest('.ps-bsheet__bar') ? { y: e.clientY } : null; }

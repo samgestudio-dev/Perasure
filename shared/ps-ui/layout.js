@@ -231,7 +231,7 @@
     return {
       onPointerDown: function (e) {
         if (e.button) return;
-        var sc = scrollerOf(e.target); if (sc) sc.style.overscrollBehavior = 'contain';   /* its own scroll never runs on into the page */
+        var sc = scrollerOf(e.target); if (sc) sc.style.overscrollBehavior = 'none';   /* its own scroll never runs on into the page, and doesn't rubber-band (iOS) */
         g.current = { x: e.clientX, y: e.clientY, sc: sc, mode: null };
       },
       onPointerMove: function (e) {
