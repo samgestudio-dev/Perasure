@@ -257,7 +257,7 @@
            would stutter — it starts only on a slide begun at the end, which the sheet keeps (useSheetPull) */
         if (!e.cancelable) { if (t.on) settle(); return; }
         var y = e.touches[0].clientY, sc = t.sc;
-        if (sc && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 1) { t.base = null; return; }   /* its content still scrolls */
+        if (sc && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 2) { t.base = null; return; }   /* its content still scrolls */
         if (t.base == null || y > t.base) t.base = y;   /* where the content ran out (moving back down resets it) */
         var d = el.clientHeight || 600, x = t.base - y, r = (1 - 1 / (x * 0.55 / d + 1)) * d;
         if (!t.on && x > 0) t.on = true;
@@ -293,7 +293,7 @@
       function tm(e) {
         var s = g.current; if (!s || !e.cancelable) return;
         var dy = e.touches[0] ? e.touches[0].clientY - s.y : 0;
-        var sc = s.sc, edge = sc && (dy > 0 ? sc.scrollTop <= 0 : dy < 0 && sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1);
+        var sc = s.sc, edge = sc && (dy > 0 ? sc.scrollTop <= 0 : dy < 0 && sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2);   /* 2: Android scrolls in fractions of a px */
         if (s.mode === 'sheet' || s.mode === 'lock' || (!s.mode && (!sc || edge))) e.preventDefault();
       }
       el.addEventListener('touchmove', tm, { passive: false });
@@ -310,8 +310,10 @@
         var dx = e.clientX - s.x, dy = e.clientY - s.y; if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return;
         if (Math.abs(dx) > Math.abs(dy)) { s.mode = 'free'; return; }   /* sideways: a swipe inside the sheet */
         var grow = dy < 0 && !!(oo.current.grow && oo.current.grow()), sc = s.sc;
-        var edge = sc && (dy > 0 ? sc.scrollTop <= 0 : sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1);   /* its content can't go further that way */
-        s.mode = sc ? (edge && (dy > 0 || grow) ? 'sheet' : 'free') : (dy > 0 || grow ? 'sheet' : 'lock');
+        var edge = sc && (dy > 0 ? sc.scrollTop <= 0 : sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2);   /* its content can't go further that way */
+        /* pushing up at the end of a sheet that doesn't grow (the page sheet, whose content bounces instead): the slide stays held ('lock'),
+           or the browser would take it as a scroll after 6 px and cut the bounce off (owner, 2026-12-11) */
+        s.mode = sc ? (edge && (dy > 0 || grow) ? 'sheet' : edge ? 'lock' : 'free') : (dy > 0 || grow ? 'sheet' : 'lock');
         if (s.mode === 'sheet') oo.current.start(e);
       },
       onPointerUp: function () { g.current = null; },
