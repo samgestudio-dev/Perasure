@@ -132,8 +132,8 @@
     }
     var os = R.useState(false), pk = R.useState(160);   /* the docked sheet: expanded? · its docked height (the page keeps that much room) */
     R.useEffect(function () { os[1](false); }, [v.sel]);   /* another day: the sheet docks again */
-    var groups = {}, more = [];   /* open, the sheet lists the month's other days too */
-    inMonth.forEach(function (o) { if (o.dueISO !== shown) (groups[o.dueISO] = groups[o.dueISO] || []).push(o); });
+    var groups = {}, more = [];   /* open, the sheet lists the later days of that month only, never earlier ones (owner, 2026-12-11) */
+    occ.forEach(function (o) { if (o.dueISO > shown && o.dueISO.slice(0, 7) === shown.slice(0, 7)) (groups[o.dueISO] = groups[o.dueISO] || []).push(o); });
     Object.keys(groups).sort().forEach(function (d) { more.push({ title: APP.fullDay(d), items: groups[d].map(function (o) { return h(PS.BillItem, itemProps(o)); }) }); });
     var sheet = h(PS.BillsSheet, { title: APP.fullDay(shown), more: more, open: os[0], onOpen: os[1], onPeek: function (x) { if (Math.abs(x - pk[0]) > 1) pk[1](x); } },
       day.map(function (o) { return h(PS.BillItem, itemProps(o)); }));

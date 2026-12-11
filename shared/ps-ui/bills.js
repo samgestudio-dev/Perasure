@@ -273,7 +273,7 @@
      down to dock it again. There is no empty state: on a day with nothing the page passes the next payment's day. With no bill at all it
      shows nothing. The panel is a shade lighter than the page.
      Place it in the page's overlay (APP.Page overlay); the page keeps room for it under its content with onPeek.
-     Open, it also lists the month's other days under it (more: one card per day), so the whole month reads as one list.
+     Open, it also lists the days after it in that month (more: one card per day; the page passes only later days).
      title · open (expanded) · onOpen(bool) · onPeek(px: the docked height) · children (BillItem) · more [{ title, items: BillItem[] }] */
   PS.BillsSheet = function BillsSheet(p) {
     var kids = R.Children.toArray(p.children).filter(Boolean), open = !!p.open;
@@ -308,7 +308,7 @@
       h('span', { className: 'ps-bsheet__fade', 'aria-hidden': true }),
       h('span', { ref: room, className: 'ps-bsheet__room', 'aria-hidden': true }),
       h(m.section, { ref: panel, className: PS.cx('ps-bsheet__panel', open && 'is-open'), style: { height: hv }, 'aria-label': p.title },
-        h('div', { className: 'ps-bsheet__bar', role: 'button', tabIndex: 0, 'aria-expanded': open, 'aria-label': open ? 'Show the calendar' : 'Show all bills this month',
+        h('div', { className: 'ps-bsheet__bar', role: 'button', tabIndex: 0, 'aria-expanded': open, 'aria-label': open ? 'Show the calendar' : 'Show the bills after this day',
           onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: function () { drag.current = null; to(open); }, onKeyDown: key }, h('span', { className: 'ps-bsheet__grab' })),
         h('div', { ref: scroller, className: 'ps-bsheet__scroll' },   /* the cards scroll here; the bar above them stays put */
           h('div', { className: 'ps-bsheet__card' },
