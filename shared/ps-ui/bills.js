@@ -177,13 +177,13 @@
   function initial(s) { return String(s || '?').trim().charAt(0).toUpperCase(); }
 
   /* BillLogo: a platform's square tile, as Monzo shows each app's logo. A known Philippine lender, wallet or bank (BILL_LOGOS: GCash's GLoan,
-     GGives and GCredit, Shopee's SPayLater, Maya, GrabPay, the big banks' cards) shows its real logo on white; PeraSure its mark on navy;
+     GGives and GCredit, Shopee's SPayLater, Maya, GrabPay, the big banks' cards, Meralco) shows its real logo on white; PeraSure its mark on navy;
      anything else (a bill typed in) its colour (1…5) and first letter. platform · dot · size sm (a calendar day) | md (a row) */
   var BILL_LOGOS = [[/perasure/i, 'perasure-mark.svg'], [/gcash|gloan|ggives|gcredit/i, 'pay-gcash.png'], [/shopee|spaylater|spay\b/i, 'pay-shopeepay.png'],
     [/maya/i, 'pay-maya.png'], [/grab/i, 'pay-grabpay.png'], [/gotyme/i, 'pay-gotyme.png'], [/coins/i, 'pay-coins.png'], [/\bbpi\b/i, 'pay-bpi.png'],
     [/\bbdo\b/i, 'pay-bdo.png'], [/metrobank/i, 'pay-metrobank.png'], [/security ?bank/i, 'pay-security-bank.png'], [/unionbank/i, 'pay-unionbank.png'],
     [/rcbc/i, 'pay-rcbc.png'], [/eastwest/i, 'pay-eastwest.png'], [/landbank/i, 'pay-landbank.png'], [/\bpnb\b/i, 'pay-pnb.png'], [/chinabank/i, 'pay-chinabank.png'],
-    [/hsbc/i, 'pay-hsbc.png'], [/maybank/i, 'pay-maybank.png'], [/psbank/i, 'pay-psbank.png']];
+    [/hsbc/i, 'pay-hsbc.png'], [/maybank/i, 'pay-maybank.png'], [/psbank/i, 'pay-psbank.png'], [/meralco/i, 'bill-meralco.png']];   /* bill-meralco.png: meralco.com.ph's logomark, 2026-12-11 */
   PS.billLogo = function (platform) { var s = String(platform || ''); for (var i = 0; i < BILL_LOGOS.length; i++) if (BILL_LOGOS[i][0].test(s)) return BILL_LOGOS[i][1]; return null; };
   PS.BillLogo = function BillLogo(p) {
     var sm = p.size === 'sm', file = PS.billLogo(p.platform), own = file === 'perasure-mark.svg';
