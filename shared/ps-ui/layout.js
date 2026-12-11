@@ -123,18 +123,22 @@
     var sc = R.useRef(null), bot = R.useRef(null), col = R.useRef(null), fade = R.useRef({}), ls = R.useState(false), live = ls[0], setLive = ls[1], liveRef = R.useRef(false);
     var update = R.useCallback(function () {
       var s = sc.current; if (!s) return;
-      var on = s.scrollTop > 0;
+      /* every scroll frame (Android Chrome, owner 2026-12-11): all layout reads first, then the writes — a read after a write forces a style
+         and layout pass — and the fades go on the bands themselves, not on the screen or page (an inherited variable changed there restyles
+         everything under it) */
+      var root = s.parentNode, host = PS.pageOf(root), f = fade.current;
+      var b = (bot.current && bot.current.firstElementChild) || host.querySelector('.ps-nav'), own = bot.current && bot.current.firstElementChild;
+      var top = s.scrollTop, left = s.scrollHeight - s.clientHeight - top, bh = (b && b.offsetHeight) || 108, oh = own ? own.offsetHeight : 0;
+      var on = top > 0;
       if (on !== liveRef.current) { liveRef.current = on; setLive(on); }
       /* the bars have no colour while they cover nothing (owner): the header's fades in over the first 24 px of scroll, the bottom one
          (this page's bar, or the tab bar around it) fades out over the last stretch of scroll, as tall as the bar — both follow the scroll */
-      var root = s.parentNode, host = PS.pageOf(root), f = fade.current;
-      var t = Math.max(0, Math.min(1, s.scrollTop / 24)).toFixed(3);
-      if (t !== f.t) { f.t = t; root.style.setProperty('--ps-top-fade', t); }
-      var b = (bot.current && bot.current.firstElementChild) || host.querySelector('.ps-nav');
-      var left = s.scrollHeight - s.clientHeight - s.scrollTop, o = Math.max(0, Math.min(1, left / ((b && b.offsetHeight) || 108))).toFixed(3);
-      if (o !== f.o) { f.o = o; host.style.setProperty('--ps-bot-fade', o); }
+      var t = Math.max(0, Math.min(1, top / 24)).toFixed(3), o = Math.max(0, Math.min(1, left / bh)).toFixed(3);
+      function band(box, sel, k, v) { var l = box.querySelectorAll(sel); for (var i = 0; i < l.length; i++) if (l[i].style.getPropertyValue(k) !== v) l[i].style.setProperty(k, v); }
+      band(root, '.ps-pb--top', '--ps-top-fade', t);
+      band(host, '.ps-pb--bot', '--ps-bot-fade', o);
       /* room under the content for this page's own bar, however tall large text makes it (never less than colBottom) */
-      var own = bot.current && bot.current.firstElementChild, room = own ? own.offsetHeight + 16 + 'px' : '0px';
+      var room = own ? oh + 16 + 'px' : '0px';
       if (room !== f.r && col.current) { f.r = room; col.current.style.setProperty('--ps-bot-room', room); }
       if (p.onScroll) p.onScroll(s);
     }, [p.onScroll]);
@@ -249,6 +253,9 @@
       }
       function tm(e) {
         if (!t || !e.touches[0]) return;
+        /* a native scroll owns this slide (its moves can't be cancelled): Android Chrome then sends them only every ~200 ms, so a bounce
+           would stutter — it starts only on a slide begun at the end, which the sheet keeps (useSheetPull) */
+        if (!e.cancelable) { if (t.on) settle(); return; }
         var y = e.touches[0].clientY, sc = t.sc;
         if (sc && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 1) { t.base = null; return; }   /* its content still scrolls */
         if (t.base == null || y > t.base) t.base = y;   /* where the content ran out (moving back down resets it) */
