@@ -225,27 +225,35 @@
     var pull = PS.useSheetPull(box, { grow: function () { return false; }, start: function (e) { controls.start(e); } });
     /* pushed up past the end of its content (or with nothing to scroll), the card stays where it is and only its content over-scrolls: it
        follows the finger with a rubber band from the point the content ran out (also in the middle of a scroll) and springs back (owner,
-       2026-12-11). iOS's own bounce is off on sheets (useSheetPull), so this is the bounce; on CSS `translate` */
+       2026-12-11). iOS's own bounce is off on sheets (useSheetPull), so this is the bounce; on CSS `translate`. Same curve and spring back as
+       the Bills card's over-drag (bills.js rubber: iOS's (1 - 1/(x·0.55/d + 1))·d with d = the card's height; PS.MT.SPRING) */
     R.useEffect(function () {
-      var el = box.current; if (!el) return; var t = null;
+      var el = box.current; if (!el) return; var t = null, back = null;
       function scrollerOf(n) {
         for (; n && n !== el; n = n.parentElement) { var oy = getComputedStyle(n).overflowY; if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight + 1) return n; }
         return null;
       }
-      function settle() { if (t && t.on) { t.c.style.transition = 'translate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)'; t.c.style.translate = ''; } t = null; }
+      function put(c, r) { c.style.translate = r ? '0 ' + (-r) + 'px' : ''; }
+      function settle() {
+        var s = t; t = null; if (!s || !s.on || !s.r) { if (s) put(s.c, 0); return; }
+        if (PS.reduce || !M.animate) { put(s.c, 0); return; }
+        back = M.animate(s.r, 0, Object.assign({}, PS.MT.SPRING, { onUpdate: function (v) { put(s.c, v); }, onComplete: function () { put(s.c, 0); back = null; } }));
+      }
       function ts(e) {
         if (e.touches.length !== 1) { settle(); return; }
+        if (back) { back.stop(); back = null; }
         var sc = scrollerOf(e.target), c = sc ? sc.firstElementChild : el.querySelector('.ps-col');
-        t = c ? { sc: sc, c: c, base: null, on: false } : null;
+        if (c) put(c, 0);
+        t = c ? { sc: sc, c: c, base: null, on: false, r: 0 } : null;
       }
       function tm(e) {
         if (!t || !e.touches[0]) return;
         var y = e.touches[0].clientY, sc = t.sc;
         if (sc && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 1) { t.base = null; return; }   /* its content still scrolls */
         if (t.base == null || y > t.base) t.base = y;   /* where the content ran out (moving back down resets it) */
-        var D = el.clientHeight * 0.14, x = t.base - y, r = (1 - 1 / (x * 0.55 / D + 1)) * D;
-        if (!t.on && x > 0) { t.on = true; t.c.style.transition = 'none'; }
-        if (t.on) t.c.style.translate = '0 ' + (-r) + 'px';
+        var d = el.clientHeight || 600, x = t.base - y, r = (1 - 1 / (x * 0.55 / d + 1)) * d;
+        if (!t.on && x > 0) t.on = true;
+        if (t.on) { t.r = r; put(t.c, r); }
       }
       el.addEventListener('touchstart', ts, { passive: true }); el.addEventListener('touchmove', tm, { passive: true });
       el.addEventListener('touchend', settle); el.addEventListener('touchcancel', settle);
