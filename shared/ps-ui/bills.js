@@ -106,6 +106,28 @@
       kids.length ? h('div', { className: 'ps-bday__rows' }, kids) : h('p', { className: 'ps-bday__none ps-t-body-md' }, p.empty || 'Nothing due this day'));
   };
 
+  /* ProductChoice: the one-time choice after sign-up — Express and Plus side by side (they stack when the text is large), the same three facts
+     in the same order on each so they compare line by line (limit · time · what you need), "Recommended" sitting on Plus's top edge and a
+     light that runs round its border once (not with reduced motion), and a text link under them for people who only want the bill tool.
+     onExpress · onPlus · onBillsOnly · shine (true; false = a still border) */
+  var CHOICE = [
+    { id: 'express', name: 'Express', button: 'Choose Express', facts: [['wallet-filled', 'Our standard limit'], ['clock', 'Money in about 15 minutes'], ['edit', 'Fill in your details. Nothing to upload.']] },
+    { id: 'plus', name: 'Plus', button: 'Choose Plus', tag: 'Recommended', facts: [['wallet-filled', 'A higher limit and a better chance of approval'], ['clock', 'We check it by hand, usually within 2–12 hours'], ['receipt', 'Add a credit card or loan app bill']] }];
+  PS.ProductChoice = function ProductChoice(p) {
+    var on = { express: p.onExpress, plus: p.onPlus };
+    return h('div', { className: 'ps-pchoice' },
+      h('div', { className: 'ps-pchoice__cards' }, CHOICE.map(function (c) {
+        return h('section', { key: c.id, className: PS.cx('ps-pchoice__card', c.tag && 'is-pick', c.tag && p.shine !== false && 'is-shine'), 'aria-label': c.name },
+          c.tag ? h('span', { className: 'ps-pchoice__tag ps-t-label-xs' }, c.tag) : null,
+          h('p', { className: 'ps-t-title-md' }, c.name),
+          h('ul', { className: 'ps-pchoice__facts' }, c.facts.map(function (f) {
+            return h('li', { key: f[0], className: 'ps-pchoice__fact' }, h(PS.Icon, { name: f[0], size: 16, color: c.tag ? 'var(--fg-success-strong)' : 'tertiary' }), h('span', { className: 'ps-t-body-sm' }, f[1]));
+          })),
+          h(PS.Button, { block: true, size: 'sm', variant: c.tag ? undefined : 'secondary', onClick: on[c.id] }, c.button));
+      })),
+      h(PS.Button, { variant: 'text', block: true, onClick: p.onBillsOnly }, 'Only track my bills'));
+  };
+
   /* ReviewSteps: where something we check by hand stands — three steps down a line: sent, in review (with how long it takes), done. A done
      step has a tick, the current one a ring, the next ones a grey dot. step (0 sent · 1 in review · 2 done) · items [{ title, sub }] (default:
      a bill's: Sent · In review, usually within 2–12 hours · On your calendar) */

@@ -1562,4 +1562,22 @@ html.ps-landing body { -webkit-text-size-adjust: 100%; }
 .ps-rsteps__step.is-now .ps-rsteps__mark { background: var(--bg-default); box-shadow: inset 0 0 0 0.25rem var(--control-checked-bg); }
 .ps-rsteps__step.is-next { color: var(--fg-subtle); }
 .ps-rsteps__text { display: flex; flex-direction: column; gap: var(--spacing-gap-2xs); }
+.ps-pchoice { display: flex; flex-direction: column; gap: var(--spacing-gap-lg); }
+.ps-pchoice__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--spacing-gap-md); padding-top: var(--spacing-padding-sm); }   /* side by side; stacked when the text is large */
+.ps-pchoice__card { position: relative; display: flex; flex-direction: column; gap: var(--spacing-gap-lg); padding: var(--spacing-padding-xl) var(--spacing-padding-lg) var(--spacing-padding-lg);
+  border-radius: var(--radius-xl); background: var(--bg-default); border: var(--stroke-width-strong) solid var(--border-muted); color: var(--fg-default); }   /* one width on both, so the two line up */
+.ps-pchoice__card.is-pick { border-color: var(--border-success-emphasis); }
+.ps-pchoice__card > .ps-btn { margin-top: auto; }
+.ps-pchoice__tag { position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); padding: var(--spacing-padding-2xs) var(--spacing-padding-sm); white-space: nowrap;
+  border-radius: var(--radius-full); background: var(--bg-success-emphasis); color: var(--fg-default); }   /* sits on the card's top edge */
+.ps-pchoice__facts { display: flex; flex-direction: column; gap: var(--spacing-gap-md); }
+.ps-pchoice__fact { display: flex; gap: var(--spacing-gap-sm); align-items: flex-start; color: var(--fg-muted); }
+.ps-pchoice__fact .ps-icon { margin-top: 0.125rem; }
+/* the light that runs round Plus's border once: a bright band on a ring the width of the border */
+.ps-pchoice__card.is-shine::after { content: ''; position: absolute; inset: calc(-1 * var(--stroke-width-strong)); border-radius: inherit; padding: var(--stroke-width-strong); pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, var(--bg-default) 50%, transparent 65%) 200% 0 / 300% 100% no-repeat;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: ps-pchoice-shine 2.4s var(--motion-easing-standard) 0.6s 1 both; }
+@keyframes ps-pchoice-shine { from { background-position: 200% 0; } to { background-position: -100% 0; } }
+@media (prefers-reduced-motion: reduce) { .ps-pchoice__card.is-shine::after { animation: none; opacity: 0; } }
 

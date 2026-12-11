@@ -9,7 +9,7 @@
   /* ---- the bills: the sample ones (Tune → Bills from other platforms), the ones typed in, minus the ones removed, and the PeraSure loan
      being repaid (not for Bills only: they have no loan). Uploads waiting for our check (S.pending) are not here: they show once checked. ---- */
   APP.billSeries = function () {
-    var S = APP.S, list = (String(T.bills) === 'none' ? [] : BD.sample()).concat(S.added || []);
+    var S = APP.S, list = (String(T.bills) === 'none' || S.fresh ? [] : BD.sample()).concat(S.added || []);   /* fresh: just signed up on the choice page, no bills yet */
     if (S.mode !== 'bills') list.push(BD.perasure(CS.current));
     return list.filter(function (s) { return s && (S.removed || []).indexOf(s.id) < 0; });
   };
@@ -158,6 +158,17 @@
       APP.say(se.platform + ' deleted');
     } });
   } });
+
+  /* ---- the one-time product choice after sign-up (PS.ProductChoice). It replaces the whole stack, so Back can't return to the code page ---- */
+  APP.choose = function () { APP.set({ stack: [{ name: 'choose', key: 'choose' + Date.now(), params: {} }], dir: 1, sheet: null, tip: null }); };
+  APP.screen('choose', function Choose() {
+    function express() { APP.set({ mode: 'express', path: 'express', fresh: true }); APP.home('home', 1); }
+    return h(PS.Screen, { secondary: true, colBottom: 48, top: { right: [APP.tune(), h(PS.Glass, { key: 'skip', round: false, onClick: express }, 'Skip')] } },
+      h(APP.Head, { title: 'How do you want to start?', body: 'You choose this once. With Express, you can still add a bill later to move to Plus.' }),
+      h(PS.ProductChoice, { onExpress: express,
+        onPlus: function () { APP.set({ mode: 'plus', plus: 'none', path: 'plus', fresh: true }); APP.home('home', 1); APP.apply(); },
+        onBillsOnly: function () { APP.set({ mode: 'bills', fresh: true }); APP.home('bills', 1); } }));
+  });
 
   /* ---- Add a bill: upload one (we check it; it can count toward Plus) or type it in (on the calendar at once; it doesn't count) ---- */
   APP.screen('bill-add', function BillAdd() {

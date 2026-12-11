@@ -80,11 +80,13 @@
   /* Permission: what we ask for and why, before the first use */
   APP.screen('permission', function Permission() {
     var s = R.useState(true), agree = s[0], setAgree = s[1];
-    function done() { if (!agree) { APP.say('Tick the box to agree first.'); return; } APP.run(function () { APP.home('home', 1); }); }
+    /* someone who hasn't picked a product yet (Tune → Product: Not chosen yet) picks it next; everyone else goes home as before */
+    function next() { if (APP.S.mode === 'choose') APP.choose(); else APP.home('home', 1); }
+    function done() { if (!agree) { APP.say('Tick the box to agree first.'); return; } APP.run(next); }
     return h(PS.Screen, { secondary: true, colBottom: 180, top: { left: h(PS.Glass, { round: false }, 'Permissions we need'), right: APP.tune() },
       bottom: h(PS.BottomBar, null,
         h(PS.Button, { block: true, onClick: done }, 'Agree and continue'),
-        h(PS.Button, { variant: 'text', block: true, onClick: function () { APP.home('home', 1); } }, 'Not now')) },
+        h(PS.Button, { variant: 'text', block: true, onClick: next }, 'Not now')) },
       h(PS.PageHero, { art: 'permission', title: 'Why do we ask for these?', body: 'To create your personalized loan service, we need your consent to access your data.' }),
       h('div', { className: 'app-stack-8' }, AD.permissions.map(function (x) { return h(PS.PermissionCard, Object.assign({ key: x.title }, x)); })),
       h('div', { className: 'app-permfoot' }, h(PS.Consent, { on: agree, onToggle: function () { setAgree(!agree); } }, 'I agree to the ', h('b', null, 'Privacy & Data Collection Policy'), ' and let PeraSure use this data for my application.')));
