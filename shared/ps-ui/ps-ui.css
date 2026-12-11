@@ -1637,7 +1637,7 @@ html.ps-landing body { -webkit-text-size-adjust: 100%; }
 /* ---- Bills, Monzo's look (branch feat/bills-monzo, bills.js): BillLogo, BillsStats, BillsMonth, BillItem, BillsSheet, BillsOptions, BillsHero ---- */
 .ps-blogo { flex: none; width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); color: var(--fg-on-emphasis); background: var(--bg-brand); }
 .ps-blogo--sm { width: 1.5rem; height: 1.5rem; border-radius: var(--radius-xs); }
-.ps-blogo--md { width: 2rem; height: 2rem; }   /* the calendar card's rows (owner, 2026-12-11) */
+.ps-blogo--md { width: 1.75rem; height: 1.75rem; }   /* the calendar card's rows (owner, 2026-12-11) */
 .ps-blogo--1 { background: var(--ps-bill-dot-1); } .ps-blogo--2 { background: var(--ps-bill-dot-2); } .ps-blogo--3 { background: var(--ps-bill-dot-3); }
 .ps-blogo--4 { background: var(--ps-bill-dot-4); } .ps-blogo--5 { background: var(--ps-bill-dot-5); } .ps-blogo--brand { background: var(--bg-brand); }
 .ps-btrend { display: flex; flex-direction: column; gap: var(--spacing-gap-md); padding: var(--spacing-padding-sm) var(--spacing-padding-sm) var(--spacing-padding-lg); border-radius: var(--radius-xl); background: var(--bg-default); color: var(--fg-default); }   /* Insights: Monzo Trends' card */
@@ -1721,8 +1721,8 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
 .ps-bsheet__rows { display: flex; flex-direction: column; }
 /* several bills on one day share the day's card (Monzo, owner 2026-12-11): a line between rows from the name's edge to the card's right edge */
 .ps-bsheet__rows > * { position: relative; margin-top: var(--spacing-gap-md); padding-top: var(--spacing-gap-md); }
-.ps-bsheet__rows > *::before { content: ''; position: absolute; top: 0; left: calc(2rem + var(--spacing-gap-md)); right: calc(-1 * var(--spacing-padding-lg));
-  border-top: var(--stroke-width-default) solid var(--border-muted); }   /* 2rem: the row's logo (.ps-blogo--md) */
+.ps-bsheet__rows > *::before { content: ''; position: absolute; top: 0; left: calc(1.75rem + var(--spacing-gap-md)); right: calc(-1 * var(--spacing-padding-lg));
+  border-top: var(--stroke-width-default) solid var(--border-muted); }   /* 1.75rem: the row's logo (.ps-blogo--md) */
 .ps-blogo--img { background: var(--bg-default); box-shadow: inset 0 0 0 var(--stroke-width-default) var(--border-muted); overflow: hidden; }
 .ps-blogo--img > img { width: 100%; height: 100%; object-fit: cover; }
 .ps-blogo--img > img[src*="bill-meralco"] { width: 76%; height: 76%; margin: auto; object-fit: contain; }   /* a round mark: inset like the app icons' artwork */

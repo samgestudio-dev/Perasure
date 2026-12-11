@@ -178,7 +178,7 @@
 
   /* BillLogo: a platform's square tile, as Monzo shows each app's logo. A known Philippine lender, wallet or bank (BILL_LOGOS: GCash, Shopee,
      Maya, GrabPay, the big banks, Meralco, the top loan apps — every platform is named by its app, owner 2026-12-11) shows its real logo on white; PeraSure its mark on navy;
-     anything else (a bill typed in) its colour (1…5) and first letter. platform · dot · size sm (a calendar day, 24) | none (a row, 36) | md (the calendar card's rows, 32) | lg (a page's head, 64) */
+     anything else (a bill typed in) its colour (1…5) and first letter. platform · dot · size sm (a calendar day, 24) | none (a row, 36) | md (the calendar card's rows, 28) | lg (a page's head, 64) */
   var BILL_LOGOS = [[/perasure/i, 'perasure-mark.svg'], [/gcash|gloan|ggives|gcredit/i, 'pay-gcash.png'], [/shopee|spaylater|spay\b/i, 'pay-shopeepay.png'],
     [/maya/i, 'pay-maya.png'], [/grab/i, 'pay-grabpay.png'], [/gotyme/i, 'pay-gotyme.png'], [/coins/i, 'pay-coins.png'], [/\bbpi\b/i, 'pay-bpi.png'],
     [/\bbdo\b/i, 'pay-bdo.png'], [/metrobank/i, 'pay-metrobank.png'], [/security ?bank/i, 'pay-security-bank.png'], [/unionbank/i, 'pay-unionbank.png'],
@@ -407,7 +407,7 @@
      Pay in place of the chevron while unpaid. An unknown amount reads "Amount not set".
      On one platform's own page the platform is known: logo: false drops the logo and title replaces the name (the date, "Payment 2 of 4" under it).
      In the calendar's card (Monzo's dated list, owner 2026-12-11) a row is only logo, name and amount: no line under the name, no chevron
-     (chevron: false), a smaller logo (logoSize: 'md', 32 px).
+     (chevron: false), a smaller logo (logoSize: 'md', 28 px).
      platform · dot · title (in place of the platform's name) · logo (default true) · logoSize (BillLogo size) · sub · amount · num (the amount's size, default 'xs')
      · minimum · status { key, label } · chevron (default true) · onPay · onClick */
   PS.BillItem = function BillItem(p) {

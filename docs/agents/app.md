@@ -118,7 +118,7 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   in `screens-bills.js`; there is no `bills-calendar` page any more) is `BillsMonth` with each day's logo and total and `BillsSheet` (`nav`)
   for the picked day, a floating card docked above the tab bar on a light, low fade: drag the bar up for the later days of the month,
   down to dock (open, it covers the tabs, its ground the page colour); an empty day shows the next payment still to pay. The card is Monzo's
-  dated list (owner, 2026-12-11): each day in capitals over a white card, rows of logo (32), name and amount only (`BillItem` `chevron: false`,
+  dated list (owner, 2026-12-11): each day in capitals over a white card, rows of logo (28), name and amount only (`BillItem` `chevron: false`,
   `logoSize: 'md'`, no `sub` or minimum), several bills on one day in one card. **Insights** is Monzo Trends' Balance for repayments: Month | Year
   (`Segmented`); Month is `BillsTrend` (what's left to repay each day, `BD.trend`: solid to today, the estimate dashed after, an overdue
   payment stays; touch a day to read it), Year is `BillsYear` (bars per month, paid in green, `BD.year`; the picked bar has a brand-green ring); then a BREAKDOWN card (due, paid,
