@@ -371,7 +371,7 @@
     }
     function to(o, now) {
       var t = o ? sz.current.full : sz.current.peek;
-      if (now) { hv.set(t); oy.set(0); } else { M.animate(hv, t, PS.MT.SPRING); if (oy.get()) M.animate(oy, 0, PS.MT.SPRING); }
+      if (now) { hv.set(t); oy.set(0); fitScroll(); } else {   /* an instant set may not change the value: check the list's scroll here too */ M.animate(hv, t, PS.MT.SPRING); if (oy.get()) M.animate(oy, 0, PS.MT.SPRING); }
     }
     /* past either end the card keeps following the finger with more and more resistance (owner, 2026-12-11: it may be over-dragged): taller than
        open, or lower than docked, on iOS's rubber-band curve, and springs back on release */
@@ -395,10 +395,10 @@
     R.useEffect(function () { if (!open && scroller.current) scroller.current.scrollTop = 0; to(open); }, [open]);   /* docked: back to the day's own card */
     function set(o) { if (p.onOpen) p.onOpen(o); if (o === open) to(o); }
     /* the whole card takes the slide (PS.useSheetPull, owner 2026-12-11): docked, a slide up anywhere on it grows it; open, a slide down with its
-       list at the top shrinks it back; a slide that scrolls the list is the list's; the page behind never scrolls under a finger on the card.
+       list at the top shrinks it back, a slide up on an open card (list at its end) over-drags it; a slide that scrolls the list is the list's; the page behind never scrolls under a finger on the card.
        A tap on the bar toggles it. */
     var tap = R.useRef(null);
-    var pull = PS.useSheetPull(panel, { grow: function () { return !open; }, start: function (e) {
+    var pull = PS.useSheetPull(panel, { grow: function () { return true; }, start: function (e) {   /* up: docked it grows, open it over-drags */
       try { panel.current.setPointerCapture(e.pointerId); } catch (_) {}
       hv.stop();   /* caught mid-spring: the finger takes it from where it is */
       drag.current = { y: e.clientY, h: hv.get(), t: Date.now() };

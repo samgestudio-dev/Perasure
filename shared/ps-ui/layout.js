@@ -207,8 +207,9 @@
 
   /* useSheetPull: how every sheet with a handle bar takes a touch (owner, 2026-12-11). A vertical slide anywhere on the sheet is the sheet's,
      never the page's behind it (that doesn't scroll while a finger is on the sheet), unless it scrolls the sheet's own content: pulling down
-     while that content is at its top moves the sheet (closes or docks it), and pushing up moves it when o.grow() says it can grow (a docked
-     card). o.start(pointerEvent) runs once, when the slide turns out to be the sheet's; the sheet drives the rest.
+     while that content is at its top moves the sheet (closes or docks it), and pushing up while it is at its bottom (or can't scroll) moves it
+     when o.grow() says so — a docked card grows, an open one over-drags and springs back. o.start(pointerEvent) runs once, when the slide
+     turns out to be the sheet's; the sheet drives the rest.
      ref: the sheet's element · returns onPointerDown / onPointerMove / onPointerUp / onPointerCancel to put on it */
   PS.useSheetPull = function (ref, o) {
     var g = R.useRef(null), oo = R.useRef(o); oo.current = o;
@@ -223,7 +224,8 @@
       function tm(e) {
         var s = g.current; if (!s || !e.cancelable) return;
         var dy = e.touches[0] ? e.touches[0].clientY - s.y : 0;
-        if (s.mode === 'sheet' || s.mode === 'lock' || (!s.mode && (!s.sc || (dy > 0 && s.sc.scrollTop <= 0)))) e.preventDefault();
+        var sc = s.sc, edge = sc && (dy > 0 ? sc.scrollTop <= 0 : dy < 0 && sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1);
+        if (s.mode === 'sheet' || s.mode === 'lock' || (!s.mode && (!sc || edge))) e.preventDefault();
       }
       el.addEventListener('touchmove', tm, { passive: false });
       return function () { el.removeEventListener('touchmove', tm); };
@@ -238,8 +240,9 @@
         var s = g.current; if (!s || s.mode) return;
         var dx = e.clientX - s.x, dy = e.clientY - s.y; if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return;
         if (Math.abs(dx) > Math.abs(dy)) { s.mode = 'free'; return; }   /* sideways: a swipe inside the sheet */
-        var grow = dy < 0 && !!(oo.current.grow && oo.current.grow());
-        s.mode = s.sc ? ((dy > 0 && s.sc.scrollTop <= 0) || grow ? 'sheet' : 'free') : (dy > 0 || grow ? 'sheet' : 'lock');
+        var grow = dy < 0 && !!(oo.current.grow && oo.current.grow()), sc = s.sc;
+        var edge = sc && (dy > 0 ? sc.scrollTop <= 0 : sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1);   /* its content can't go further that way */
+        s.mode = sc ? (edge && (dy > 0 || grow) ? 'sheet' : 'free') : (dy > 0 || grow ? 'sheet' : 'lock');
         if (s.mode === 'sheet') oo.current.start(e);
       },
       onPointerUp: function () { g.current = null; },
@@ -254,7 +257,7 @@
      clear (owner 2026-11-24: the coupon picker had no scrim). */
   function SheetBody(p) {
     var kind = p.kind || 'plain', controls = M.useDragControls(), scrim = p.scrim != null ? p.scrim : true, present = M.useIsPresent(), box = R.useRef(null);
-    var pull = PS.useSheetPull(box, { start: function (e) { controls.start(e); } });
+    var pull = PS.useSheetPull(box, { grow: function () { return true; }, start: function (e) { controls.start(e); } });   /* up: the small stretch */
     R.useLayoutEffect(function () { PS.rise(box.current, { skip: 2, delay: 110, y: PS.MT.Y.text }); }, []);   /* what is in the sheet rises in piece by piece while it slides up */
     return h('div', { className: 'ps-layer', role: 'dialog', 'aria-modal': true, 'aria-label': p.label, style: present ? null : { pointerEvents: 'none' } },
       scrim ? h(m.div, { className: PS.cx('ps-scrim', kind === 'page' && 'ps-scrim--flat'), initial: { opacity: 0 }, animate: { opacity: 1, transition: { duration: 0.2 } }, exit: { opacity: 0, transition: PS.MT.LEAVE }, onClick: p.onClose })
