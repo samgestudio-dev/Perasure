@@ -1707,7 +1707,7 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
 
 /* ---- Bills, Monzo's Payment detail (bills.js): BillHead; its lists are Section + Card/Rows, LinkList and Switch row ---- */
 .ps-blogo--lg { width: 4rem; height: 4rem; border-radius: var(--radius-lg); }
-.ps-bhead { display: flex; flex-direction: column; gap: var(--spacing-gap-md); padding: var(--spacing-padding-3xl) var(--spacing-padding-lg) 0; color: var(--fg-default); }   /* 16 in: lines up with the cards' content · 32 above the logo: room under the header (owner, 2026-12-11) */
+.ps-bhead { display: flex; flex-direction: column; gap: var(--spacing-gap-md); padding: var(--spacing-padding-3xl) var(--spacing-padding-md) 0; color: var(--fg-default); }   /* 12 in, as the sections' labels (SUMMARY…) (owner, 2026-12-11) · 32 above the logo: room under the header */
 .ps-bhead__text { display: flex; flex-direction: column; gap: var(--spacing-gap-2xs); }
 .ps-bhead__row { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-gap-md); }   /* name ↔ amount, line ↔ status: centred on each other */
 .ps-bhead__name { min-width: 0; overflow-wrap: anywhere; }
