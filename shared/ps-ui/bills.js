@@ -407,8 +407,8 @@
      Pay in place of the chevron while unpaid. An unknown amount reads "Amount not set".
      On one platform's own page the platform is known: logo: false drops the logo and title replaces the name (the date, "Payment 2 of 4" under it).
      In the calendar's card (Monzo's dated list, owner 2026-12-11) a row is only logo, name and amount: no line under the name, no chevron
-     (chevron: false), a smaller logo (logoSize: 'md', 28 px).
-     platform · dot · title (in place of the platform's name) · logo (default true) · logoSize (BillLogo size) · sub · amount · num (the amount's size, default 'xs')
+     (chevron: false), a smaller logo (logoSize: 'md', 28 px), a quieter amount (amountSize: 'sm': semi-bold, 14 — Number/xs is bold, 16).
+     platform · dot · title (in place of the platform's name) · logo (default true) · logoSize (BillLogo size) · sub · amount · num (the amount's size, default 'xs') · amountSize ('sm')
      · minimum · status { key, label } · chevron (default true) · onPay · onClick */
   PS.BillItem = function BillItem(p) {
     var st = p.status || {}, paid = st.key === 'paid', late = st.key === 'overdue';
@@ -419,7 +419,7 @@
       p.logo === false ? null : h(PS.BillLogo, { platform: p.platform, dot: p.dot, size: p.logoSize }),
       h('span', { className: 'ps-bitem__main' }, h('span', { className: 'ps-bitem__name ps-t-label-md' }, p.title || p.platform), p.sub ? h('span', { className: 'ps-t-caption-sm ps-c-tertiary' }, p.sub) : null),
       h('span', { className: 'ps-bitem__side' },
-        p.amount == null ? h('span', { className: 'ps-t-caption-sm ps-c-tertiary' }, 'Amount not set') : h(PS.Amount, { value: p.amount, num: p.num || 'xs', decNum: p.num && p.num !== 'xs' ? 'xs' : null, className: 'ps-bitem__amt' }),
+        p.amount == null ? h('span', { className: 'ps-t-caption-sm ps-c-tertiary' }, 'Amount not set') : h(PS.Amount, { value: p.amount, num: p.num || 'xs', decNum: p.num && p.num !== 'xs' ? 'xs' : null, className: PS.cx('ps-bitem__amt', p.amountSize === 'sm' && 'ps-bitem__amt--sm') }),
         under),
       p.onPay && !paid ? h(PS.Button, { size: 'sm', className: 'ps-bitem__pay', onClick: function (e) { e.stopPropagation(); p.onPay(); } }, 'Pay')
         : p.chevron === false ? null : h(PS.Icon, { name: 'chevron-right', size: 16, color: 'tertiary' }));

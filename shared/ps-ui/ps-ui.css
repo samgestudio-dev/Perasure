@@ -1695,6 +1695,7 @@ html.ps-landing body { -webkit-text-size-adjust: 100%; }
 .ps-bitem__name { color: var(--fg-default); overflow-wrap: anywhere; }
 .ps-bitem__side { display: flex; flex-direction: column; align-items: flex-end; gap: var(--spacing-gap-2xs); text-align: right; }
 .ps-bitem__amt { color: var(--fg-default); white-space: nowrap; }
+.ps-bitem__amt.ps-bitem__amt--sm { font-weight: var(--font-weight-semi-bold); font-size: var(--font-size-body-md); }   /* the calendar card's rows: a weight lighter, 2 px smaller (owner, 2026-12-11) */
 .ps-bitem__pay { flex: none; }
 .ps-bitem.is-paid .ps-bitem__name, .ps-bitem.is-paid .ps-bitem__amt { color: var(--fg-subtle); }
 .ps-bsheet { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; --ps-bsheet-top: var(--ps-top-h, calc(40px + 4.75rem)); }   /* above the page, under the header */

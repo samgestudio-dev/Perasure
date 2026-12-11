@@ -138,7 +138,7 @@
     }
     /* the card's rows (Monzo's dated list, owner 2026-12-11): logo, name, amount — no "2 of 4 · Nov 15", no card minimum, no chevron
        (overdue or paid still shows under the amount) */
-    var dayItem = function (o) { return h(PS.BillItem, Object.assign(itemProps(o), { sub: null, minimum: null, chevron: false, logoSize: 'md' })); };
+    var dayItem = function (o) { return h(PS.BillItem, Object.assign(itemProps(o), { sub: null, minimum: null, chevron: false, logoSize: 'md', amountSize: 'sm' })); };
     var groups = {}, more = [];   /* open, the sheet lists the later days of that month only, never earlier ones (owner, 2026-12-11) */
     occ.forEach(function (o) { if (o.dueISO > shown && o.dueISO.slice(0, 7) === shown.slice(0, 7)) (groups[o.dueISO] = groups[o.dueISO] || []).push(o); });
     Object.keys(groups).sort().forEach(function (d) { more.push({ title: APP.fullDay(d), items: groups[d].map(dayItem) }); });
