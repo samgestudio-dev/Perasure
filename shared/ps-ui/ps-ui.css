@@ -91,10 +91,10 @@ html.ps-edge .ps-frame { margin-top: var(--ftop); overflow: visible; }
    the page in it keeps its 40 px status strip above the card's edge, so its header sits just inside the card */
 .ps-psheet__base { position: absolute; inset: 0; overflow: hidden; }
 .ps-psheet__scrim { position: absolute; inset: 0; z-index: 8; background: var(--overlay-scrim); }
-.ps-psheet__card { position: absolute; left: 0; right: 0; top: calc(40px + var(--spacing-padding-md)); bottom: 0; z-index: 8; overflow: hidden;
+.ps-psheet__card { position: absolute; left: 0; right: 0; top: calc(40px + var(--spacing-padding-md)); bottom: -10rem; z-index: 8; overflow: hidden;   /* runs 10rem under the screen: no gap when it stretches up */
   border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--bg-page); box-shadow: var(--blur-glass-shadow); }
 html.ps-edge .ps-psheet__card { top: calc(40px + var(--e) + var(--spacing-padding-md)); }
-.ps-psheet__body { position: absolute; left: 0; right: 0; top: -40px; bottom: 0; }   /* -40 only: on iOS Safari (ps-edge) the page's .ps-screen
+.ps-psheet__body { position: absolute; left: 0; right: 0; top: -40px; bottom: 10rem; }   /* -40 only: on iOS Safari (ps-edge) the page's .ps-screen
    already grows up by --e behind the status bar — subtracting it here too lifted the header onto the card's edge (owner's iPhone, 2026-12-11) */
 /* its header: no solid band — a veil in the glow's colour (the page's --ps-tint, else the page colour), with Gradient/Top-nav-filled's stops */
 .ps-psheet__card .ps-top--solid, .ps-psheet__card .ps-screen--tint .ps-top--solid { background: none; }
