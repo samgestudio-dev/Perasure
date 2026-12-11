@@ -156,7 +156,7 @@ html.ps-edge .ps-bot { padding-bottom: calc(var(--sb) + var(--spacing-padding-lg
 .ps-nav { position: absolute; left: 0; bottom: 0; width: 100%; z-index: 5;
   padding: var(--spacing-section-md) var(--spacing-padding-xl) var(--spacing-padding-md); }
 html.ps-edge .ps-nav { padding-bottom: calc(var(--sb) + var(--spacing-padding-md)); }
-.ps-nav__bar { position: relative; display: flex; gap: var(--spacing-gap-md); padding: var(--spacing-padding-xs); border-radius: var(--radius-full);
+.ps-nav__bar { position: relative; display: flex; gap: var(--spacing-gap-none);   /* no gap: the tabs touch (owner, 2026-12-11) */ padding: var(--spacing-padding-xs); border-radius: var(--radius-full);
   background: var(--bg-glass); border: var(--stroke-width-default) solid var(--fg-on-emphasis); box-shadow: var(--blur-glass-shadow);
   -webkit-backdrop-filter: blur(calc(var(--blur-backdrop-bg) / 2)); backdrop-filter: blur(calc(var(--blur-backdrop-bg) / 2)); }
 .ps-nav__tab { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-gap-xs);
