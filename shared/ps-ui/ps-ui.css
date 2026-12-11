@@ -1714,7 +1714,7 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
 .ps-bsheet__panel.is-open .ps-bsheet__scroll { overflow-y: auto; overscroll-behavior: contain; }
 .ps-bsheet__bar { flex: none; display: flex; justify-content: center; padding: var(--spacing-padding-sm) 0 var(--spacing-padding-xs); cursor: grab; touch-action: none; }
 .ps-bsheet__grab { width: 2.25rem; height: 0.25rem; border-radius: var(--radius-full); background: var(--border-default); }
-.ps-bsheet__card { flex: none; display: flex; flex-direction: column; padding: var(--spacing-padding-sm) var(--spacing-padding-lg); border-radius: var(--radius-xl); background: var(--bg-default); }   /* 8 above and below (owner, 2026-12-11) */
+.ps-bsheet__card { flex: none; display: flex; flex-direction: column; padding: var(--spacing-padding-md) var(--spacing-padding-lg); border-radius: var(--radius-xl); background: var(--bg-default); }   /* 12 above and below (owner, 2026-12-11) */
 .ps-bsheet__peek { display: flex; flex-direction: column; }
 .ps-bsheet__title { padding: 0 var(--spacing-gap-md); font: var(--font-weight-regular) var(--font-size-caption-sm)/var(--font-line-height-caption-sm) var(--font-family-body);
   color: var(--fg-subtle); text-transform: uppercase; }   /* the day in capitals over its card, as the app's section labels (.ps-section__label) */
