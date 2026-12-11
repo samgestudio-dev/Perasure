@@ -92,6 +92,40 @@ window.BD = (function () {
     });
     return { due: due, paid: paid, left: due - paid, overdue: overdue };
   }
+  /* Insights (owner, 2026-12-11; Monzo Trends "Balance"): what is left to repay at the end of each day of a month. To today it follows what
+     is marked paid (a payment counts as paid on its due day); after today it is an estimate: each payment still to come is paid on its day.
+     An overdue payment is not expected to go away by itself, so it stays in the line to the end. Known amounts only, as summary().
+     → { days: [{ iso, left, est }], due, paid, coming, overdue: { amount, count } } */
+  function trend(occs, y, m, today) {
+    var t = today || TODAY, n = parts(iso(y, m + 1, 0)).d, mine = occs.filter(function (o) { return inMonth(o, y, m) && o.amount != null; });
+    var due = 0, paid = 0, coming = 0, od = 0, odN = 0;
+    mine.forEach(function (o) {
+      var pd = paidAmount(o), rest = o.paid ? 0 : o.amount - pd;
+      due += o.amount; paid += pd;
+      if (rest > 0) { if (o.dueISO < t) { od += rest; odN++; } else coming += rest; }
+    });
+    var days = [];
+    for (var d = 1; d <= n; d++) {
+      var day = iso(y, m, d), left = due;
+      mine.forEach(function (o) {
+        if (o.dueISO > day) return;
+        left -= paidAmount(o);
+        if (day > t && !o.paid && o.dueISO >= t) left -= o.amount - paidAmount(o);   /* the estimate: paid on its day */
+      });
+      days.push({ iso: day, left: Math.round(left * 100) / 100, est: day > t });
+    }
+    return { days: days, due: due, paid: paid, coming: coming, overdue: { amount: od, count: odN } };
+  }
+  /* Insights · Year: each month from the first payment to the last (today's month included), with what falls due and what is paid */
+  function year(occs, today) {
+    var r = range(occs, today || TODAY), out = [];
+    if (!r) return out;
+    for (var k = r.min.y * 12 + r.min.m; k <= r.max.y * 12 + r.max.m; k++) {
+      var y = Math.floor(k / 12), m = k % 12, s = summary(occs, y, m, today);
+      out.push({ y: y, m: m, due: s.due, paid: s.paid });
+    }
+    return out;
+  }
   function byPlatform(occs, y, m) {
     var rows = {}, order = [];
     occs.forEach(function (o) {
@@ -158,6 +192,6 @@ window.BD = (function () {
     return { id: keep ? keep.id : 'm' + (++seq) + '-' + String(f.platform).toLowerCase().replace(/[^a-z0-9]+/g, ''), platform: f.platform, kind: f.kind, source: 'manual', dot: dot, periods: periods };
   }
 
-  return { TODAY: TODAY, sample: sample, perasure: perasure, occurrences: occurrences, onDay: onDay, marks: marks, summary: summary, byPlatform: byPlatform,
+  return { TODAY: TODAY, sample: sample, perasure: perasure, occurrences: occurrences, onDay: onDay, marks: marks, summary: summary, byPlatform: byPlatform, trend: trend, year: year,
     range: range, status: status, nextPeraSure: nextPeraSure, dueSoon: dueSoon, ticksFor: ticksFor, tabs: tabs, expand: expand, addMonths: addMonths, parts: parts, iso: iso, days: days };
 })();

@@ -534,6 +534,7 @@ html.ps-text-big .ps-kv > :last-child { min-width: 0; white-space: normal; text-
 .ps-kv > :first-child { color: var(--fg-subtle); }
 .ps-kv > :last-child { color: var(--fg-default); }
 .ps-kv.is-positive > :last-child { color: var(--fg-success-strong); }
+.ps-kv.is-negative > :last-child { color: var(--fg-danger); }   /* negative: an overdue amount (Bills Insights) */
 .ps-kv__label { display: flex; flex-direction: column; gap: var(--spacing-gap-2xs); min-width: 0; }
 .ps-kv > .ps-kv__label > .ps-kv__sub { color: var(--fg-subtle); }
 .ps-kv.is-strong > :last-child { font-weight: var(--font-weight-semi-bold); }   /* a total, a step above the plain rows */
@@ -1609,6 +1610,36 @@ html.ps-landing body { -webkit-text-size-adjust: 100%; }
 .ps-blogo--sm { width: 1.5rem; height: 1.5rem; border-radius: var(--radius-xs); }
 .ps-blogo--1 { background: var(--ps-bill-dot-1); } .ps-blogo--2 { background: var(--ps-bill-dot-2); } .ps-blogo--3 { background: var(--ps-bill-dot-3); }
 .ps-blogo--4 { background: var(--ps-bill-dot-4); } .ps-blogo--5 { background: var(--ps-bill-dot-5); } .ps-blogo--brand { background: var(--bg-brand); }
+.ps-btrend { display: flex; flex-direction: column; gap: var(--spacing-gap-md); padding: var(--spacing-padding-sm) var(--spacing-padding-sm) var(--spacing-padding-lg); border-radius: var(--radius-xl); background: var(--bg-default); color: var(--fg-default); }   /* Insights: Monzo Trends' card */
+.ps-btrend__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-gap-md); padding: var(--spacing-padding-sm); border-radius: var(--radius-md); transition: background-color 150ms; }
+.ps-btrend__head.is-picked { background: var(--bg-accent-subtle); cursor: pointer; }   /* a day / month picked: tinted, as Monzo; tap it to go back */
+.ps-btrend__title { display: flex; flex-direction: column; gap: var(--spacing-gap-2xs); min-width: 0; }
+.ps-btrend__value { display: flex; flex-direction: column; align-items: flex-end; gap: var(--spacing-gap-2xs); text-align: right; }
+.ps-btrend__chart { display: flex; gap: var(--spacing-gap-sm); padding: 0 var(--spacing-padding-sm); }
+.ps-btrend__plot { position: relative; flex: 1 1 0; height: 8.5rem; touch-action: pan-y; cursor: crosshair; }
+.ps-btrend__plot > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ps-btrend__grid { position: absolute; left: 0; right: 0; top: 0; border-top: var(--stroke-width-default) dashed var(--border-muted); }
+.ps-btrend__grid--mid { top: 50%; }
+.ps-btrend__grid--base { top: 100%; border-top-style: solid; }
+.ps-btrend__line { fill: none; stroke: var(--border-accent-emphasis); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ps-btrend__line--est { stroke: var(--border-accent-muted); stroke-dasharray: 3 3; }   /* after today: the estimate */
+.ps-btrend__cursor { position: absolute; top: 0; bottom: 0; border-left: var(--stroke-width-default) dashed var(--border-accent-emphasis); transform: translateX(-50%); }
+.ps-btrend__dot { position: absolute; width: 0.625rem; height: 0.625rem; border-radius: var(--radius-full); transform: translate(-50%, -50%);
+  background: var(--bg-default); border: var(--stroke-width-strong) solid var(--border-accent-emphasis); }
+.ps-btrend__dot--end { border-color: var(--border-accent-muted); }
+.ps-btrend__dot--sel { background: var(--border-accent-emphasis); }
+.ps-btrend__axis { position: relative; flex: none; width: 3rem; height: 8.5rem; display: flex; flex-direction: column; justify-content: space-between; line-height: 1; }
+.ps-btrend__axis > span:first-child { transform: translateY(-50%); }
+.ps-btrend__axis > span:last-child { transform: translateY(50%); }
+.ps-btrend__est { position: absolute; left: 0; transform: translateY(-50%); }
+.ps-btrend__x { display: flex; justify-content: space-between; padding: 0 calc(3rem + var(--spacing-gap-sm) + var(--spacing-padding-sm)) 0 var(--spacing-padding-sm); }
+.ps-byear { display: flex; align-items: stretch; gap: var(--spacing-gap-xs); padding: 0 var(--spacing-padding-sm); }
+.ps-byear__col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-gap-xs); color: var(--fg-subtle); touch-action: manipulation; }
+.ps-byear__col.is-now { color: var(--fg-default); font-weight: var(--font-weight-bold); }
+.ps-byear__track { position: relative; width: 100%; height: 8.5rem; display: flex; align-items: flex-end; justify-content: center; }
+.ps-byear__bar { position: relative; width: 70%; max-width: 1.75rem; min-height: var(--stroke-width-default); display: flex; align-items: flex-end; border-radius: var(--radius-xs); background: var(--bg-accent-muted); overflow: hidden; }
+.ps-byear__paid { width: 100%; background: var(--border-accent-emphasis); }
+.ps-byear__col.is-on .ps-byear__bar { box-shadow: 0 0 0 var(--stroke-width-strong) var(--fg-default); }
 .ps-bstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--spacing-gap-md); }
 .ps-bstats__card { display: flex; flex-direction: column; gap: var(--spacing-gap-2xs); padding: var(--spacing-padding-lg); border-radius: var(--radius-xl); background: var(--bg-default); color: var(--fg-default); }
 .ps-bstats__foot { padding-top: var(--spacing-padding-sm); }
@@ -1638,8 +1669,10 @@ html.ps-landing body { -webkit-text-size-adjust: 100%; }
 .ps-bsheet { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; --ps-bsheet-top: var(--ps-top-h, calc(40px + 4.75rem)); }   /* above the page, under the header */
 html.ps-edge .ps-bsheet { --ps-bsheet-top: calc(var(--ps-top-h, calc(40px + 4.75rem)) + var(--e)); }
 .ps-bsheet__fade { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(180deg, var(--overlay-scrim-top) 0%, var(--shadow-backdrop) 100%); }   /* light and low (owner, 2026-12-11): clear → 8 % navy over the bottom 30 % */
-.ps-bsheet__room { position: absolute; left: 0; right: 0; top: var(--ps-bsheet-top); bottom: var(--spacing-padding-sm); visibility: hidden; }   /* how tall the card may grow */
-.ps-bsheet__panel { position: absolute; left: var(--spacing-padding-sm); right: var(--spacing-padding-sm); bottom: var(--spacing-padding-sm);   /* a floating card: a gap left, right and below; its height follows the drag */
+.ps-bsheet__room { position: absolute; left: 0; right: 0; top: var(--ps-bsheet-top); bottom: calc(var(--spacing-padding-sm) + var(--ps-bsheet-lift, 0rem)); visibility: hidden; }
+.ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-padding-md)); }   /* nav: clear of the tab bar (.ps-nav__bar is 56 tall, 12 over the bottom) */
+html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-padding-md) + var(--sb)); }   /* how tall the card may grow */
+.ps-bsheet__panel { position: absolute; left: var(--spacing-padding-sm); right: var(--spacing-padding-sm); bottom: calc(var(--spacing-padding-sm) + var(--ps-bsheet-lift, 0rem));   /* a floating card: a gap left, right and below; its height follows the drag */
   display: flex; flex-direction: column; gap: var(--spacing-gap-xs); padding: 0 var(--spacing-padding-sm) var(--spacing-padding-sm); border-radius: var(--radius-sheet);
   background: var(--bg-page-subtle); box-shadow: 0 0.25rem 1.5rem var(--shadow-default-1); pointer-events: auto; overflow: hidden; }
 .ps-bsheet__scroll { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--spacing-gap-sm); overflow: hidden; }

@@ -215,7 +215,7 @@
       p.children);
   };
   PS.Link = function Link(p) { return h(PS.m.button, Object.assign({ type: 'button', className: PS.cx('ps-link', p.className), onClick: p.onClick }, PS.press()), p.children); };
-  /* KV: a label / value row · tone positive (green value) · sub (a small grey line under the label: "3 payments") · strong (a total: the
+  /* KV: a label / value row · tone positive (green value) | negative (red: overdue) · sub (a small grey line under the label: "3 payments") · strong (a total: the
      value in semibold, a step above the rows around it — a bill's Paid so far / Left to pay) */
   PS.KV = function KV(p) {
     return h('div', { className: PS.cx('ps-kv', 'ps-t-body-md-em', p.tone && 'is-' + p.tone, p.strong && 'is-strong', p.className) },

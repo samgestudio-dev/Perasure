@@ -208,6 +208,84 @@
         h('span', { className: PS.cx('ps-bstats__foot ps-t-caption-sm', late ? 'ps-c-negative' : 'ps-c-tertiary') }, late ? p.overdue + ' overdue' : (p.next || 'Nothing left this month'))));
   };
 
+  /* ---- Insights (owner, 2026-12-11; Monzo Trends "Balance"): the repayment pressure of a month as a line, of the year as bars ---- */
+  var MON3 = MONTHS.map(function (x) { return x.slice(0, 3); });
+  function d3(iso) { var a = iso.split('-'); return +a[2] + ' ' + MON3[+a[1] - 1]; }
+  function peso(n) { return '₱' + Math.round(n || 0).toLocaleString('en-US'); }   /* the axis: whole pesos */
+  /* the head both charts share: a title and a line under it on the left, the amount and what it is on the right; tinted while a day / month is picked */
+  function trendHead(p) {
+    return h('div', { className: PS.cx('ps-btrend__head', p.picked && 'is-picked'), onClick: p.onClick, role: p.onClick ? 'button' : undefined },
+      h('div', { className: 'ps-btrend__title' }, h('p', { className: 'ps-t-label-md' }, p.title), p.sub ? h('p', { className: PS.cx('ps-t-caption-xs', p.subTone ? 'ps-c-' + p.subTone : 'ps-c-tertiary') }, p.sub) : null),
+      h('div', { className: 'ps-btrend__value' }, h(PS.Amount, { value: Math.max(0, p.value || 0), num: 'md', decNum: 'xs' }), h('p', { className: 'ps-t-caption-xs ps-c-tertiary' }, p.caption)));
+  }
+  /* BillsTrend: what is left to repay over one month (BD.trend) — a stepped line that drops on each due day, solid to today and dashed after
+     (the estimate), a soft fill under the solid part, a ring at the start and at today. Touch or drag on it to read a day (a dashed line marks
+     it; the head turns tinted and shows that day); tap the head to go back to the month.
+     days [{ iso, left, est }] · title ('November') · sub ('1–30 Nov') · value + caption (the head when no day is picked) · sel (iso) · onSelect(iso | null)
+     · dayNote(iso) → the line under a picked day's date ('₱1,240 due') */
+  PS.BillsTrend = function BillsTrend(p) {
+    var days = p.days || [], n = days.length, top = Math.max.apply(null, [1].concat(days.map(function (x) { return x.left; })));
+    var area = R.useRef(null), ti = -1;
+    days.forEach(function (x, i) { if (!x.est) ti = i; });
+    var X = function (i) { return n > 1 ? i / (n - 1) * 100 : 0; }, Y = function (v) { return 100 - v / top * 100; };
+    function path(a, b) {   /* steps: across to the day, then down to its value */
+      if (b < a) return '';
+      var d = 'M' + X(a) + ' ' + Y(days[a].left);
+      for (var i = a + 1; i <= b; i++) d += ' H' + X(i) + ' V' + Y(days[i].left);
+      return d;
+    }
+    var solid = path(0, Math.max(ti, 0)), dash = ti < n - 1 ? path(Math.max(ti, 0), n - 1) : '';
+    var fill = ti >= 0 ? solid + ' V100 H0 Z' : '';
+    function pick(e) {
+      var el = area.current; if (!el || !p.onSelect || !n) return;
+      var r = el.getBoundingClientRect(), i = Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * (n - 1));
+      if (days[i].iso !== p.sel) p.onSelect(days[i].iso);
+    }
+    var si = -1; days.forEach(function (x, i) { if (x.iso === p.sel) si = i; });
+    var sel = si >= 0 ? days[si] : null, end = days[n - 1];
+    var dot = function (i, cls) { return h('span', { key: cls, className: 'ps-btrend__dot ' + cls, style: { left: X(i) + '%', top: Y(days[i].left) + '%' } }); };
+    return h('div', { className: 'ps-btrend' },
+      sel ? trendHead({ picked: true, title: d3(sel.iso), sub: p.dayNote ? p.dayNote(sel.iso) : null, value: sel.left, caption: sel.est ? 'Left at end of day (estimate)' : 'Left at end of day',
+          onClick: function () { if (p.onSelect) p.onSelect(null); } })
+        : trendHead({ title: p.title, sub: p.sub, value: p.value, caption: p.caption || 'Still to pay' }),
+      h('div', { className: 'ps-btrend__chart' },
+        h('div', { ref: area, className: 'ps-btrend__plot', onPointerDown: function (e) { pick(e); if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId); },
+            onPointerMove: function (e) { if (e.buttons || e.pointerType === 'touch') pick(e); } },
+          h('span', { className: 'ps-btrend__grid' }), h('span', { className: 'ps-btrend__grid ps-btrend__grid--mid' }), h('span', { className: 'ps-btrend__grid ps-btrend__grid--base' }),
+          n ? h('svg', { viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': true },
+            h('defs', null, h('linearGradient', { id: 'ps-btrend-fill', x1: 0, y1: 0, x2: 0, y2: 1 },
+              h('stop', { offset: 0, style: { stopColor: 'var(--border-accent-emphasis)', stopOpacity: 0.28 } }), h('stop', { offset: 1, style: { stopColor: 'var(--border-accent-emphasis)', stopOpacity: 0 } }))),
+            fill ? h('path', { d: fill, fill: 'url(#ps-btrend-fill)' }) : null,
+            solid && ti >= 0 ? h('path', { className: 'ps-btrend__line', d: solid }) : null,
+            dash ? h('path', { className: 'ps-btrend__line ps-btrend__line--est', d: dash }) : null) : null,
+          sel ? h('span', { className: 'ps-btrend__cursor', style: { left: X(si) + '%' } }) : null,
+          n ? dot(0, 'ps-btrend__dot--start') : null,
+          ti >= 0 && ti < n - 1 ? dot(ti, 'ps-btrend__dot--today') : null,
+          n && ti < n - 1 ? dot(n - 1, 'ps-btrend__dot--end') : null,
+          sel ? dot(si, 'ps-btrend__dot--sel') : null),
+        h('div', { className: 'ps-btrend__axis ps-t-caption-xs ps-c-tertiary' },
+          h('span', null, peso(top)),
+          end && end.left > top * 0.15 && end.left < top * 0.85 ? h('span', { style: { top: Y(end.left) + '%' }, className: 'ps-btrend__est' }, peso(end.left), h('br'), ti < n - 1 ? 'EST' : null) : null,
+          h('span', null, peso(0)))),
+      n ? h('div', { className: 'ps-btrend__x ps-t-caption-xs ps-c-tertiary' }, h('span', null, d3(days[0].iso)), h('span', null, d3(end.iso))) : null);
+  };
+  /* BillsYear: each month's repayments as a bar — the part paid in green, the rest light green — so the heavy months stand out. Today's month
+     has a bold label; tap a bar to read that month in the head (tap the head to go back).
+     months [{ y, m, due, paid }] (BD.year) · current { y, m } · sel (index | null) · onSelect(index | null) · title · sub · value · caption (the head with nothing picked) */
+  PS.BillsYear = function BillsYear(p) {
+    var ms = p.months || [], top = Math.max.apply(null, [1].concat(ms.map(function (x) { return x.due; }))), sel = p.sel != null ? ms[p.sel] : null;
+    return h('div', { className: 'ps-btrend' },
+      sel ? trendHead({ picked: true, title: MONTHS[sel.m] + ' ' + sel.y, sub: 'Paid ' + PS.money(sel.paid), value: sel.due, caption: 'Due that month', onClick: function () { if (p.onSelect) p.onSelect(null); } })
+        : trendHead({ title: p.title, sub: p.sub, value: p.value, caption: p.caption || 'Due this year' }),
+      h('div', { className: 'ps-byear', role: 'group' }, ms.map(function (x, i) {
+        var now = p.current && x.y === p.current.y && x.m === p.current.m, hgt = x.due / top * 100, paid = x.due ? x.paid / x.due * 100 : 0;
+        return h(m.button, Object.assign({ key: x.y + '-' + x.m, type: 'button', className: PS.cx('ps-byear__col', p.sel === i && 'is-on', now && 'is-now'),
+            'aria-label': MONTHS[x.m] + ' ' + x.y + ': ' + PS.money(x.due) + ' due', 'aria-pressed': p.sel === i, onClick: function () { if (p.onSelect) p.onSelect(p.sel === i ? null : i); } }, PS.press(true)),
+          h('span', { className: 'ps-byear__track' }, h('span', { className: 'ps-byear__bar', style: { height: hgt + '%' } }, h('span', { className: 'ps-byear__paid', style: { height: paid + '%' } }))),
+          h('span', { className: 'ps-t-caption-xs' }, MON3[x.m]));
+      })));
+  };
+
   /* BillsMonth: one month as Monzo's bills calendar — ‹ and › in circles either side of the month (its year under it), MON…SUN, a line over each
      week; under a day the logo of its first bill and the day's total ("+1" beside the logo when there are more). The picked day sits on a grey
      tile, today has an outline. A sideways swipe or ‹ › changes the month, within min…max (moving back in is always allowed).
@@ -274,7 +352,9 @@
      shows nothing. The panel is a shade lighter than the page.
      Place it in the page's overlay (APP.Page overlay); the page keeps room for it under its content with onPeek.
      Open, it also lists the days after it in that month (more: one card per day; the page passes only later days).
-     title · open (expanded) · onOpen(bool) · onPeek(px: the docked height) · children (BillItem) · more [{ title, items: BillItem[] }] */
+     title · open (expanded) · onOpen(bool) · onPeek(px: the docked height) · children (BillItem) · more [{ title, items: BillItem[] }]
+     · nav: on a tab page — it docks (and grows) above the app's tab bar · top (px): the header's height when it isn't 116 (tabs under it), so it
+     grows to just under them */
   PS.BillsSheet = function BillsSheet(p) {
     var kids = R.Children.toArray(p.children).filter(Boolean), open = !!p.open;
     var room = R.useRef(null), panel = R.useRef(null), peekEl = R.useRef(null), scroller = R.useRef(null), hv = M.useMotionValue(0), sz = R.useRef({ peek: 0, full: 0 }), drag = R.useRef(null);
@@ -304,7 +384,7 @@
     function key(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(!open); } }
     var rest = kids.slice(1);
     if (!kids.length) return null;   /* no bill at all: no sheet */
-    return h('div', { className: 'ps-bsheet' },
+    return h('div', { className: PS.cx('ps-bsheet', p.nav && 'ps-bsheet--nav'), style: p.top ? { '--ps-top-h': PS.y(p.top) } : null },
       h('span', { className: 'ps-bsheet__fade', 'aria-hidden': true }),
       h('span', { ref: room, className: 'ps-bsheet__room', 'aria-hidden': true }),
       h(m.section, { ref: panel, className: PS.cx('ps-bsheet__panel', open && 'is-open'), style: { height: hv }, 'aria-label': p.title },

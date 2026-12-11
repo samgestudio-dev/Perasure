@@ -374,3 +374,20 @@ Mobbin 没有的：Android；GCash、Maya、Atome、Tala 等本地产品；「�
 6. Bills only 用户上传的账单也走 2–12 小时人工审核。
 7. PeraSure 置顶行固定显示「下一期」，不管选的是哪天。
 8. 版本 B 里 PeraSure 借款区放在日历上面。
+
+## 2026-12-11 · Bills as a tool: List · Calendar · Insights (branch `feat/bills-monzo`)
+
+Owner's ask: make the Bills page like Monzo Trends — tabs at the top to pick List, Calendar or Insights; Insights shows what's left to
+repay (the repayment pressure) the way Monzo shows a balance. Approved plan (owner: "Go ahead"):
+
+- **Why:** Bills is a tool. The list, the calendar and the totals were spread over a tab and two pages; one page with three views makes
+  each a tap away.
+- **List** = the old Bills tab without "View calendar". **Calendar** = the old calendar page's month and day sheet (the sheet docks above
+  the tab bar); the page `bills-calendar` is gone. The two `BillsStats` cards move out of the calendar; their numbers live in Insights.
+- **Insights** = Month | Year. Month: a line of what's left to repay at the end of each day (solid to today, dashed estimate after,
+  an overdue payment stays in the line), touch a day to read it. Year: a bar per month (paid / still to pay). Then a breakdown: due,
+  paid, coming up, overdue, the heaviest week (or month). No "Left to spend": we don't know income or balance.
+- **Kept as they were:** the header (⋯, the wallet + add pill), Your loans and the product pages.
+- **Approaches weighed:** the calendar staying its own page with Insights as another page (rejected: three places again); tabs with
+  the charts drawn by a library (rejected: no chart library in `vendor/`, and the two charts are small enough to draw in SVG).
+- **Left to the builder:** the chart's exact look within tokens (`--border-accent-emphasis` line, `--bg-accent-muted` bars).

@@ -35,6 +35,19 @@
       any ? h(PS.MethodPicker, { cats: CATS, q: k, value: p.v.c, onCat: function (c) { p.set({ q: p.v.q, c: c }); }, scroller: body, onPick: p.close })
         : h(PS.EmptyState, { title: 'No repayment method found', style: { marginTop: '4.5rem' } }));
   }
+  /* Insights charts on the sample bills (BD.trend / BD.year, today Nov 12, 2026) */
+  function trendBox(v, set, today, allPaid) {
+    var BD = window.BD; if (!BD) return null;
+    var paid = {}; if (allPaid) BD.occurrences(BD.sample()).forEach(function (o) { paid[o.id] = 'full'; });
+    var occ = BD.occurrences(BD.sample(), paid), tr = BD.trend(occ, 2026, 10, today);
+    return h(PS.BillsTrend, { days: tr.days, title: 'November', sub: '1–30 Nov', value: tr.due - tr.paid, sel: v, onSelect: set,
+      dayNote: function (d) { var due = BD.onDay(occ, d).reduce(function (t, o) { return t + (o.amount || 0); }, 0); return due ? PS.money(due) + ' due' : 'Nothing due'; } });
+  }
+  function yearBox(v, set) {
+    var BD = window.BD; if (!BD) return null;
+    var occ = BD.occurrences(BD.sample()), yr = BD.year(occ), all = yr.reduce(function (t, x) { return t + x.due; }, 0);
+    return h(PS.BillsYear, { months: yr, current: { y: 2026, m: 10 }, sel: v, onSelect: set, title: 'Aug 2026 – Jan 2027', sub: yr.length + ' months', value: all, caption: 'Due over these months' });
+  }
   /* the Bills calendar on the sample bills (BD.sample(), today Nov 12, 2026) */
   function billsCal(v, set) {
     var BD = window.BD, occ = BD ? BD.occurrences(BD.sample()) : [], r = BD && BD.range(occ);
@@ -427,6 +440,15 @@
           ['Overdue', function () { return h(PS.BillsStats, { total: 15321.25, count: 5, left: 15321.25, overdue: 1 }); }],
           ['All paid', function () { return h(PS.BillsStats, { total: 4200, count: 2, left: 0 }); }],
           ['Your loans (labels)', function () { return h(PS.BillsStats, { total: 38041.25, count: 16, left: 23601.25, overdue: 1, totalLabel: 'Total to repay' }); }]] },
+      { name: 'BillsTrend', desc: 'Bills · Insights (Monzo Trends “Balance”): what’s left to repay over the month. A stepped line drops on each due day, solid to today and dashed after (the estimate), a soft fill under the solid part. Touch or drag on it to read a day: a dashed line marks it and the head turns tinted with that day; tap the head to go back. An overdue payment stays in the line to the end.',
+        props: 'days [{ iso, left, est }] (BD.trend) · title · sub · value · caption · sel · onSelect · dayNote(iso)',
+        states: [['This month', live(null, function (v, set) { return trendBox(v, set, '2026-11-12'); })],
+          ['A day picked', live('2026-11-15', function (v, set) { return trendBox(v, set, '2026-11-12'); })],
+          ['Next month (all estimate)', live(null, function (v, set) { return trendBox(v, set, '2026-10-31'); })],
+          ['All paid', live(null, function (v, set) { return trendBox(v, set, '2026-11-30', true); })]] },
+      { name: 'BillsYear', desc: 'Bills · Insights, Year: each month’s repayments as a bar — paid in green, the rest light green — so the heavy months stand out. Today’s month has a bold label. Tap a bar to read that month in the head; tap the head to go back.',
+        props: 'months [{ y, m, due, paid }] (BD.year) · current { y, m } · sel (index) · onSelect · title · sub · value · caption',
+        states: [['Year', live(null, function (v, set) { return yearBox(v, set); })], ['A month picked', live(3, function (v, set) { return yearBox(v, set); })]] },
       { name: 'BillLogo', desc: 'A platform’s rounded-square tile, as Monzo shows each app’s logo. Known Philippine lenders, wallets and banks show their real logo (GCash’s GLoan, GGives, GCredit · Shopee’s SPayLater · Maya · GrabPay · BPI, BDO, Metrobank and other bank cards · Meralco); PeraSure its mark; anything else its colour and first letter. sm under a calendar day, md in a row, lg at the top of a bill’s page.',
         props: 'platform · dot (1…5 | brand) · size sm | md | lg',
         states: [['Sizes', function () { return h('div', { style: { display: 'flex', gap: 12, alignItems: 'center' } }, h(PS.BillLogo, { platform: 'PeraSure', dot: 'brand' }), h(PS.BillLogo, { platform: 'GLoan', dot: 2 }), h(PS.BillLogo, { platform: 'SPayLater', dot: 3 }), h(PS.BillLogo, { platform: 'Maya Credit', dot: 5 }), h(PS.BillLogo, { platform: 'Meralco', dot: 4 }), h(PS.BillLogo, { platform: 'BPI Visa', dot: 1, size: 'sm' }), h(PS.BillLogo, { platform: 'BDO Mastercard', dot: 1, size: 'sm' })); }]] },

@@ -135,3 +135,45 @@ test('a bill that repeats "Just once" has one payment; "Every month" keeps three
   assert.equal(BD.expand({ platform: 'Globe', kind: 'utility', amount: 999, dueISO: '2026-11-30', once: true }).periods.length, 1);
   assert.deepEqual(plain(BD.expand({ platform: 'Globe', kind: 'utility', amount: 999, dueISO: '2026-11-30' }).periods.map(p => p.dueISO)), ['2026-11-30', '2026-12-30', '2027-01-30']);
 });
+
+test('trend: what is left to repay each day of the month — actual to today, then the estimate; an overdue payment stays (Insights, owner 2026-12-11)', () => {
+  const { BD, CS } = load(files, { loan: 'active' });
+  const occ = BD.occurrences([...BD.sample(), BD.perasure(CS.current)]);
+  const sum = BD.summary(occ, 2026, 10);
+  const tr = BD.trend(occ, 2026, 10);
+  assert.equal(tr.days.length, 30);
+  assert.equal(tr.due, sum.due);
+  assert.equal(tr.days[0].left, sum.due);
+  assert.equal(tr.days[11].iso, BD.TODAY);
+  assert.equal(tr.days[11].est, false);
+  assert.equal(tr.days[12].est, true);
+  assert.equal(tr.days[14].left, sum.due - 1240);   // SPayLater on the 15th, expected paid on its day
+  const gloan = occ.find(o => o.id === 'gloan-4');
+  assert.equal(tr.days[29].left, gloan.amount);   // the overdue GLoan payment isn't expected to go away by itself
+  assert.equal(tr.overdue.count, 1);
+  assert.equal(tr.overdue.amount, gloan.amount);
+  assert.equal(tr.paid + tr.coming + tr.overdue.amount, tr.due);
+});
+
+test('trend: a payment marked paid comes off on its due day', () => {
+  const { BD, CS } = load(files, { loan: 'active' });
+  const occ = BD.occurrences([...BD.sample(), BD.perasure(CS.current)], { 'gloan-4': 'full' });
+  const tr = BD.trend(occ, 2026, 10);
+  assert.equal(tr.days[6].left, tr.due);
+  assert.equal(tr.days[7].left, tr.due - 2100);
+  assert.equal(tr.overdue.count, 0);
+  assert.equal(tr.days[29].left, 0);
+});
+
+test('year: one entry per month from the first payment to the last, with what falls due and what is paid', () => {
+  const { BD, CS } = load(files, { loan: 'active' });
+  const occ = BD.occurrences([...BD.sample(), BD.perasure(CS.current)]);
+  const yr = BD.year(occ);
+  const r = BD.range(occ, BD.TODAY);
+  assert.deepEqual(plain(yr[0]).y * 12 + yr[0].m, r.min.y * 12 + r.min.m);
+  assert.deepEqual(yr[yr.length - 1].y * 12 + yr[yr.length - 1].m, r.max.y * 12 + r.max.m);
+  const nov = yr.find(x => x.y === 2026 && x.m === 10);
+  const s = BD.summary(occ, 2026, 10);
+  assert.equal(nov.due, s.due);
+  assert.equal(nov.paid, s.paid);
+});
