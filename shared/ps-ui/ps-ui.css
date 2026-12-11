@@ -534,6 +534,9 @@ html.ps-text-big .ps-kv > :last-child { min-width: 0; white-space: normal; text-
 .ps-kv > :first-child { color: var(--fg-subtle); }
 .ps-kv > :last-child { color: var(--fg-default); }
 .ps-kv.is-positive > :last-child { color: var(--fg-success-strong); }
+.ps-kv__label { display: flex; flex-direction: column; gap: var(--spacing-gap-2xs); min-width: 0; }
+.ps-kv > .ps-kv__label > .ps-kv__sub { color: var(--fg-subtle); }
+.ps-kv.is-strong > :last-child { font-weight: var(--font-weight-semi-bold); }   /* a total, a step above the plain rows */
 /* detail lists (app file "Detail list element"): label regular / secondary, value medium / primary */
 .ps-details .ps-kv > :first-child { font-weight: var(--font-weight-regular); color: var(--fg-muted); }
 .ps-details .ps-kv.is-positive > :last-child { color: var(--fg-success); }
@@ -936,6 +939,7 @@ html.ps-climit-on, html.ps-climit-on body, html.ps-climit-on .ps-frame { backgro
 .ps-linklist--tall .ps-linkrow { min-height: 1.375rem; }   /* pre-rebrand size (owner 2026-11-24) */
 .ps-linkrow { display: flex; align-items: center; gap: var(--spacing-gap-sm); width: 100%; min-height: 1.25rem; text-align: left; color: var(--fg-default); }
 .ps-linkrow__label { flex: 1 1 0; min-width: 0; }
+.ps-linkrow.is-danger .ps-linkrow__label { color: var(--fg-danger); }
 .ps-linkrow.is-link .ps-linkrow__label { font: var(--font-weight-regular) var(--font-size-body-md)/var(--font-line-height-body-md) var(--font-family-body); color: var(--fg-accent); }
 .ps-facts { gap: var(--spacing-gap-lg); padding: var(--spacing-padding-lg); }
 .ps-fact { display: flex; flex-direction: column; gap: var(--spacing-gap-xs); }
@@ -1553,6 +1557,7 @@ html.ps-landing body { -webkit-text-size-adjust: 100%; }
 .ps-bday--negative .ps-bday__title { color: var(--fg-danger); }
 .ps-bday__rows > * + * { border-top: var(--stroke-width-default) solid var(--border-muted); }
 .ps-switch { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-gap-md); width: 100%; min-height: 2.75rem; color: var(--fg-default); text-align: left; touch-action: manipulation; }
+.ps-switch--row { min-height: 0; margin: calc(-1 * var(--spacing-padding-sm)) 0; padding: var(--spacing-padding-sm) 0; }   /* in a details card: row height, 42 px to tap */
 .ps-switch__track { flex: none; position: relative; width: 2.75rem; height: 1.625rem; border-radius: var(--radius-full); background: var(--bg-muted); transition: background-color 0.2s ease; }
 .ps-switch__knob { position: absolute; top: 0.125rem; left: 0.125rem; width: 1.375rem; height: 1.375rem; border-radius: var(--radius-full); background: var(--bg-default); box-shadow: var(--elevation-1); }
 .ps-switch.is-on .ps-switch__track { background: var(--control-checked-bg); }
@@ -1660,17 +1665,9 @@ html.ps-edge .ps-bsheet { --ps-bsheet-top: calc(var(--ps-top-h, calc(40px + 4.75
 .ps-bhero__disc { width: 6rem; height: 6rem; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-full); background: var(--bg-brand); }
 .ps-bhero__plus { position: absolute; right: var(--spacing-padding-xs); top: var(--spacing-padding-xs); width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-full); background: var(--control-checked-bg); }
 
-/* ---- Bills, Monzo's Payment detail (bills.js): BillHead, BillSection, BillFact, BillLink ---- */
+/* ---- Bills, Monzo's Payment detail (bills.js): BillHead; its lists are Section + Card/Rows, LinkList and Switch row ---- */
 .ps-blogo--lg { width: 4rem; height: 4rem; border-radius: var(--radius-lg); }
 .ps-bhead { display: flex; flex-direction: column; gap: var(--spacing-gap-sm); padding: var(--spacing-padding-lg) var(--spacing-padding-xs) var(--spacing-padding-xs); color: var(--fg-default); }
 .ps-bhead__row { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-gap-md); }
 .ps-bhead__name { min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-gap-2xs); overflow-wrap: anywhere; }
 .ps-bhead__amt { display: flex; flex-direction: column; align-items: flex-end; gap: var(--spacing-gap-2xs); white-space: nowrap; }
-.ps-bsec { display: flex; flex-direction: column; gap: var(--spacing-gap-xs); }
-.ps-bsec__label { padding: 0 var(--spacing-padding-xs); color: var(--fg-subtle); text-transform: uppercase; }
-.ps-bsec__card { display: flex; flex-direction: column; padding: 0 var(--spacing-padding-md); border-radius: var(--radius-xl); background: var(--bg-default); }
-.ps-bsec__card > * + * { border-top: var(--stroke-width-default) solid var(--border-muted); }
-.ps-bfact { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-gap-md); padding: var(--spacing-padding-md) 0; color: var(--fg-default); }
-.ps-bfact__label { min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-gap-2xs); }
-.ps-bfact__value { flex: none; text-align: right; }
-.ps-blink { display: block; width: 100%; padding: var(--spacing-padding-md) 0; text-align: left; touch-action: manipulation; }

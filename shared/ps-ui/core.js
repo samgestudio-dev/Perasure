@@ -215,16 +215,19 @@
       p.children);
   };
   PS.Link = function Link(p) { return h(PS.m.button, Object.assign({ type: 'button', className: PS.cx('ps-link', p.className), onClick: p.onClick }, PS.press()), p.children); };
-  /* KV: a label / value row · tone positive (green value) */
+  /* KV: a label / value row · tone positive (green value) · sub (a small grey line under the label: "3 payments") · strong (a total: the
+     value in semibold, a step above the rows around it — a bill's Paid so far / Left to pay) */
   PS.KV = function KV(p) {
-    return h('div', { className: PS.cx('ps-kv', 'ps-t-body-md-em', p.tone && 'is-' + p.tone, p.className) }, h('span', null, p.label), h('span', null, p.value));
+    return h('div', { className: PS.cx('ps-kv', 'ps-t-body-md-em', p.tone && 'is-' + p.tone, p.strong && 'is-strong', p.className) },
+      p.sub ? h('span', { className: 'ps-kv__label' }, h('span', null, p.label), h('span', { className: 'ps-kv__sub ps-t-caption-xs' }, p.sub)) : h('span', null, p.label),
+      h('span', null, p.value));
   };
-  /* Rows: KV rows with dividers between them */
+  /* Rows: KV rows with dividers between them · rows [{ label, value, tone, sub, strong } | { node }] */
   PS.Rows = function Rows(p) {
     var out = [];
     p.rows.forEach(function (r, i) {
       if (i) out.push(h(PS.Divider, { key: 'd' + i }));
-      out.push(r.node ? R.cloneElement(r.node, { key: 'r' + i }) : h(PS.KV, { key: r.key || r.label, label: r.label, value: r.value, tone: r.tone }));
+      out.push(r.node ? R.cloneElement(r.node, { key: 'r' + i }) : h(PS.KV, { key: r.key || r.label, label: r.label, value: r.value, tone: r.tone, sub: r.sub, strong: r.strong }));
     });
     return out;
   };

@@ -351,22 +351,4 @@
           st.label ? h('span', { className: PS.cx('ps-t-caption-sm', st.tone === 'negative' ? 'ps-c-negative' : 'ps-c-tertiary') }, st.label) : null)),
       p.note ? h('p', { className: 'ps-bhead__note ps-t-body-md ps-c-secondary' }, p.note) : null);
   };
-  /* BillSection: a small capitals label over a white card of rows with lines between them (REMINDERS, GLOAN HISTORY…).
-     label · plain (no card: the children bring their own, e.g. BillsOptions) · children */
-  PS.BillSection = function BillSection(p) {
-    return h('section', { className: 'ps-bsec' }, p.label ? h('p', { className: 'ps-bsec__label ps-t-caption-sm' }, p.label) : null,
-      p.plain ? p.children : h('div', { className: 'ps-bsec__card' }, p.children));
-  };
-  /* BillFact: one line of a bill's page — a label (a small line under it) and its value on the right: text (tone link: Monzo's blue
-     "Monthly"), a number or an amount. label · sub · value (node | text) · tone link */
-  PS.BillFact = function BillFact(p) {
-    return h('div', { className: 'ps-bfact' },
-      h('span', { className: 'ps-bfact__label' }, h('span', { className: 'ps-t-body-lg' }, p.label), p.sub ? h('span', { className: 'ps-t-caption-xs ps-c-tertiary' }, p.sub) : null),
-      h('span', { className: PS.cx('ps-bfact__value ps-t-body-lg', p.tone === 'link' && 'ps-c-link') }, p.value));
-  };
-  /* BillLink: a row of text that does something — Monzo's "Improve name or logo" (tone link) and "Something wrong? Get help" (danger).
-     tone link | danger · onClick · children */
-  PS.BillLink = function BillLink(p) {
-    return h(m.button, Object.assign({ type: 'button', className: PS.cx('ps-blink ps-t-body-lg', p.tone === 'danger' ? 'ps-c-negative' : 'ps-c-link'), onClick: p.onClick }, PS.press()), p.children);
-  };
 })();

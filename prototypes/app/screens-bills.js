@@ -149,38 +149,34 @@
     var leftSum = left.reduce(function (t, x) { return t + x.amount; }, 0), d = BD.parts(o.dueISO);
     var status = paid ? { label: o.paid === 'min' ? 'Minimum paid' : typeof o.paid === 'number' ? PS.money(o.paid) + ' paid' : 'Paid' } : { label: st.label, tone: st.key === 'overdue' ? 'negative' : null };
     var sub = (own ? 'PeraSure loan' : KIND[o.kind] || 'Bill') + (o.of ? ' · ' + o.n + ' of ' + o.of : '');
+    /* the action is a button under the header (not a row with a chevron: that reads as a link to another page) */
     var act;
-    if (own && !paid) act = { icon: 'wallet', title: 'Pay this payment', sub: 'With the coupon that takes off the most', onClick: function () { payPeraSure(o); } };
-    else if (paid) act = { icon: 'check', title: 'Mark as not paid', sub: 'If you marked it by mistake', onClick: function () { setPaid(o.id, undefined); APP.say('Marked as not paid'); } };
-    else act = { icon: 'check', title: 'Mark as paid', sub: 'Once you’ve paid it in its own app or at the bank',
-      onClick: function () { if (card && o.minimum != null) cs[1](choose ? null : 'full'); else markPaid(o, 'full'); } };
-    var how = card && choose && !paid ? (function () {
+    if (paid) act = h(PS.Button, { block: true, variant: 'neutral', onClick: function () { setPaid(o.id, undefined); APP.say('Marked as not paid'); } }, 'Mark as not paid');
+    else if (own) act = h(PS.Button, { block: true, onClick: function () { payPeraSure(o); } }, 'Pay ' + PS.money(o.amount));
+    else if (card && choose) {
       var amt = choose === 'full' ? o.amount : choose === 'min' ? o.minimum : +other, ok = amt > 0;
-      return h(PS.BillSection, { key: 'how', label: 'How much did you pay?', plain: true }, h('div', { className: 'app-stack-12' },
+      act = h(PS.Section, { label: 'How much did you pay?' }, h('div', { className: 'app-stack-12' },
         h(PS.Segmented, { id: 'bill-paid', value: choose, onChange: cs[1], items: [{ id: 'full', label: 'Full' }, { id: 'min', label: 'Minimum' }, { id: 'other', label: 'Other' }] }),
         choose === 'other' ? h(PS.Field, { label: 'Amount paid', value: other, onChange: function (x) { ot[1](x.replace(/[^0-9.]/g, '')); }, inputMode: 'decimal', prefix: h('span', { className: 'ps-t-body-md' }, '₱'), autoFocus: true }) : null,
-        h(PS.Button, { block: true, disabled: !ok, onClick: function () { markPaid(o, choose === 'other' ? amt : choose); cs[1](null); } }, ok ? 'Mark ' + PS.money(amt) + ' as paid' : 'Mark as paid')));
-    })() : null;
-    var money = function (n) { return h(PS.Amount, { value: n, num: 'xs', decNum: 'xs' }); };
+        h(PS.ButtonRow, null,
+          h(PS.Button, { variant: 'neutral', onClick: function () { cs[1](null); } }, 'Cancel'),
+          h(PS.Button, { disabled: !ok, onClick: function () { markPaid(o, choose === 'other' ? amt : choose); cs[1](null); } }, 'Mark as paid'))));
+    } else act = h(PS.Button, { block: true, onClick: function () { if (card && o.minimum != null) cs[1]('full'); else markPaid(o, 'full'); } }, 'Mark as paid');
+    var rows = function (list) { return h(PS.Card, { className: 'ps-details' }, h(PS.Rows, { rows: list })); };
+    var sw = function (k, label) { return { node: h(PS.Switch, { row: true, on: rem[k], onChange: remSet(k), label: label }) }; };
+    var many = function (n) { return n + (n === 1 ? ' payment' : ' payments'); };
     return h(APP.Page, { title: DAYSFULL[new Date(Date.UTC(d.y, d.m, d.d)).getUTCDay()] + ' ' + d.d + ' ' + MONTHS[d.m].slice(0, 3), tint: true },
       h('div', { className: 'app-stack-16' },
         h(PS.BillHead, { platform: o.platform, dot: o.dot, sub: sub, amount: o.amount, status: status, note: card && o.minimum != null ? 'The minimum payment is ' + PS.money(o.minimum) + '.' : null }),
-        h(PS.BillsOptions, { items: [act] }),
-        how,
-        h(PS.BillSection, { label: 'Reminders' },
-          h(PS.Switch, { key: 'd3', on: rem.d3, onChange: remSet('d3'), label: '3 days before' }),
-          h(PS.Switch, { key: 'd1', on: rem.d1, onChange: remSet('d1'), label: '1 day before' }),
-          h(PS.Switch, { key: 'd0', on: rem.d0, onChange: remSet('d0'), label: 'On the day' })),
-        h(PS.BillSection, { label: 'Schedule' },
-          o.of ? h(PS.BillFact, { key: 'n', label: 'This payment', value: o.n + ' of ' + o.of, tone: 'link' }) : h(PS.BillFact, { key: 'r', label: 'Repeats', value: all.length > 1 ? 'Monthly' : 'Just once', tone: 'link' }),
-          h(PS.BillFact, { key: 'due', label: 'Due', value: longDate(o.dueISO) })),
-        h(PS.BillSection, { label: o.platform + ' history' },
-          h(PS.BillFact, { key: 'c', label: 'Number of payments', value: String(all.length) }),
-          h(PS.BillFact, { key: 'p', label: 'Paid so far', sub: done.length + (done.length === 1 ? ' payment' : ' payments'), value: money(paidSum) }),
-          h(PS.BillFact, { key: 'l', label: 'Left to pay', sub: left.length + (left.length === 1 ? ' payment' : ' payments'), value: money(leftSum) })),
-        own ? null : h(PS.BillSection, null,
-          o.source === 'manual' ? h(PS.BillLink, { key: 'e', onClick: function () { APP.go('bill-manual', { seriesId: o.seriesId }); } }, 'Edit this bill') : null,
-          h(PS.BillLink, { key: 'x', tone: 'danger', onClick: function () { APP.open('bill-delete', { seriesId: o.seriesId, back: true }); } }, 'Delete this bill')),
+        act,
+        h(PS.Section, { label: 'Reminders' }, rows([sw('d3', '3 days before'), sw('d1', '1 day before'), sw('d0', 'On the day')])),
+        h(PS.Section, { label: 'Schedule' }, rows([o.of ? { label: 'This payment', value: o.n + ' of ' + o.of } : { label: 'Repeats', value: all.length > 1 ? 'Monthly' : 'Just once' },
+          { label: 'Due date', value: longDate(o.dueISO) }])),
+        h(PS.Section, { label: o.platform + ' history' }, rows([{ label: 'Number of payments', value: String(all.length) },
+          { label: 'Paid so far', sub: many(done.length), value: PS.money(paidSum), strong: true },
+          { label: 'Left to pay', sub: many(left.length), value: PS.money(leftSum), strong: true }])),
+        own ? null : h(PS.LinkList, { items: [o.source === 'manual' ? { id: 'e', label: 'Edit this bill', onClick: function () { APP.go('bill-manual', { seriesId: o.seriesId }); } } : null,
+          { id: 'x', label: 'Delete this bill', tone: 'danger', onClick: function () { APP.open('bill-delete', { seriesId: o.seriesId, back: true }); } }].filter(Boolean) }),
         h('p', { className: 'app-bills__src ps-t-caption-xs' }, own ? 'Your PeraSure loan' : o.source === 'manual' ? 'Added by you' : 'Uploaded · checked by PeraSure')));
   });
   APP.sheet('bill-delete', { kind: 'card', label: 'Delete this bill', className: 'ps-confirm', render: function Del(p) {

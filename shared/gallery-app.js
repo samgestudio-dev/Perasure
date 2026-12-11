@@ -130,8 +130,9 @@
           ['With Undo', function () { return frame(120, h(PS.Toasts, { items: [{ id: 1, text: 'Marked as paid', action: { label: 'Undo', onClick: noop } }], onClose: noop, top: 16 })); }]] }] },
 
     { id: 'forms', title: 'Forms', items: [
-      { name: 'Switch', desc: 'A setting that is on or off: its label on the left, the switch on the right (the knob glides; green when on). Bills reminders use it.', props: 'on · onChange(next) · label',
-        states: [['On', live(true, function (v, set) { return h(PS.Switch, { on: v, onChange: set, label: '3 days before' }); })], ['Off', live(false, function (v, set) { return h(PS.Switch, { on: v, onChange: set, label: 'On the day' }); })]] },
+      { name: 'Switch', desc: 'A setting that is on or off: its label on the left, the switch on the right (the knob glides; green when on). Bills reminders use it.', props: 'on · onChange(next) · label · row (one row of a details card: row height, 42 px to tap)',
+        states: [['On', live(true, function (v, set) { return h(PS.Switch, { on: v, onChange: set, label: '3 days before' }); })], ['Off', live(false, function (v, set) { return h(PS.Switch, { on: v, onChange: set, label: 'On the day' }); })],
+          ['Row (in a card)', live(true, function (v, set) { return h(PS.Card, { className: 'ps-details' }, h(PS.Switch, { row: true, on: v, onChange: set, label: '3 days before' })); })]] },
       { name: 'Field · PhoneField', desc: 'The 56 px typing box with its label inside. A field that opens a picker shows a chevron.',
         props: 'label · value · onChange · placeholder · error · hint · clear · onClick (picker) · inputMode — PhoneField: value · onChange · error',
         states: [
@@ -354,11 +355,12 @@
 
     { id: 'lists', title: 'Lists', items: [
       { name: 'LinkList · Facts', desc: 'Rows that lead somewhere (with an icon, a value, or brand-coloured labels) and labelled facts.',
-        props: 'LinkList: title · tone link | plain · tall (22 px rows: help) · items [{ label, icon, value, trail, onClick }] — Facts: rows',
+        props: 'LinkList: title · tone link | plain · tall (22 px rows: help) · items [{ label, icon, value, trail, tone danger (red, no chevron), onClick }] — Facts: rows',
         states: [
           ['Links', function () { return h(PS.LinkList, { title: 'Legal', tone: 'link', items: [{ label: 'Terms of Service', onClick: noop }, { label: 'Loan Agreement', onClick: noop }] }); }],
           ['Contacts', function () { return h(PS.LinkList, { items: [{ id: 'tel', icon: 'phone', label: 'Hotline', value: '(+632)82712800' }, { id: 'mail', icon: 'email', label: 'Email', value: 'customercare@perasure.ph' }] }); }],
           ['Outside', function () { return h(PS.LinkList, { items: [{ label: 'BIR Registration', trail: 'link', onClick: noop }] }); }],
+          ['Edit · delete', function () { return h(PS.LinkList, { items: [{ id: 'e', label: 'Edit this bill', onClick: noop }, { id: 'x', label: 'Delete this bill', tone: 'danger', onClick: noop }] }); }],
           ['Facts', function () { return h(PS.Facts, { rows: [{ label: 'SEC registered number', value: '2020100002616-03' }, { label: 'Certificate of authority (CA)', value: 'No. 3410' }] }); }],
           ['Help topics', function () { return h(PS.LinkList, { tall: true, tone: 'link', title: 'Explore all topics', items: [{ label: 'Applying for a loan', onClick: noop }, { label: 'Repayments', onClick: noop }, { label: 'Your account', onClick: noop }] }); }]] },
       { name: 'Message · Bullets', desc: 'An inbox message (its kind and time over the card), and a card of short points after grey dots ("What you need to know").', props: 'Message: kind · time · title · body — Bullets: items',
@@ -449,17 +451,6 @@
           ['Credit card', function () { return h(PS.BillHead, { platform: 'BPI Visa', dot: 1, sub: 'Credit card', amount: 8200, status: { label: 'Due Nov 25' }, note: 'The minimum payment is ₱850.00.' }); }],
           ['Overdue', function () { return h(PS.BillHead, { platform: 'GLoan', dot: 2, sub: 'Loan app · 4 of 6', amount: 2100, status: { label: 'Overdue · 4 days', tone: 'negative' } }); }],
           ['Amount not set', function () { return h(PS.BillHead, { platform: 'Atome', dot: 5, sub: 'Loan app · 1 of 3', amount: null, status: { label: 'Due tomorrow' } }); }]] },
-      { name: 'BillSection', desc: 'A small capitals label over a white card of rows with lines between them (a bill’s REMINDERS, SCHEDULE, HISTORY). plain leaves the card out when the children bring their own.',
-        props: 'label · plain · children (BillFact, Switch, BillLink…)',
-        states: [['History', function () { return h(PS.BillSection, { label: 'GLoan history' }, h(PS.BillFact, { key: 'c', label: 'Number of payments', value: '6' }), h(PS.BillFact, { key: 'p', label: 'Paid so far', sub: '3 payments', value: h(PS.Amount, { value: 6300, num: 'xs', decNum: 'xs' }) }), h(PS.BillFact, { key: 'l', label: 'Left to pay', sub: '3 payments', value: h(PS.Amount, { value: 6300, num: 'xs', decNum: 'xs' }) })); }],
-          ['Reminders', function () { return h(PS.BillSection, { label: 'Reminders' }, h(PS.Switch, { key: 'a', on: true, onChange: noop, label: '3 days before' }), h(PS.Switch, { key: 'b', on: false, onChange: noop, label: 'On the day' })); }]] },
-      { name: 'BillFact', desc: 'One line of a bill’s page: a label (a small line under it) and its value on the right; tone link shows the value in the action colour (Monzo’s “Monthly”).',
-        props: 'label · sub · value (text | node) · tone link',
-        states: [['Text', function () { return h(PS.BillSection, null, h(PS.BillFact, { label: 'Due', value: 'November 20, 2026' })); }],
-          ['Link tone', function () { return h(PS.BillSection, null, h(PS.BillFact, { label: 'Repeats', value: 'Monthly', tone: 'link' })); }]] },
-      { name: 'BillLink', desc: 'A row of text that does something, as Monzo’s “Improve name or logo” and “Something wrong? Get help”: link colour, or red for delete.',
-        props: 'tone link | danger · onClick · children',
-        states: [['Edit and delete', function () { return h(PS.BillSection, null, h(PS.BillLink, { key: 'e', onClick: noop }, 'Edit this bill'), h(PS.BillLink, { key: 'd', tone: 'danger', onClick: noop }, 'Delete this bill')); }]] },
       { name: 'BillsHero', desc: 'The top of Monzo’s “Add a payment”: a calendar on a navy disc with a green +, the title and a line under it.',
         props: 'title · body',
         states: [['Add a bill', function () { return h(PS.BillsHero, { title: 'Add a bill', body: 'We’ll add it to your bills calendar so you can see what’s coming up.' }); }]] },

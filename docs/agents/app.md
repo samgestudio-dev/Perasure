@@ -118,14 +118,14 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   else a coloured letter tile; Add a bill is Monzo's "Add a payment" (`BillsHero` + `BillsOptions`); a utility added by hand
   asks "How often does this bill repeat?" (`bill-repeat`: Every month = 3 payments, Just once = 1, `BD.expand({ once })`) and lands on the
   calendar on its day. Tapping a bill (list or calendar) opens its own page `bill-detail`, Monzo's "Payment detail" (the date in the
-  header; `BillHead`; one action row: Pay / Mark as paid / Mark as not paid; REMINDERS, SCHEDULE and HISTORY in `BillSection` + `BillFact`;
-  Edit / Delete as `BillLink`). Calendar day numbers use `.ps-t-calendar-day` (11 px bold: `--ps-bill-cal-day-*` in ps-ui.css, no text
+  header; `BillHead`; one button under it: Pay / Mark as paid / Mark as not paid, never a row with a chevron; REMINDERS, SCHEDULE and HISTORY
+  are the demo's `Section` + `Card.ps-details` + `Rows` (`KV` `sub` / `strong`, `Switch` `row`); Edit / Delete a `LinkList` (`tone: 'danger'`)). Calendar day numbers use `.ps-t-calendar-day` (11 px bold: `--ps-bill-cal-day-*` in ps-ui.css, no text
   style has that pair). The Apple-style pieces (`BillsCalendar`, `BillRow`, `BillsSummary`) stay in the library but the app doesn't use them there.
 - **Pay from Bills ticks in order:** Pay on a PeraSure payment ticks it and every unpaid one before it (`BD.ticksFor` → `S.payTicks`), each
   with the coupon that takes off the most, then opens Payment (version A) or the repay list at the top of Bills (version B, `APP.RepayList`).
   Opening the Payment tab yourself keeps its usual default ticks.
 - Components: `shared/ps-ui/bills.js` (`BillsCalendar`, `BillRow`, `BillsSummary`, `BillsDay`, Monzo's `BillsMonth`, `BillsStats`, `BillLogo`,
-  `BillItem`, `BillsSheet`, `BillsOptions`, `BillsHero`, `BillHead`, `BillSection`, `BillFact`, `BillLink`, `BillsPromo`, `BillsNudge`, `ReviewSteps`,
+  `BillItem`, `BillsSheet`, `BillsOptions`, `BillsHero`, `BillHead`, `BillsPromo`, `BillsNudge`, `ReviewSteps`,
   `PlusBadge`, `ProductChoice`, `BillDot`) and `PS.Switch` (form.js); screens in `screens-bills.js`.
 
 ## Withdraw: the two credit states of the Credit limit intro
