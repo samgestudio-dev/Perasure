@@ -360,7 +360,7 @@
      grows to just under them */
   PS.BillsSheet = function BillsSheet(p) {
     var kids = R.Children.toArray(p.children).filter(Boolean), open = !!p.open;
-    var room = R.useRef(null), panel = R.useRef(null), peekEl = R.useRef(null), scroller = R.useRef(null), hv = M.useMotionValue(0), sz = R.useRef({ peek: 0, full: 0 }), drag = R.useRef(null);
+    var room = R.useRef(null), panel = R.useRef(null), peekEl = R.useRef(null), scroller = R.useRef(null), hv = M.useMotionValue(0), oy = M.useMotionValue(0), sz = R.useRef({ peek: 0, full: 0 }), drag = R.useRef(null);
     function measure() {   /* peek: the bar, the day and its first bill · full: what it holds, at most from under the header to the bottom gap */
       var b = panel.current, k = peekEl.current, r = room.current; if (!b || !k || !r) return;
       var peek = k.offsetTop - (scroller.current ? scroller.current.scrollTop : 0) + k.offsetHeight + parseFloat(getComputedStyle(k.parentNode).paddingBottom) + parseFloat(getComputedStyle(b).paddingBottom);
@@ -369,7 +369,13 @@
       sz.current = { peek: peek, full: Math.max(peek, Math.min(r.offsetHeight, need)), need: need };
       if (p.onPeek) p.onPeek(peek + (r.offsetParent ? r.offsetParent.offsetHeight - r.offsetTop - r.offsetHeight : 0));
     }
-    function to(o, now) { var t = o ? sz.current.full : sz.current.peek; if (now) hv.set(t); else M.animate(hv, t, PS.MT.SPRING); }
+    function to(o, now) {
+      var t = o ? sz.current.full : sz.current.peek;
+      if (now) { hv.set(t); oy.set(0); } else { M.animate(hv, t, PS.MT.SPRING); if (oy.get()) M.animate(oy, 0, PS.MT.SPRING); }
+    }
+    /* past either end the card keeps following the finger with more and more resistance (owner, 2026-12-11: it may be over-dragged): taller than
+       open, or lower than docked, on iOS's rubber-band curve, and springs back on release */
+    function rubber(x) { var d = room.current ? room.current.offsetHeight : 600; return (1 - 1 / (x * 0.55 / d + 1)) * d; }
     /* the list scrolls only when the card is all the way open and holds more than fits (owner's video, 2026-12-11): while the card is still
        growing the list overflowed for a moment, a second flick scrolled it with iOS momentum, and when the card finished growing iOS threw the
        content out of view and back (blank frames). Until then the card takes the slide. */
@@ -398,7 +404,13 @@
       drag.current = { y: e.clientY, h: hv.get(), t: Date.now() };
     } });
     function down(e) { pull.onPointerDown(e); tap.current = e.target.closest && e.target.closest('.ps-bsheet__bar') ? { y: e.clientY } : null; }
-    function move(e) { pull.onPointerMove(e); var d = drag.current; if (!d) return; var s = sz.current; hv.set(Math.max(s.peek, Math.min(s.full, d.h - (e.clientY - d.y)))); }
+    function move(e) {
+      pull.onPointerMove(e); var d = drag.current; if (!d) return;
+      var s = sz.current, raw = d.h - (e.clientY - d.y);
+      if (raw > s.full) { hv.set(s.full + rubber(raw - s.full)); oy.set(0); }
+      else if (raw < s.peek) { hv.set(s.peek); oy.set(rubber(s.peek - raw)); }   /* below docked: the card itself moves down */
+      else { hv.set(raw); oy.set(0); }
+    }
     function up(e) {
       pull.onPointerUp(e); var d = drag.current, t = tap.current; drag.current = null; tap.current = null;
       if (!d) { if (t && Math.abs(e.clientY - t.y) < 6) set(!open); return; }   /* a tap on the bar */
@@ -415,7 +427,7 @@
     return h('div', { className: PS.cx('ps-bsheet', p.nav && 'ps-bsheet--nav'), style: p.top ? { '--ps-top-h': PS.y(p.top) } : null },
       h('span', { className: 'ps-bsheet__fade', 'aria-hidden': true }),
       h('span', { ref: room, className: 'ps-bsheet__room', 'aria-hidden': true }),
-      h(m.section, { ref: panel, className: PS.cx('ps-bsheet__panel', open && 'is-open'), style: { height: hv }, 'aria-label': p.title,
+      h(m.section, { ref: panel, className: PS.cx('ps-bsheet__panel', open && 'is-open'), style: { height: hv, y: oy }, 'aria-label': p.title,
           onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: cancel },
         h('div', { className: 'ps-bsheet__bar', role: 'button', tabIndex: 0, 'aria-expanded': open, 'aria-label': open ? 'Show the calendar' : 'Show the bills after this day',
           onKeyDown: key }, h('span', { className: 'ps-bsheet__grab' })),

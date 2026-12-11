@@ -260,7 +260,7 @@
       scrim ? h(m.div, { className: PS.cx('ps-scrim', kind === 'page' && 'ps-scrim--flat'), initial: { opacity: 0 }, animate: { opacity: 1, transition: { duration: 0.2 } }, exit: { opacity: 0, transition: PS.MT.LEAVE }, onClick: p.onClose })
             : h('div', { className: 'ps-scrim ps-scrim--clear', onClick: p.onClose }),
       h(m.div, Object.assign({ ref: box, className: PS.cx('ps-sheet', 'ps-sheet--' + kind, p.className), initial: { y: '100%' }, animate: { y: '0%' }, exit: { y: '100%' }, transition: PS.MT.SPRING_PCT,
-        drag: 'y', dragListener: false, dragControls: controls, dragConstraints: { top: 0, bottom: 0 }, dragElastic: { top: 0, bottom: 0.6 },
+        drag: 'y', dragListener: false, dragControls: controls, dragConstraints: { top: 0, bottom: 0 }, dragElastic: { top: 0.12, bottom: 0.6 },   /* a little stretch upward too (owner, 2026-12-11: it may be over-dragged) */
         dragTransition: { bounceStiffness: 240, bounceDamping: 30 },
         onDragEnd: function (e, i) { if (i.offset.y > 96 || i.velocity.y > 640) p.onClose(); } }, pull),
         h('span', { className: 'ps-sheet__grab', 'aria-hidden': true }),
