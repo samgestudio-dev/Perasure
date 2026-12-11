@@ -1680,6 +1680,8 @@ html.ps-landing body { -webkit-text-size-adjust: 100%; }
 .ps-bsheet { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; --ps-bsheet-top: var(--ps-top-h, calc(40px + 4.75rem)); }   /* above the page, under the header */
 html.ps-edge .ps-bsheet { --ps-bsheet-top: calc(var(--ps-top-h, calc(40px + 4.75rem)) + var(--e)); }
 .ps-bsheet__fade { position: absolute; left: 0; right: 0; bottom: 0; height: 30%; background: linear-gradient(180deg, var(--overlay-scrim-top) 0%, var(--shadow-backdrop) 100%); }   /* light and low (owner, 2026-12-11): clear → 8 % navy over the bottom 30 % */
+.ps-bsheet__scrim { position: absolute; inset: 0; background: var(--overlay-scrim); opacity: 0; pointer-events: none; }   /* opacity follows how open the card is */
+.ps-bsheet.is-open .ps-bsheet__scrim { pointer-events: auto; }   /* open: a tap on it docks the card */
 .ps-bsheet__room { position: absolute; left: 0; right: 0; top: var(--ps-bsheet-top); bottom: calc(var(--spacing-padding-sm) + var(--ps-bsheet-lift, 0rem)); visibility: hidden; }
 .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-padding-md)); }   /* nav: clear of the tab bar (.ps-nav__bar is 56 tall, 12 over the bottom) */
 html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-padding-md) + var(--sb)); }   /* how tall the card may grow */

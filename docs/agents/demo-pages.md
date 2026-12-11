@@ -66,7 +66,7 @@ bundle was unpacked onto the shared environment):
   and search bar; bottom nav / primary button sits 24px above the search bar. `?debug=1` on the withdraw
   demo shows the measured insets.
 - **Sheets with a handle bar** (`PS.Sheet`, `PS.BillsSheet`, any new one: owner 2026-12-11) take a touch through `PS.useSheetPull`: a vertical
-  slide anywhere on the sheet is the sheet's — pulling down with its content at the top closes / docks it, a slide up with its content at the end grows a docked card or over-drags an open one (rubber band, springs back),
+  slide anywhere on the sheet is the sheet's — pulling down with its content at the top closes / docks it, a slide up with its content at the end grows a docked card or over-drags an open one (rubber band, springs back); the Bills card's scrim (Overlay/Scrim) deepens with how open it is and a tap on it docks the card,
   a slide that scrolls its content is the content's — and the page behind never scrolls while a finger is on the sheet. A sheet that grows is
   as tall as its content, at most the room under the header.
 - Bottom sheets with text inputs must avoid the on-screen keyboard: lift the sheet with a transform using

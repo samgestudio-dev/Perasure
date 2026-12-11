@@ -356,7 +356,7 @@
      Open, it also lists the days after it in that month (more: one card per day; the page passes only later days). Those cards are always there
      under the clip and fade in (rising 10 px) with the drag's progress, one card after another, so they follow the finger and closing runs it backwards.
      title · open (expanded) · onOpen(bool) · onPeek(px: the docked height) · children (BillItem) · more [{ title, items: BillItem[] }]
-     · nav: on a tab page — it docks (and grows) above the app's tab bar · top (px): the header's height when it isn't 116 (tabs under it), so it
+     · the page behind darkens as it opens (Overlay/Scrim at full open; tap it to dock) · nav: on a tab page — it docks (and grows) above the app's tab bar · top (px): the header's height when it isn't 116 (tabs under it), so it
      grows to just under them */
   PS.BillsSheet = function BillsSheet(p) {
     var kids = R.Children.toArray(p.children).filter(Boolean), open = !!p.open;
@@ -424,8 +424,10 @@
     var prog = M.useTransform(hv, function (v) { var s = sz.current, d = s.full - s.peek; return d > 1 ? Math.max(0, Math.min(1, (v - s.peek) / d)) : 0; });
     var rest = kids.slice(1);
     if (!kids.length) return null;   /* no bill at all: no sheet */
-    return h('div', { className: PS.cx('ps-bsheet', p.nav && 'ps-bsheet--nav'), style: p.top ? { '--ps-top-h': PS.y(p.top) } : null },
+    return h('div', { className: PS.cx('ps-bsheet', p.nav && 'ps-bsheet--nav', open && 'is-open'), style: p.top ? { '--ps-top-h': PS.y(p.top) } : null },
       h('span', { className: 'ps-bsheet__fade', 'aria-hidden': true }),
+      /* the scrim deepens as the card opens (owner, 2026-12-11): none docked, Overlay/Scrim open, following the drag; open, a tap on it docks the card */
+      h(m.span, { className: 'ps-bsheet__scrim', style: { opacity: prog }, 'aria-hidden': true, onClick: function () { if (open) set(false); } }),
       h('span', { ref: room, className: 'ps-bsheet__room', 'aria-hidden': true }),
       h(m.section, { ref: panel, className: PS.cx('ps-bsheet__panel', open && 'is-open'), style: { height: hv, y: oy }, 'aria-label': p.title,
           onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: cancel },
