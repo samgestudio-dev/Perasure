@@ -213,10 +213,10 @@
   function d3(iso) { var a = iso.split('-'); return +a[2] + ' ' + MON3[+a[1] - 1]; }
   function peso(n) { return '₱' + Math.round(n || 0).toLocaleString('en-US'); }   /* the axis: whole pesos */
   /* the head both charts share: a title and a line under it on the left, the amount and what it is on the right; tinted while a day / month is picked */
-  function trendHead(p) {
+  function trendHead(p) {   /* two lines: the date and the amount centred on each other, then the line under each (owner, 2026-12-11) */
     return h('div', { className: PS.cx('ps-btrend__head', p.picked && 'is-picked'), onClick: p.onClick, role: p.onClick ? 'button' : undefined },
-      h('div', { className: 'ps-btrend__title' }, h('p', { className: 'ps-t-label-md' }, p.title), p.sub ? h('p', { className: PS.cx('ps-t-caption-xs', p.subTone ? 'ps-c-' + p.subTone : 'ps-c-tertiary') }, p.sub) : null),
-      h('div', { className: 'ps-btrend__value' }, h(PS.Amount, { value: Math.max(0, p.value || 0), num: 'md', decNum: 'xs' }), h('p', { className: 'ps-t-caption-xs ps-c-tertiary' }, p.caption)));
+      h('div', { className: 'ps-btrend__row' }, h('p', { className: 'ps-t-label-md' }, p.title), h(PS.Amount, { value: Math.max(0, p.value || 0), num: 'md', decNum: 'xs' })),
+      h('div', { className: 'ps-btrend__row ps-t-caption-xs ps-c-tertiary' }, h('p', { className: p.subTone ? 'ps-c-' + p.subTone : null }, p.sub || ''), h('p', null, p.caption)));
   }
   /* BillsTrend: what is left to repay over one month (BD.trend) — a stepped line that drops on each due day, solid to today and dashed after
      (the estimate), a soft fill under the solid part, a ring at the start and at today. Touch or drag on it to read a day (a dashed line marks

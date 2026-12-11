@@ -1616,10 +1616,10 @@ html.ps-landing body { -webkit-text-size-adjust: 100%; }
 .ps-blogo--1 { background: var(--ps-bill-dot-1); } .ps-blogo--2 { background: var(--ps-bill-dot-2); } .ps-blogo--3 { background: var(--ps-bill-dot-3); }
 .ps-blogo--4 { background: var(--ps-bill-dot-4); } .ps-blogo--5 { background: var(--ps-bill-dot-5); } .ps-blogo--brand { background: var(--bg-brand); }
 .ps-btrend { display: flex; flex-direction: column; gap: var(--spacing-gap-md); padding: var(--spacing-padding-sm) var(--spacing-padding-sm) var(--spacing-padding-lg); border-radius: var(--radius-xl); background: var(--bg-default); color: var(--fg-default); }   /* Insights: Monzo Trends' card */
-.ps-btrend__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spacing-gap-md); padding: var(--spacing-padding-sm); border-radius: var(--radius-md); transition: background-color 150ms; }
+.ps-btrend__head { display: flex; flex-direction: column; gap: var(--spacing-gap-2xs); padding: var(--spacing-padding-sm); border-radius: var(--radius-md); transition: background-color 150ms; }
+.ps-btrend__row { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-gap-md); }   /* the date and the amount centred on each other; the lines under them below */
+.ps-btrend__row > :last-child { text-align: right; }
 .ps-btrend__head.is-picked { background: var(--bg-accent-subtle); cursor: pointer; }   /* a day / month picked: tinted, as Monzo; tap it to go back */
-.ps-btrend__title { display: flex; flex-direction: column; gap: var(--spacing-gap-2xs); min-width: 0; }
-.ps-btrend__value { display: flex; flex-direction: column; align-items: flex-end; gap: var(--spacing-gap-2xs); text-align: right; }
 .ps-btrend__chart { display: flex; gap: var(--spacing-gap-sm); padding: 0 var(--spacing-padding-sm); }
 .ps-btrend__plot { position: relative; flex: 1 1 0; height: 8.5rem; touch-action: pan-y; cursor: crosshair; }
 .ps-btrend__plot > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
