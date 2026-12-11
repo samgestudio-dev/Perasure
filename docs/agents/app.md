@@ -110,10 +110,17 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   from `coupons-data.js`. An unknown amount is never 0. Paid payments keep their calendar dot.
 - **The calendar follows Apple Calendar** (owner, over UI UX Pro Max): month grid, Today and ‹ ›, sideways swipe, up to 3 dots under a day,
   the selected day on a circle; the day's bills under it. List view: overdue first, then the month's dates.
+- **Branch `feat/bills-monzo` copies Monzo's bills flow instead** (owner, 2026-12-11; Mobbin: Monzo iOS "Activity (calendar view)",
+  "Adding a repeating payment"): the Bills tab is Monzo's Scheduled list (View calendar, the PeraSure loan, every bill by its next payment,
+  See paid bills, Add a bill); the calendar is its own page `bills-calendar` (`BillsStats` cards, `BillsMonth` with each day's logo and total,
+  `BillsSheet` for the picked day, + to add); Add a bill is Monzo's "Add a payment" (`BillsHero` + `BillsOptions`); a utility added by hand
+  asks "How often does this bill repeat?" (`bill-repeat`: Every month = 3 payments, Just once = 1, `BD.expand({ once })`) and lands on the
+  calendar on its day. The Apple-style pieces (`BillsCalendar`, `BillRow`, `BillsSummary`) stay in the library but the app doesn't use them there.
 - **Pay from Bills ticks in order:** Pay on a PeraSure payment ticks it and every unpaid one before it (`BD.ticksFor` → `S.payTicks`), each
   with the coupon that takes off the most, then opens Payment (version A) or the repay list at the top of Bills (version B, `APP.RepayList`).
   Opening the Payment tab yourself keeps its usual default ticks.
-- Components: `shared/ps-ui/bills.js` (`BillsCalendar`, `BillRow`, `BillsSummary`, `BillsDay`, `BillsPromo`, `BillsNudge`, `ReviewSteps`,
+- Components: `shared/ps-ui/bills.js` (`BillsCalendar`, `BillRow`, `BillsSummary`, `BillsDay`, Monzo's `BillsMonth`, `BillsStats`, `BillLogo`,
+  `BillItem`, `BillsSheet`, `BillsOptions`, `BillsHero`, `BillsPromo`, `BillsNudge`, `ReviewSteps`,
   `PlusBadge`, `ProductChoice`, `BillDot`) and `PS.Switch` (form.js); screens in `screens-bills.js`.
 
 ## Withdraw: the two credit states of the Credit limit intro

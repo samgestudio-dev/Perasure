@@ -172,4 +172,117 @@
       })),
       h('div', { className: 'ps-bpromo__acts' }, h(PS.Button, { block: true, onClick: p.onUpload }, 'Upload a bill'), h(PS.Button, { block: true, variant: 'text', onClick: p.onManual }, 'Add one by hand')));
   };
+  /* ---- Monzo's bills calendar, copied (branch feat/bills-monzo; Mobbin: Monzo iOS "Activity (calendar view)", "Adding a repeating payment") ---- */
+  var MWEEK = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];   /* Monzo: the week starts on Monday, three capitals */
+  function initial(s) { return String(s || '?').trim().charAt(0).toUpperCase(); }
+
+  /* BillLogo: a platform's square tile, where Monzo shows the app's logo — its colour (1…5, 'brand' for the PeraSure loan) and its first letter.
+     platform · dot · size sm (a calendar day) | md (a row) */
+  PS.BillLogo = function BillLogo(p) {
+    var sm = p.size === 'sm';
+    return h('span', { className: PS.cx('ps-blogo', 'ps-blogo--' + (p.dot || 'brand'), sm && 'ps-blogo--sm', sm ? 'ps-t-label-xs' : 'ps-t-label-md'), 'aria-hidden': true }, initial(p.platform));
+  };
+
+  /* BillsStats: Monzo's two cards over the calendar — the month's total and how many payments, and what is still to pay with when the next one
+     is due ("N overdue" in red instead when any is late). Unknown amounts are left out (BD.summary). total · count · left · next · overdue */
+  PS.BillsStats = function BillsStats(p) {
+    var late = p.overdue > 0;
+    return h('div', { className: 'ps-bstats' },
+      h('div', { className: 'ps-bstats__card' },
+        h(PS.Amount, { value: p.total || 0, num: 'sm', decNum: 'xs' }),
+        h('span', { className: 'ps-t-caption-sm ps-c-secondary' }, 'Total this month'),
+        h('span', { className: 'ps-bstats__foot ps-t-caption-sm ps-c-tertiary' }, '↳ ' + (p.count || 0) + (p.count === 1 ? ' payment' : ' payments'))),
+      h('div', { className: 'ps-bstats__card' },
+        h(PS.Amount, { value: Math.max(0, p.left || 0), num: 'sm', decNum: 'xs' }),
+        h('span', { className: 'ps-t-caption-sm ps-c-link' }, 'Still to pay'),
+        h('span', { className: PS.cx('ps-bstats__foot ps-t-caption-sm', late ? 'ps-c-negative' : 'ps-c-tertiary') }, late ? p.overdue + ' overdue' : (p.next || 'Nothing left this month'))));
+  };
+
+  /* BillsMonth: one month as Monzo's bills calendar — ‹ and › in circles either side of the month (its year under it), MON…SUN, a line over each
+     week; under a day the logo of its first bill and the day's total ("+1" beside the logo when there are more). The picked day sits on a grey
+     tile, today has an outline. A sideways swipe or ‹ › changes the month, within min…max (moving back in is always allowed).
+     month { y, m } · days { [d]: { platform, dot, amount, count } } · selected · today · min · max · onSelect(iso) · onMonth({ y, m }) */
+  PS.BillsMonth = function BillsMonth(p) {
+    var v = p.month, days = p.days || {}, t0 = p.min ? idx(p.min) : -Infinity, t1 = p.max ? idx(p.max) : Infinity, cur = idx(v);
+    function go(dm) { var t = cur + dm; if ((dm < 0 && t < t0) || (dm > 0 && t > t1)) return; p.onMonth({ y: Math.floor(t / 12), m: t % 12 }); }
+    var sw = R.useRef(null);
+    function swipeStart(e) { sw.current = { x: e.clientX, y: e.clientY }; }
+    function swipeEnd(e) { var o = sw.current; sw.current = null; if (!o) return; var dx = e.clientX - o.x, dy = e.clientY - o.y;
+      if (Math.abs(dx) > PS.px(40) && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1); }
+    var first = (new Date(v.y, v.m, 1).getDay() + 6) % 7, n = new Date(v.y, v.m + 1, 0).getDate(), rows = Math.ceil((first + n) / 7), weeks = [];
+    for (var r = 0; r < rows; r++) {
+      var cells = [];
+      for (var c = 0; c < 7; c++) {
+        var d = r * 7 + c - first + 1;
+        if (d < 1 || d > n) { cells.push(h('span', { key: c, className: 'ps-bmon__day is-empty' })); continue; }
+        var at = iso(v.y, v.m, d), on = at === p.selected, isToday = at === p.today, x = days[d];
+        cells.push(h('button', { key: c, type: 'button', 'aria-pressed': on,
+          'aria-label': MONTHS[v.m] + ' ' + d + (x ? ', ' + x.count + (x.count === 1 ? ' bill' : ' bills') : ''),
+          className: PS.cx('ps-bmon__day', on && 'is-on', isToday && 'is-today'), onClick: (function (a) { return function () { p.onSelect(a); }; })(at) },
+          h('span', { className: 'ps-bmon__num ps-t-caption-sm' }, d),
+          x ? h('span', { className: 'ps-bmon__bill' },
+            h('span', { className: 'ps-bmon__logo' }, h(PS.BillLogo, { platform: x.platform, dot: x.dot, size: 'sm' }), x.count > 1 ? h('span', { className: 'ps-bmon__more ps-t-caption-xs' }, '+' + (x.count - 1)) : null),
+            x.amount != null ? h('span', { className: 'ps-bmon__amt ps-t-caption-xs' }, PS.money(x.amount, 0)) : null) : null));
+      }
+      weeks.push(h('div', { key: r, className: 'ps-bmon__week' }, cells));
+    }
+    function arrow(dm, off, label) {
+      return h(m.button, Object.assign({ type: 'button', className: 'ps-bmon__arrow', 'aria-label': label, disabled: off, onClick: function () { go(dm); } }, off ? null : PS.press(true)),
+        h(PS.Icon, { name: dm < 0 ? 'chevron-left' : 'chevron-right', size: 16, color: 'var(--fg-link)' }));
+    }
+    return h('div', { className: 'ps-bmon' },
+      h('div', { className: 'ps-bmon__head' }, arrow(-1, cur <= t0, 'Previous month'),
+        h(PS.Swap, { k: cur, y: MT.Y.digit }, h('p', { className: 'ps-bmon__title' }, h('span', { className: 'ps-t-label-md' }, MONTHS[v.m]), h('span', { className: 'ps-t-caption-xs ps-c-tertiary' }, v.y))),
+        arrow(1, cur >= t1, 'Next month')),
+      h('div', { className: 'ps-bmon__names ps-t-caption-xs' }, MWEEK.map(function (w) { return h('span', { key: w }, w); })),
+      h('div', { className: 'ps-bmon__body', onPointerDown: swipeStart, onPointerUp: swipeEnd, onPointerCancel: function () { sw.current = null; } },
+        h(PS.Crossfade, { k: cur, className: 'ps-bmon__grid' }, weeks)));
+  };
+
+  /* BillItem: one bill as a row of Monzo's list — logo, name and a line under it ("Monthly on the 25th", "4 of 6 · Nov 8"), the amount with
+     small decimals (a card's minimum under it) and a chevron. Overdue: the line under the amount is red; paid: greyed; the PeraSure loan has
+     Pay in place of the chevron while unpaid. An unknown amount reads "Amount not set".
+     platform · dot · sub · amount · minimum · status { key, label } · onPay · onClick */
+  PS.BillItem = function BillItem(p) {
+    var st = p.status || {}, paid = st.key === 'paid', late = st.key === 'overdue';
+    function key(e) { if ((e.key === 'Enter' || e.key === ' ') && p.onClick) { e.preventDefault(); p.onClick(); } }
+    var under = late || paid || st.key === 'today' ? h('span', { className: PS.cx('ps-t-caption-xs', late ? 'ps-c-negative' : 'ps-c-tertiary') }, st.label)
+      : p.minimum != null ? h('span', { className: 'ps-t-caption-xs ps-c-tertiary' }, 'Min ' + PS.money(p.minimum)) : null;
+    return h(m.div, Object.assign({ role: 'button', tabIndex: 0, className: PS.cx('ps-bitem', paid && 'is-paid'), onClick: p.onClick, onKeyDown: key }, PS.press()),
+      h(PS.BillLogo, { platform: p.platform, dot: p.dot }),
+      h('span', { className: 'ps-bitem__main' }, h('span', { className: 'ps-bitem__name ps-t-label-md' }, p.platform), p.sub ? h('span', { className: 'ps-t-caption-sm ps-c-tertiary' }, p.sub) : null),
+      h('span', { className: 'ps-bitem__side' },
+        p.amount == null ? h('span', { className: 'ps-t-caption-sm ps-c-tertiary' }, 'Amount not set') : h(PS.Amount, { value: p.amount, num: 'xs', className: 'ps-bitem__amt' }),
+        under),
+      p.onPay && !paid ? h(PS.Button, { size: 'sm', className: 'ps-bitem__pay', onClick: function (e) { e.stopPropagation(); p.onPay(); } }, 'Pay')
+        : h(PS.Icon, { name: 'chevron-right', size: 16, color: 'tertiary' }));
+  };
+
+  /* BillsSheet: the panel under Monzo's calendar for the picked day — a grab bar, then a white card: the day ("Sunday 14 June") and its bills,
+     or "None scheduled". title · empty · children (BillItem) */
+  PS.BillsSheet = function BillsSheet(p) {
+    var kids = R.Children.toArray(p.children).filter(Boolean);
+    return h('section', { className: 'ps-bsheet' }, h('span', { className: 'ps-bsheet__grab', 'aria-hidden': true }),
+      h('div', { className: 'ps-bsheet__card' }, h('p', { className: 'ps-bsheet__title ps-t-label-md' }, p.title),
+        kids.length ? h('div', { className: 'ps-bsheet__rows' }, kids) : h('p', { className: 'ps-bsheet__none ps-t-body-md ps-c-tertiary' }, p.empty || 'None scheduled')));
+  };
+
+  /* BillsOptions: Monzo's card of ways in ("Track an existing payment", "Set up a new payment") — an icon on a tile, a title, a line under it,
+     a chevron; lines between. items [{ icon, title, sub, onClick }] */
+  PS.BillsOptions = function BillsOptions(p) {
+    return h('div', { className: 'ps-bopts' }, p.items.map(function (it, i) {
+      return h(m.button, Object.assign({ key: it.title, type: 'button', className: 'ps-bopts__row', onClick: it.onClick }, PS.press()),
+        h('span', { className: 'ps-bopts__icon' }, h(PS.Icon, { name: it.icon, size: 20, color: 'var(--fg-on-emphasis)' })),
+        h('span', { className: 'ps-bopts__text' }, h('span', { className: 'ps-t-label-md' }, it.title), h('span', { className: 'ps-t-caption-sm ps-c-tertiary' }, it.sub)),
+        h(PS.Icon, { name: 'chevron-right', size: 16, color: 'tertiary' }));
+    }));
+  };
+
+  /* BillsHero: the top of Monzo's "Add a payment" — an illustration (a calendar on a green disc), the title and a line under it. title · body */
+  PS.BillsHero = function BillsHero(p) {
+    return h('div', { className: 'ps-bhero' },
+      h('span', { className: 'ps-bhero__art', 'aria-hidden': true }, h('span', { className: 'ps-bhero__disc' }, h(PS.Icon, { name: 'calendar', size: 40, color: 'var(--fg-on-emphasis)' })),
+        h('span', { className: 'ps-bhero__plus' }, h(PS.Icon, { name: 'add', size: 20, color: 'var(--fg-on-accent)' }))),
+      h('h1', { className: 'ps-t-title-md' }, p.title), p.body ? h('p', { className: 'ps-t-body-md ps-c-secondary' }, p.body) : null);
+  };
 })();

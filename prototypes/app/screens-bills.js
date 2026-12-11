@@ -21,18 +21,27 @@
     var p = BD.parts(iso), d = new Date(Date.UTC(p.y, p.m, p.d)), n = BD.days(BD.TODAY, iso);
     return (n === 0 ? 'Today · ' : n === 1 ? 'Tomorrow · ' : '') + DAYS[d.getUTCDay()] + ', ' + MON[p.m] + ' ' + p.d;
   };
-  function rowProps(o, onPay) {
-    return { key: o.id, platform: o.platform, dot: o.dot, period: o.of ? o.n + ' of ' + o.of : null, amount: o.amount, minimum: o.kind === 'card' ? o.minimum : null,
-      status: BD.status(o), source: o.source, pinned: o.pinned, onPay: onPay,
-      onClick: function () { if (o.pinned) APP.open('paydetail', { id: o.dueId }); else APP.open('bill', { occId: o.id }); } };   /* a PeraSure payment opens the Payment detail it already has */
+  /* Monzo's rows: a bill's line under its name ("4 of 6 · Nov 8", "Monthly on the 25th"), its next payment (overdue first, else the next unpaid) */
+  var DAYSFULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  function ord(d) { var x = ['th', 'st', 'nd', 'rd'], v = d % 100; return d + (x[(v - 20) % 10] || x[v] || x[0]); }
+  function subOf(o) { var p = BD.parts(o.dueISO); return o.of ? o.n + ' of ' + o.of + ' · ' + MON[p.m] + ' ' + p.d : 'Monthly on the ' + ord(p.d); }
+  function itemProps(o, onPay) {
+    return { key: o.id, platform: o.platform, dot: o.dot, sub: subOf(o), amount: o.amount, minimum: o.kind === 'card' ? o.minimum : null, status: BD.status(o), onPay: onPay,
+      onClick: function () { if (o.pinned) APP.open('paydetail', { id: o.dueId }); else APP.open('bill', { occId: o.id }); } };
   }
+  function nextOf(occ, sid) {
+    var mine = occ.filter(function (o) { return o.seriesId === sid; }), open = mine.filter(function (o) { return !o.paid; });
+    return open.filter(function (o) { return BD.status(o).key === 'overdue'; })[0] || open[0] || mine[mine.length - 1] || null;
+  }
+  APP.fullDay = function (iso) { var p = BD.parts(iso), d = new Date(Date.UTC(p.y, p.m, p.d)); return DAYSFULL[d.getUTCDay()] + ', ' + MONTHS[p.m] + ' ' + p.d; };
   function payPeraSure(o) { APP.payFromBills(o); }
   /* paying a PeraSure payment from Bills ticks it and every unpaid one before it (BD.ticksFor), then shows them: the Payment tab (version A),
      or the repay list at the top of Bills (version B, no Payment tab) */
   var billsScroll = { current: null };
   APP.payFromBills = function (o) {
     APP.set({ payTicks: BD.ticksFor(o, APP.billOccs()) });
-    if (APP.hasTab('payment')) { APP.set({ tab: 'payment' }); return; }
+    if (APP.hasTab('payment')) { APP.home('payment', 1); return; }
+    if (APP.S.stack.length > 1) APP.home('bills', -1);   /* from the calendar page: back to Bills, its repay list on top */
     var el = billsScroll.current; if (el) el.scrollTo({ top: 0, behavior: PS.reduce ? 'auto' : 'smooth' });
   };
   function upload() { if (APP.screens['bill-upload']) APP.go('bill-upload'); else soon('Uploading a bill'); }
@@ -45,11 +54,11 @@
   /* ---- the Bills tab ---- */
   APP.tabs.bills = function Bills() {
     var S = APP.use(), occ = APP.billOccs(), outside = occ.filter(function (o) { return o.kind !== 'perasure'; });
-    var t = BD.parts(BD.TODAY), st = R.useState(function () { return { y: mem.y == null ? t.y : mem.y, m: mem.m == null ? t.m : mem.m, sel: mem.sel, view: mem.view }; }), v = st[0];
-    function set(patch) { var n = Object.assign({}, v, patch); mem = n; st[1](n); }
+    var t = BD.parts(BD.TODAY);
+
     var mn = R.useState(false), menu = mn[0], moreRef = R.useRef(null);
     /* a bill just typed in: show its first payment (S.billsFocus, set by bill-manual) */
-    R.useEffect(function () { if (S.billsFocus) { var p = BD.parts(S.billsFocus); set({ sel: S.billsFocus, y: p.y, m: p.m, view: 'calendar' }); APP.set({ billsFocus: null }); } }, [S.billsFocus]);
+    /* a bill just typed in opens the calendar on its first payment (bills-calendar reads S.billsFocus) */
     /* the bar: ⋯ (Paid bills, Documents) on the left, Tune and + on the right — the title stays in the middle */
     var head = { flat: true, title: 'Bills',
       left: [h('span', { key: 'more', ref: moreRef }, h(PS.Glass, { icon: 'more-horizontal', iconSize: 18, label: 'More', onClick: function () { mn[1](true); } })),
@@ -73,38 +82,44 @@
         h('div', { className: 'app-stack-8 app-bills__empty' }, h(PS.Button, { block: true, onClick: upload }, 'Upload a bill'), h(PS.Button, { block: true, variant: 'text', onClick: manual }, 'Add one by hand'))));
     }
 
-    var r = BD.range(occ, BD.TODAY), sum = BD.summary(occ, v.y, v.m);
+    /* Monzo's "Scheduled" page: View calendar, the PeraSure loan, every bill by its next payment (overdue first), then Add a bill */
+    var sum = BD.summary(occ, t.y, t.m), next = BD.nextPeraSure(occ);
     var pending = S.pending.length ? h(PS.Strip, { key: 'rev', icon: 'clock', title: S.pending.length + (S.pending.length === 1 ? ' bill' : ' bills') + ' in review', sub: 'Usually within 2–12 hours', chevron: true,
       onClick: function () { if (APP.screens['bills-review']) APP.go('bills-review'); else soon('The review list'); } }) : null;
-    var summary = h(PS.Card, { key: 'sum', as: m.button, type: 'button', className: 'app-bills__sum', 'aria-label': 'See ' + MONTHS[v.m] + ' by platform', onClick: function () { APP.open('bills-month', { y: v.y, m: v.m }); } },
-      h(PS.BillsSummary, sum));
-    var toggle = h(PS.Segmented, { key: 'seg', id: 'bills-view', value: v.view, onChange: function (x) { set({ view: x }); }, items: [{ id: 'calendar', label: 'Calendar' }, { id: 'list', label: 'List' }] });
-
-    var body;
-    if (v.view === 'calendar') {
-      var next = BD.nextPeraSure(occ), day = BD.onDay(occ, v.sel).filter(function (o) { return repayHere || !next || o.id !== next.id; });   /* the next payment has its own card (not in version B) */
-      body = [
-        h(PS.Card, { key: 'cal' }, h(PS.BillsCalendar, { month: { y: v.y, m: v.m }, marks: BD.marks(occ, v.y, v.m), selected: v.sel, today: BD.TODAY, min: r.min, max: r.max,
-          onSelect: function (d) { var p = BD.parts(d); set({ sel: d, y: p.y, m: p.m }); }, onMonth: function (mo) { set({ y: mo.y, m: mo.m }); } })),
-        next && !repayHere ? h(PS.Card, { key: 'next' }, h(PS.BillsDay, { title: 'Your PeraSure loan · next payment' }, h(PS.BillRow, rowProps(next, function () { payPeraSure(next); })))) : null,   /* always on show (owner): it isn't tied to the day picked */
-        h(PS.Card, { key: 'day' }, h(PS.BillsDay, { title: APP.dayTitle(v.sel) }, day.map(function (o) { return h(PS.BillRow, rowProps(o, o.pinned ? function () { payPeraSure(o); } : null)); })))];
-    } else {
-      /* the list: what is overdue first (any month), then the month's dates in order; paid ones keep their place, greyed */
-      var late = occ.filter(function (o) { return BD.status(o).key === 'overdue'; }), lateIds = late.map(function (o) { return o.id; });
-      var month = occ.filter(function (o) { var p = BD.parts(o.dueISO); return p.y === v.y && p.m === v.m && lateIds.indexOf(o.id) < 0; }), dates = [];
-      month.forEach(function (o) { if (dates.indexOf(o.dueISO) < 0) dates.push(o.dueISO); });
-      body = [h(PS.Card, { key: 'month', className: 'app-bills__month' },
-        h('div', { className: 'app-bills__monthbar' },
-          h(PS.Glass, { icon: 'chevron-left', label: 'Previous month', onClick: function () { var i = v.y * 12 + v.m - 1; if (i >= r.min.y * 12 + r.min.m) set({ y: Math.floor(i / 12), m: i % 12 }); } }),
-          h('p', { className: 'ps-t-section-sm' }, MONTHS[v.m] + ' ' + v.y),
-          h(PS.Glass, { icon: 'chevron-right', label: 'Next month', onClick: function () { var i = v.y * 12 + v.m + 1; if (i <= r.max.y * 12 + r.max.m) set({ y: Math.floor(i / 12), m: i % 12 }); } })),
-        late.length ? h(PS.BillsDay, { title: 'Overdue', tone: 'negative' }, late.map(function (o) { return h(PS.BillRow, rowProps(o, o.pinned ? function () { payPeraSure(o); } : null)); })) : null,
-        dates.length ? dates.map(function (d) { return h(PS.BillsDay, { key: d, title: APP.dayTitle(d) }, month.filter(function (o) { return o.dueISO === d; }).map(function (o) { return h(PS.BillRow, rowProps(o, o.pinned ? function () { payPeraSure(o); } : null)); })); })
-          : late.length ? null : h(PS.BillsDay, { empty: 'Nothing due this month' })),
-        h(PS.Button, { key: 'paid', variant: 'text', block: true, onClick: function () { APP.go('paid-bills'); } }, 'See paid bills')];
-    }
-    return h(PS.Screen, col, h('div', { className: 'app-stack-12' }, repay, pending, summary, toggle, body));
+    var cal = h(PS.BillsOptions, { key: 'cal', items: [{ icon: 'calendar', title: 'View calendar', onClick: function () { APP.go('bills-calendar'); },
+      sub: MONTHS[t.m] + ': ' + PS.money(sum.due) + ' due' + (sum.overdue ? ' · ' + sum.overdue + ' overdue' : '') }] });
+    var loan = next && !repayHere ? h(PS.Card, { key: 'loan' }, h(PS.BillsDay, { title: 'Your PeraSure loan' }, h(PS.BillItem, itemProps(next, function () { payPeraSure(next); })))) : null;
+    var mine = APP.billSeries().filter(function (x) { return x.kind !== 'perasure'; }).map(function (x) { return nextOf(occ, x.id); }).filter(Boolean)
+      .sort(function (a, b) { var la = BD.status(a).key === 'overdue', lb = BD.status(b).key === 'overdue'; return la !== lb ? (la ? -1 : 1) : a.dueISO < b.dueISO ? -1 : 1; });
+    var list = mine.length ? h(PS.Card, { key: 'list' }, h(PS.BillsDay, { title: 'Bills and loan apps' }, mine.map(function (o) { return h(PS.BillItem, itemProps(o)); }))) : null;
+    return h(PS.Screen, col, h('div', { className: 'app-stack-12' }, repay, pending, cal, loan, list,
+      h(PS.Button, { key: 'paid', variant: 'text', block: true, onClick: function () { APP.go('paid-bills'); } }, 'See paid bills'),
+      h(PS.Button, { key: 'add', block: true, onClick: add }, 'Add a bill')));
   };
+
+  /* ---- Monzo's bills calendar: the two cards, the month with each day's logo and total, the picked day's bills underneath ---- */
+  APP.screen('bills-calendar', function BillsCalendarPage() {
+    var S = APP.use(), occ = APP.billOccs(), t = BD.parts(BD.TODAY);
+    var st = R.useState(function () { return { y: mem.y == null ? t.y : mem.y, m: mem.m == null ? t.m : mem.m, sel: mem.sel }; }), v = st[0];
+    function set(patch) { var n = Object.assign({}, v, patch); mem = Object.assign({}, mem, n); st[1](n); }
+    R.useEffect(function () { if (S.billsFocus) { var p = BD.parts(S.billsFocus); set({ sel: S.billsFocus, y: p.y, m: p.m }); APP.set({ billsFocus: null }); } }, [S.billsFocus]);
+    var r = BD.range(occ, BD.TODAY), sum = BD.summary(occ, v.y, v.m);
+    var inMonth = occ.filter(function (o) { var p = BD.parts(o.dueISO); return p.y === v.y && p.m === v.m; });
+    var coming = inMonth.filter(function (o) { return !o.paid && o.dueISO >= BD.TODAY; })[0], n = coming ? BD.days(BD.TODAY, coming.dueISO) : null;
+    var nextTxt = coming ? (n === 0 ? 'Next one today' : n === 1 ? 'Next one tomorrow' : 'Next in ' + n + ' days') : null;
+    var days = {};
+    inMonth.slice().sort(function (a, b) { return (b.kind === 'perasure') - (a.kind === 'perasure'); }).forEach(function (o) {
+      var d = BD.parts(o.dueISO).d, x = days[d] || (days[d] = { platform: o.platform, dot: o.dot, amount: null, count: 0 });
+      x.count++; if (o.amount != null) x.amount = (x.amount || 0) + o.amount;
+    });
+    var day = BD.onDay(occ, v.sel).slice().sort(function (a, b) { return (b.kind === 'perasure') - (a.kind === 'perasure'); });
+    return h(APP.Page, { title: 'Calendar', right: h(PS.Glass, { icon: 'add', iconSize: 18, label: 'Add a bill', onClick: add }) },
+      h('div', { className: 'app-stack-12' },
+        h(PS.BillsStats, { total: sum.due, count: inMonth.length, left: sum.left, next: nextTxt, overdue: sum.overdue }),
+        h(PS.Card, null, h(PS.BillsMonth, { month: { y: v.y, m: v.m }, days: days, selected: v.sel, today: BD.TODAY, min: r.min, max: r.max,
+          onSelect: function (d) { var p = BD.parts(d); set({ sel: d, y: p.y, m: p.m }); }, onMonth: function (mo) { set({ y: mo.y, m: mo.m }); } })),
+        h(PS.BillsSheet, { title: APP.fullDay(v.sel) }, day.map(function (o) { return h(PS.BillItem, itemProps(o, o.pinned ? function () { payPeraSure(o); } : null)); }))));
+  });
 
   /* ---- one bill: what it is, its reminders, Mark as paid (with Undo), Edit (typed-in bills only), Delete ---- */
   var KIND = { card: 'Credit card', loan: 'Loan app', utility: 'Monthly bill' };
@@ -173,12 +188,13 @@
   });
 
   /* ---- Add a bill: upload one (we check it; it can count toward Plus) or type it in (on the calendar at once; it doesn't count) ---- */
-  APP.screen('bill-add', function BillAdd() {
+  APP.screen('bill-add', function BillAdd() {   /* Monzo's "Add a payment": a picture, the line, two ways in */
     return h(APP.Page, { title: '' },
-      h(APP.Head, { title: 'Add a bill', body: 'Upload a statement or a screenshot, or type the details in yourself.' }),
-      h(PS.ChoiceList, { items: [
-        { title: 'Upload a bill', sub: 'A credit card or loan app statement. We check it, usually within 2–12 hours, and it can count toward Plus.', onClick: function () { APP.swap('bill-upload', {}, 1); } },
-        { title: 'Add one by hand', sub: 'It shows on your calendar right away. Bills you type in don’t count toward Plus.', onClick: function () { APP.swap('bill-manual', {}, 1); } }] }));
+      h('div', { className: 'app-stack-24' },
+        h(PS.BillsHero, { title: 'Add a bill', body: 'We’ll add it to your bills calendar so you can see what’s coming up.' }),
+        h(PS.BillsOptions, { items: [
+          { icon: 'upload', title: 'Upload a bill', sub: 'A statement or a screenshot. It can count toward Plus.', onClick: function () { APP.swap('bill-upload', {}, 1); } },
+          { icon: 'edit', title: 'Add one by hand', sub: 'Type in the app, the amount and the due date', onClick: function () { APP.swap('bill-manual', {}, 1); } }] })));
   });
 
   /* ---- a bill typed in by hand (or edited: params.seriesId) ---- */
@@ -196,18 +212,19 @@
       count: kind === 'loan' && !num(f.count) ? 'Choose how many payments' : null, amount: f.amount && !num(f.amount) ? 'Enter an amount in pesos' : null };
     function err(k) { return shown ? errs[k] : null; }
     function leave() { if (dirty) APP.open('bill-leave'); else APP.back(); }
-    function save() {
-      if (Object.keys(errs).some(function (k) { return errs[k]; })) { sh[1](true); APP.say('Check the highlighted fields.'); return; }
+    function check() { if (Object.keys(errs).some(function (k) { return errs[k]; })) { sh[1](true); APP.say('Check the highlighted fields.'); return false; } return true; }
+    function next() { if (!check()) return; if (kind === 'utility' && !editing) APP.go('bill-repeat', { done: save }); else save(false); }   /* Monzo: how often, for a monthly bill */
+    function save(once) {
       var due = BD.iso(f.due.y, f.due.m, f.due.d), taken = APP.billSeries().filter(function (x) { return !editing || x.id !== editing.id; }).map(function (x) { return x.dot; });
-      var se = BD.expand({ platform: f.platform.trim(), kind: kind, amount: num(f.amount), minimum: kind === 'card' ? num(f.minimum) : null, dueISO: due, count: kind === 'loan' ? num(f.count) : null }, taken, editing);
+      var se = BD.expand({ platform: f.platform.trim(), kind: kind, amount: num(f.amount), minimum: kind === 'card' ? num(f.minimum) : null, dueISO: due, count: kind === 'loan' ? num(f.count) : null, once: !!once }, taken, editing);
       var added = (S.added || []).filter(function (x) { return !editing || x.id !== editing.id; }).concat([se]), removed = S.removed || [];   /* an edit keeps the id: it replaces the bill (a sample one too) */
       var r = Object.assign({}, S.reminders); r[se.id] = rem;
-      APP.set({ added: added, removed: removed, reminders: r, billsFocus: due, tab: 'bills' });
-      APP.back();
+      APP.set({ added: added, removed: removed, reminders: r, billsFocus: due });
+      APP.home('bills', 1); APP.go('bills-calendar');   /* Monzo: back on the calendar, on the new bill's day */
       var n = se.periods.length;
       APP.say(editing ? 'Changes saved' : n + (n === 1 ? ' payment' : ' payments') + ' added');
     }
-    return h(APP.Page, { title: '', onBack: leave, bottom: h(PS.BottomBar, null, h(PS.Button, { block: true, onClick: save }, editing ? 'Save changes' : 'Add to calendar')) },
+    return h(APP.Page, { title: '', onBack: leave, bottom: h(PS.BottomBar, null, h(PS.Button, { block: true, onClick: next }, editing ? 'Save changes' : kind === 'utility' ? 'Continue' : 'Add to calendar')) },
       h(APP.Head, { title: editing ? 'Edit bill' : 'Add a bill by hand', body: 'It shows on your calendar right away. Only bills you upload count toward Plus.' }),
       h('div', { className: 'app-stack-16' },
         h(PS.FormField, { label: 'App, card or company', value: f.platform, placeholder: 'e.g. Atome, BPI Visa, Meralco', onChange: function (x) { set('platform', x); }, error: err('platform') }),
@@ -220,6 +237,13 @@
         kind === 'loan' ? h(PS.FormField, { label: 'Number of payments', value: f.count, placeholder: 'Choose', error: err('count'), menu: { options: COUNTS, onPick: function (o) { set('count', o); } } }) : null,
         h(PS.Card, null, h(PS.BillsDay, { title: 'Reminders' },
           ['d3', 'd1', 'd0'].map(function (k, i) { return h(PS.Switch, { key: k, on: rem[k], label: ['3 days before', '1 day before', 'On the day'][i], onChange: function (on) { var r = Object.assign({}, rem); r[k] = on; rs[1](r); } }); })))));
+  });
+  /* ---- Monzo's "How often does this payment repeat?": a monthly bill, every month (the next 3) or just once ---- */
+  APP.screen('bill-repeat', function BillRepeat(p) {
+    var c = R.useState(-1), pick = c[0];
+    return h(APP.Page, { title: '', bottom: h(PS.BottomBar, null, h(PS.Button, { block: true, disabled: pick < 0, onClick: function () { p.params.done(pick === 1); } }, 'Add to calendar')) },
+      h(APP.Head, { title: 'How often does this bill repeat?' }),
+      h(PS.ReasonList, { plain: true, items: ['Every month', 'Just once'], value: pick, onChange: c[1] }));
   });
   APP.sheet('bill-leave', { kind: 'card', label: 'Leave without saving?', className: 'ps-confirm', render: function () {
     return h(PS.Confirm, { title: 'Leave without saving?', body: 'What you’ve typed here won’t be kept.', cancel: 'Keep editing', ok: 'Leave', onClose: APP.close, onOk: function () { APP.close(); APP.back(); } });
@@ -319,7 +343,7 @@
     paid.forEach(function (o) { var k = o.dueISO.slice(0, 7); if (months.indexOf(k) < 0) months.push(k); });
     return h(APP.Page, { title: 'Paid bills' }, months.length ? h('div', { className: 'app-stack-12' }, months.map(function (k) {
       var p = BD.parts(k + '-01');
-      return h(PS.Card, { key: k }, h(PS.BillsDay, { title: MONTHS[p.m] + ' ' + p.y }, paid.filter(function (o) { return o.dueISO.slice(0, 7) === k; }).map(function (o) { return h(PS.BillRow, rowProps(o)); })));
+      return h(PS.Card, { key: k }, h(PS.BillsDay, { title: MONTHS[p.m] + ' ' + p.y }, paid.filter(function (o) { return o.dueISO.slice(0, 7) === k; }).map(function (o) { return h(PS.BillItem, itemProps(o)); })));
     })) : h(PS.EmptyState, { page: true, title: 'No paid bills yet', body: 'Bills you mark as paid show up here.' }));
   });
 

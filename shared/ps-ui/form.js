@@ -390,12 +390,12 @@
         h(PS.Swap, { k: p.left > 0 ? 'w' : 'g' }, h('span', null, p.left > 0 ? 'Resend code after ' + p.left + 's' : 'Resend code')))));
   };
   /* ReasonList: a card of reasons with a radio each, then a box for more, 200 characters (delete the account, cancel a loan)
-     items · value (index, -1: none yet) · onChange(index) · text · onText */
+     items · value (index, -1: none yet) · onChange(index) · text · onText · plain (no box for more: a plain choice, Bills' how-often step) */
   PS.ReasonList = function ReasonList(p) {
     return h(PS.Card, { className: 'ps-reasons' }, p.items.map(function (w, i) {
       return h(R.Fragment, { key: i }, i ? h(PS.Divider) : null, h('button', { type: 'button', role: 'radio', 'aria-checked': p.value === i, className: 'ps-reason ps-t-title-14', onClick: function () { p.onChange(i); } },
         h('span', null, w), h('span', { className: PS.cx('ps-radio', p.value === i && 'is-on') })));
-    }), h('div', { className: 'ps-reasons__more' }, h('textarea', { value: p.text, maxLength: 200, placeholder: 'Tell us more… (Optional)', 'aria-label': 'Tell us more', onChange: function (e) { p.onText(e.target.value); } }),
+    }), p.plain ? null : h('div', { className: 'ps-reasons__more' }, h('textarea', { value: p.text, maxLength: 200, placeholder: 'Tell us more… (Optional)', 'aria-label': 'Tell us more', onChange: function (e) { p.onText(e.target.value); } }),
       h('span', { className: 'ps-t-caption-xs ps-c-placeholder' }, (p.text || '').length + '/200 characters')));
   };
 })();

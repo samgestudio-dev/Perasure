@@ -129,3 +129,9 @@ test('editing a bill keeps its id, dot and paid payments (review I5)', () => {
   assert.deepEqual(plain(se.periods.map(p => p.paid)), [true, true, false, false, false, false]);
   assert.equal(se.periods[2].amount, 1600);
 });
+
+test('a bill that repeats "Just once" has one payment; "Every month" keeps three (Monzo how-often step)', () => {
+  const { BD } = load(files, { loan: 'active' });
+  assert.equal(BD.expand({ platform: 'Globe', kind: 'utility', amount: 999, dueISO: '2026-11-30', once: true }).periods.length, 1);
+  assert.deepEqual(plain(BD.expand({ platform: 'Globe', kind: 'utility', amount: 999, dueISO: '2026-11-30' }).periods.map(p => p.dueISO)), ['2026-11-30', '2026-12-30', '2027-01-30']);
+});
