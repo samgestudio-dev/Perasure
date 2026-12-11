@@ -32,11 +32,11 @@ window.BD = (function () {
   function sample() {
     var meralco = [0, 1, 2].map(function (i) { return { n: i + 1, of: null, dueISO: addMonths('2026-11-20', i), amount: 2450, minimum: null, paid: false }; });
     return [
-      { id: 'bpi', platform: 'BPI Visa', kind: 'card', source: 'upload', dot: 1, periods: [
+      { id: 'bpi', platform: 'BPI', kind: 'card', source: 'upload', dot: 1, periods: [
         { n: 1, of: null, dueISO: '2026-10-25', amount: 6900, minimum: 700, paid: 'full' },
         { n: 2, of: null, dueISO: '2026-11-25', amount: 8200, minimum: 850, paid: false }] },
-      { id: 'gloan', platform: 'GLoan', kind: 'loan', source: 'upload', dot: 2, periods: monthly('2026-08-08', 6, 2100, 3) },
-      { id: 'spay', platform: 'SPayLater', kind: 'loan', source: 'upload', dot: 3, periods: monthly('2026-10-15', 4, 1240, 1) },
+      { id: 'gloan', platform: 'GCash', kind: 'loan', source: 'upload', dot: 2, periods: monthly('2026-08-08', 6, 2100, 3) },
+      { id: 'spay', platform: 'Shopee', kind: 'loan', source: 'upload', dot: 3, periods: monthly('2026-10-15', 4, 1240, 1) },
       { id: 'meralco', platform: 'Meralco', kind: 'utility', source: 'manual', dot: 4, periods: meralco }
     ];
   }

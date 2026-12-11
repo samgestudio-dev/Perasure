@@ -158,9 +158,9 @@ The Bills tab's sample (Tune → Bills: Sample). Today is Nov 12, 2026; the Pera
 
 | Bill | Kind · how it got here | Payments | Dot |
 |---|---|---|---|
-| BPI Visa | credit card · uploaded | Oct 25 ₱6,900 (min ₱700, paid) · Nov 25 ₱8,200 (min ₱850) | 1 (blue) |
-| GLoan | loan app · uploaded | ₱2,100 on the 8th, Aug 2026 – Jan 2027; 1–3 paid, Nov 8 overdue | 2 (orange) |
-| SPayLater | loan app · uploaded | ₱1,240 on the 15th, Oct 2026 – Jan 2027; the first paid | 3 (green) |
+| BPI | credit card · uploaded | Oct 25 ₱6,900 (min ₱700, paid) · Nov 25 ₱8,200 (min ₱850) | 1 (blue) |
+| GCash | loan app · uploaded | ₱2,100 on the 8th, Aug 2026 – Jan 2027; 1–3 paid, Nov 8 overdue | 2 (orange) |
+| Shopee | loan app · uploaded | ₱1,240 on the 15th, Oct 2026 – Jan 2027; the first paid | 3 (green) |
 | Meralco | utility · typed in | ₱2,450 on the 20th, Nov 2026 – Jan 2027 | 4 (grey) |
 
 A bill typed in gets the next free dot (5 is light blue). An amount left empty is unknown ("Amount not set"), never ₱0, and is left out of the totals.

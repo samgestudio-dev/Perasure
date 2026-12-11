@@ -363,7 +363,7 @@
     return h(APP.Page, { title: '', onBack: leave, bottom: h(PS.BottomBar, null, h(PS.Button, { block: true, onClick: next }, editing ? 'Save changes' : kind === 'utility' ? 'Continue' : 'Add to calendar')) },
       h(APP.Head, { title: editing ? 'Edit bill' : 'Add a bill by hand', body: 'It shows on your calendar right away. Only bills you upload count toward Plus.' }),
       h('div', { className: 'app-stack-16' },
-        h(PS.FormField, { label: 'App, card or company', value: f.platform, placeholder: 'e.g. Atome, BPI Visa, Meralco', onChange: function (x) { set('platform', x); }, error: err('platform') }),
+        h(PS.FormField, { label: 'App, card or company', value: f.platform, placeholder: 'e.g. Atome, BPI, Meralco', onChange: function (x) { set('platform', x); }, error: err('platform') }),
         h(PS.FormField, { label: 'Type', value: f.type, placeholder: 'Choose a type', error: err('type'), menu: { options: TYPES, onPick: function (o) { set('type', o); } } }),
         h(PS.FormField, { label: kind === 'card' ? 'Statement balance' : kind === 'loan' ? 'Amount per payment' : 'Amount', value: f.amount, placeholder: '₱0.00 (leave empty if you don’t know)', inputMode: 'decimal',
           onChange: function (x) { set('amount', x.replace(/[^0-9.]/g, '')); }, error: err('amount') }),

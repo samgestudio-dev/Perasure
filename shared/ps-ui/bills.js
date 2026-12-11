@@ -176,8 +176,8 @@
   var MWEEK = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];   /* Monzo: the week starts on Monday, three capitals */
   function initial(s) { return String(s || '?').trim().charAt(0).toUpperCase(); }
 
-  /* BillLogo: a platform's square tile, as Monzo shows each app's logo. A known Philippine lender, wallet or bank (BILL_LOGOS: GCash's GLoan,
-     GGives and GCredit, Shopee's SPayLater, Maya, GrabPay, the big banks' cards, Meralco) shows its real logo on white; PeraSure its mark on navy;
+  /* BillLogo: a platform's square tile, as Monzo shows each app's logo. A known Philippine lender, wallet or bank (BILL_LOGOS: GCash, Shopee,
+     Maya, GrabPay, the big banks, Meralco, the top loan apps — every platform is named by its app, owner 2026-12-11) shows its real logo on white; PeraSure its mark on navy;
      anything else (a bill typed in) its colour (1…5) and first letter. platform · dot · size sm (a calendar day) | md (a row) */
   var BILL_LOGOS = [[/perasure/i, 'perasure-mark.svg'], [/gcash|gloan|ggives|gcredit/i, 'pay-gcash.png'], [/shopee|spaylater|spay\b/i, 'pay-shopeepay.png'],
     [/maya/i, 'pay-maya.png'], [/grab/i, 'pay-grabpay.png'], [/gotyme/i, 'pay-gotyme.png'], [/coins/i, 'pay-coins.png'], [/\bbpi\b/i, 'pay-bpi.png'],

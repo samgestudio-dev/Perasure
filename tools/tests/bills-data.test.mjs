@@ -4,7 +4,7 @@ import { load } from './load.mjs';
 const plain = (x) => JSON.parse(JSON.stringify(x));
 const files = ['prototypes/app/coupons-data.js', 'prototypes/app/bills-data.js'];
 
-test('sample occurrences are sorted and GLoan period 4 is 4 days overdue', () => {
+test('sample occurrences are sorted and GCash period 4 is 4 days overdue', () => {
   const { BD } = load(files, { loan: 'active' });
   const occ = BD.occurrences(BD.sample());
   assert.deepEqual(plain(occ.map(o => o.dueISO)), plain(occ.map(o => o.dueISO)).sort());
@@ -53,7 +53,7 @@ test('marks: one dot per platform, max 3, PeraSure first', () => {
 test('byPlatform sorts November totals by amount', () => {
   const { BD } = load(files, { loan: 'none' });
   const rows = plain(BD.byPlatform(BD.occurrences(BD.sample()), 2026, 10));
-  assert.deepEqual(rows.map(r => [r.platform, r.due]), [['BPI Visa', 8200], ['Meralco', 2450], ['GLoan', 2100], ['SPayLater', 1240]]);
+  assert.deepEqual(rows.map(r => [r.platform, r.due]), [['BPI', 8200], ['Meralco', 2450], ['GCash', 2100], ['Shopee', 1240]]);
 });
 
 test('range spans Aug 2026 to Jan 2027', () => {
@@ -147,9 +147,9 @@ test('trend: what is left to repay each day of the month — actual to today, th
   assert.equal(tr.days[11].iso, BD.TODAY);
   assert.equal(tr.days[11].est, false);
   assert.equal(tr.days[12].est, true);
-  assert.equal(tr.days[14].left, sum.due - 1240);   // SPayLater on the 15th, expected paid on its day
+  assert.equal(tr.days[14].left, sum.due - 1240);   // Shopee on the 15th, expected paid on its day
   const gloan = occ.find(o => o.id === 'gloan-4');
-  assert.equal(tr.days[29].left, gloan.amount);   // the overdue GLoan payment isn't expected to go away by itself
+  assert.equal(tr.days[29].left, gloan.amount);   // the overdue GCash payment isn't expected to go away by itself
   assert.equal(tr.overdue.count, 1);
   assert.equal(tr.overdue.amount, gloan.amount);
   assert.equal(tr.paid + tr.coming + tr.overdue.amount, tr.due);
