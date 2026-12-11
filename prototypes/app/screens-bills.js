@@ -25,8 +25,8 @@
   var DAYSFULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   function ord(d) { var x = ['th', 'st', 'nd', 'rd'], v = d % 100; return d + (x[(v - 20) % 10] || x[v] || x[0]); }
   function subOf(o) { var p = BD.parts(o.dueISO); return o.of ? o.n + ' of ' + o.of + ' · ' + MON[p.m] + ' ' + p.d : 'Monthly on the ' + ord(p.d); }
-  function itemProps(o, onPay) {
-    return { key: o.id, platform: o.platform, dot: o.dot, sub: subOf(o), amount: o.amount, minimum: o.kind === 'card' ? o.minimum : null, status: BD.status(o), onPay: onPay,
+  function itemProps(o) {   /* every row, the PeraSure loan too, opens its page with a chevron; no Pay in the list (owner, 2026-12-11) */
+    return { key: o.id, platform: o.platform, dot: o.dot, sub: subOf(o), amount: o.amount, minimum: o.kind === 'card' ? o.minimum : null, status: BD.status(o),
       onClick: function () { APP.go('bill-detail', { occId: o.id }); } };   /* Monzo: a bill opens its own page */
   }
   function nextOf(occ, sid) {
@@ -93,7 +93,7 @@
       onClick: function () { if (APP.screens['bills-review']) APP.go('bills-review'); else soon('The review list'); } }) : null;
     var cal = h(PS.BillsNudge, { key: 'cal', icon: 'calendar', title: 'View calendar', onClick: function () { APP.go('bills-calendar'); },   /* Home's Bills card */
       sub: MONTHS[t.m] + ': ' + PS.money(sum.due) + ' due' + (sum.overdue ? ' · ' + sum.overdue + ' overdue' : '') });
-    var loan = next && !repayHere ? group('loan', 'Your PeraSure loan', [h(PS.BillItem, itemProps(next, function () { payPeraSure(next); }))]) : null;
+    var loan = next && !repayHere ? group('loan', 'Your PeraSure loan', [h(PS.BillItem, itemProps(next))]) : null;
     var mine = APP.billSeries().filter(function (x) { return x.kind !== 'perasure'; }).map(function (x) { return nextOf(occ, x.id); }).filter(Boolean)
       .sort(function (a, b) { var la = BD.status(a).key === 'overdue', lb = BD.status(b).key === 'overdue'; return la !== lb ? (la ? -1 : 1) : a.dueISO < b.dueISO ? -1 : 1; });
     var list = mine.length ? group('list', 'Bills and loan apps', mine.map(function (o) { return h(PS.BillItem, itemProps(o)); })) : null;
@@ -132,9 +132,9 @@
     R.useEffect(function () { os[1](false); }, [v.sel]);   /* another day: the sheet docks again */
     var groups = {}, more = [];   /* open, the sheet lists the month's other days too */
     inMonth.forEach(function (o) { if (o.dueISO !== shown) (groups[o.dueISO] = groups[o.dueISO] || []).push(o); });
-    Object.keys(groups).sort().forEach(function (d) { more.push({ title: APP.fullDay(d), items: groups[d].map(function (o) { return h(PS.BillItem, itemProps(o, o.pinned ? function () { payPeraSure(o); } : null)); }) }); });
+    Object.keys(groups).sort().forEach(function (d) { more.push({ title: APP.fullDay(d), items: groups[d].map(function (o) { return h(PS.BillItem, itemProps(o)); }) }); });
     var sheet = h(PS.BillsSheet, { title: APP.fullDay(shown), more: more, open: os[0], onOpen: os[1], onPeek: function (x) { if (Math.abs(x - pk[0]) > 1) pk[1](x); } },
-      day.map(function (o) { return h(PS.BillItem, itemProps(o, o.pinned ? function () { payPeraSure(o); } : null)); }));
+      day.map(function (o) { return h(PS.BillItem, itemProps(o)); }));
     return h(APP.Page, { title: 'Calendar', colBottom: Math.round(pk[0]) + 24, overlay: sheet, right: h(PS.Glass, { icon: 'add', iconSize: 18, label: 'Add a bill', onClick: add }) },
       h('div', { className: 'app-stack-12' },
         h(PS.BillsStats, { total: sum.due, count: inMonth.length, left: sum.left, next: nextTxt, overdue: sum.overdue }),
@@ -166,8 +166,9 @@
     var sub = (own ? 'PeraSure loan' : KIND[o.kind] || 'Bill') + (o.of ? ' · ' + o.n + ' of ' + o.of : '');
     /* the action is a button under the header (not a row with a chevron: that reads as a link to another page) */
     var act;
-    if (paid) act = h(PS.Button, { block: true, variant: 'neutral', onClick: function () { setPaid(o.id, undefined); APP.say('Marked as not paid'); } }, 'Mark as not paid');
-    else if (own) act = h(PS.Button, { block: true, onClick: function () { payPeraSure(o); } }, 'Pay ' + PS.money(o.amount));
+    /* the PeraSure loan is paid in Payment: no button under the header, Repay at the bottom of the page (owner, 2026-12-11) */
+    if (own) act = null;
+    else if (paid) act = h(PS.Button, { block: true, variant: 'neutral', onClick: function () { setPaid(o.id, undefined); APP.say('Marked as not paid'); } }, 'Mark as not paid');
     else if (card && choose) {
       var amt = choose === 'full' ? o.amount : choose === 'min' ? o.minimum : +other, ok = amt > 0;
       act = h(PS.Section, { label: 'How much did you pay?' }, h('div', { className: 'app-stack-12' },
@@ -180,7 +181,8 @@
     var rows = function (list) { return h(PS.Card, { className: 'ps-details' }, h(PS.Rows, { rows: list })); };
     var sw = function (k, label) { return { node: h(PS.Switch, { row: true, on: rem[k], onChange: remSet(k), label: label }) }; };
     var many = function (n) { return n + (n === 1 ? ' payment' : ' payments'); };
-    return h(APP.Page, { title: DAYSFULL[new Date(Date.UTC(d.y, d.m, d.d)).getUTCDay()] + ' ' + d.d + ' ' + MONTHS[d.m].slice(0, 3), tint: true },
+    return h(APP.Page, { title: DAYSFULL[new Date(Date.UTC(d.y, d.m, d.d)).getUTCDay()] + ' ' + d.d + ' ' + MONTHS[d.m].slice(0, 3), tint: true,
+      bottom: own && !paid ? h(PS.BottomBar, null, h(PS.Button, { block: true, onClick: function () { payPeraSure(o); } }, 'Repay')) : null },
       h('div', { className: 'app-stack-20' },
         h(PS.BillHead, { platform: o.platform, dot: o.dot, sub: sub, amount: o.amount, status: status, note: card && o.minimum != null ? 'The minimum payment is ' + PS.money(o.minimum) + '.' : null }),
         act,
