@@ -98,6 +98,24 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   sets only its path in its own `flow.js` (wrapping `APP.go` / `swap` / `set`) — e.g. `prototypes/first-application/`. The names it relies on are
   listed at the top of its `flow.js`; when you rename an app screen, a user state or a form key, update those demos in the same commit.
 
+### Bills, the product choice and Plus (spec `docs/superpowers/specs/2026-12-11-bills-planner-design.md`)
+
+- **Three products, picked once after sign-up** (`S.mode`; Tune → Product): **Express** (borrow now, tabs Home · Payment · Bills ·
+  Account), **Plus** (Express plus bills we check by hand, usually within 2–12 hours; the "Plus" mark once approved), **Bills only**
+  (the bill tool, no loan: Home · Bills · Account). Express moves up by uploading a bill (Account, credit limit page, Home); Bills only by
+  applying for a loan (the application ends with the Plus upload). Tune "Not chosen yet" shows the choice page after the code and permissions.
+- **Defaults change nothing that was there before:** Tune's defaults are Express, no Plus check, sample bills and navigation A, so every
+  older page and demo (first-application included) looks and behaves as before; the Bills tab is the only addition.
+- **Bills' numbers** come from `bills-data.js` (`BD`): the sample bills (README → "One set of numbers") plus the PeraSure loan's own payments
+  from `coupons-data.js`. An unknown amount is never 0. Paid payments keep their calendar dot.
+- **The calendar follows Apple Calendar** (owner, over UI UX Pro Max): month grid, Today and ‹ ›, sideways swipe, up to 3 dots under a day,
+  the selected day on a circle; the day's bills under it. List view: overdue first, then the month's dates.
+- **Pay from Bills ticks in order:** Pay on a PeraSure payment ticks it and every unpaid one before it (`BD.ticksFor` → `S.payTicks`), each
+  with the coupon that takes off the most, then opens Payment (version A) or the repay list at the top of Bills (version B, `APP.RepayList`).
+  Opening the Payment tab yourself keeps its usual default ticks.
+- Components: `shared/ps-ui/bills.js` (`BillsCalendar`, `BillRow`, `BillsSummary`, `BillsDay`, `BillsPromo`, `BillsNudge`, `ReviewSteps`,
+  `PlusBadge`, `ProductChoice`, `BillDot`) and `PS.Switch` (form.js); screens in `screens-bills.js`.
+
 ## Withdraw: the two credit states of the Credit limit intro
 
 The Withdraw demo can open with the Credit limit increase animation. Every number in it, and on the home card it lands on,

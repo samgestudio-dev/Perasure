@@ -27,7 +27,12 @@ window.DM_PAGES = (function () {
         { name: '申请未通过', en: 'Not approved', q: 'user=declined' },
         { name: '额度已过期', en: 'Limit expired', q: 'user=expired' },
         { name: '额度冻结', en: 'Credit on hold', q: 'user=hold' },
-        { name: '额度提升动画', en: 'Credit limit increase', q: A + '&intro=1' }] }] },
+        { name: '额度提升动画', en: 'Credit limit increase', q: A + '&intro=1' },
+        { name: 'Express · 账单卡', en: 'Express · Bills card', q: A + '&mode=express' },
+        { name: 'Plus · 本周到期', en: 'Plus · due this week', q: A + '&mode=plus&plus=approved' },
+        { name: 'Plus · 账单审核中', en: 'Plus · bills in review', q: 'user=review&mode=plus&plus=review' },
+        { name: 'Plus · 账单被退回', en: 'Plus · bills sent back', q: 'user=review&mode=plus&plus=rejected' },
+        { name: '只管账单', en: 'Bills only', q: 'user=new&mode=bills' }] }] },
     { id: 'loan', name: '借款', en: 'Borrow', pages: [
       { id: 'withdraw', name: '借款金额（Withdraw）', en: 'Amount (Withdraw)', q: A + '&loan=none', tab: 'home', js: 'APP.borrow()', host: true, note: '这一段运行的是 Withdraw demo 自己的代码（prototypes/withdraw-fund-flow/withdraw.js）', noteEn: 'This part runs the Withdraw demo’s own code (prototypes/withdraw-fund-flow/withdraw.js)' },
       { id: 'amount', name: '输入金额（备用页）', en: 'Amount (fallback)', q: A, page: 'amount', note: 'Withdraw 加载失败时才出现', noteEn: 'Shows only when the Withdraw demo can’t load' },
@@ -74,7 +79,7 @@ window.DM_PAGES = (function () {
       { id: 'date', name: '选择日期', en: 'Select date', kind: 'sheet', q: 'user=new', page: 'kyc-check', js: sheet('date', '{ value: { y: 1995, m: 0, d: 1 }, min: { y: 1940, m: 0, d: 1 }, max: { y: 2008, m: 10, d: 12 } }') },
       { id: 'city', name: '选择城市', en: 'Select city', kind: 'sheet', q: 'user=new', page: 'kyc-check', js: sheet('city', '{}') }] },
     { id: 'account', name: '账户', en: 'Account', pages: [
-      { id: 'account', name: '我的', en: 'Account', q: A, tab: 'account', states: [{ name: '已登录', en: 'Logged in', q: A }, { name: '未登录', en: 'Logged out', q: 'user=guest' }] },
+      { id: 'account', name: '我的', en: 'Account', q: A, tab: 'account', states: [{ name: '已登录', en: 'Logged in', q: A }, { name: '未登录', en: 'Logged out', q: 'user=guest' }, { name: 'Plus', en: 'Plus', q: A + '&mode=plus&plus=approved' }, { name: '只管账单', en: 'Bills only', q: 'user=new&mode=bills' }] },
       { id: 'hub', name: '额度中心', en: 'Credit limit hub', q: A, page: 'hub' },
       { id: 'credit', name: '额度记录', en: 'Credit history', q: A, page: 'credit' },
       { id: 'inbox', name: '消息中心', en: 'Inbox', q: A, page: 'inbox', states: [{ name: '有未读', en: 'Unread', q: A + '&inbox=unread' }, { name: '全部已读', en: 'All read', q: A + '&inbox=read' }, { name: '没有消息', en: 'Empty', q: A + '&inbox=empty' }] },
@@ -101,6 +106,28 @@ window.DM_PAGES = (function () {
       { id: 'phone-new', name: '更换手机号 · 新号码', en: 'Change number · new', q: A, page: 'phone-new' },
       { id: 'phone-selfie', name: '更换手机号 · 自拍', en: 'Change number · selfie', q: A, page: 'phone-selfie' },
       { id: 'face', name: '人脸确认', en: 'Confirm your identity', q: A, js: "APP.go('face', { phone: '9171234567' })" }] },
+    { id: 'bills', name: '账单', en: 'Bills', pages: [
+      { id: 'choose', name: '选择产品（注册后）', en: 'Choose a product (after sign-up)', q: 'user=new&mode=choose', page: 'choose', note: '只出现一次：验证码和权限之后', noteEn: 'Shows once, after the code and permissions' },
+      { id: 'bills', name: '账单', en: 'Bills', q: A, tab: 'bills', states: [
+        { name: '日历（样例账单）', en: 'Calendar (sample bills)', q: A },
+        { name: '列表', en: 'List', q: A, js: "(function t() { var b = [].slice.call(document.querySelectorAll('[role=tab], button')).filter(function (x) { return x.textContent === 'List'; })[0]; if (b) b.click(); else setTimeout(t, 50); })()" },
+        { name: '审核中', en: 'Bills in review', q: A + '&bills=review' },
+        { name: '介绍页（还没有账单）', en: 'Promo (no bills yet)', q: A + '&bills=none' },
+        { name: '只管账单 · 空', en: 'Bills only · empty', q: 'user=new&mode=bills&bills=none' },
+        { name: '版本 B · 在账单里还款', en: 'Version B · repay in Bills', q: A + '&nav=b&repayCoupons=3' }] },
+      { id: 'bill', name: '账单详情', en: 'Bill detail', kind: 'sheet', q: A, tab: 'bills', js: sheet('bill', "{ occId: 'bpi-2' }"), states: [
+        { name: '信用卡（全额 / 最低）', en: 'Credit card (full / minimum)', q: A, js: sheet('bill', "{ occId: 'bpi-2' }") },
+        { name: '手填的账单', en: 'Added by hand', q: A, js: sheet('bill', "{ occId: 'meralco-1' }") }] },
+      { id: 'bill-delete', name: '删除账单', en: 'Delete a bill', kind: 'sheet', q: A, tab: 'bills', js: sheet('bill-delete', "{ seriesId: 'bpi' }") },
+      { id: 'bills-month', name: '本月按平台', en: 'This month by platform', kind: 'sheet', q: A, tab: 'bills', js: sheet('bills-month', '{ y: 2026, m: 10 }') },
+      { id: 'bill-add', name: '添加账单', en: 'Add a bill', q: A, page: 'bill-add' },
+      { id: 'bill-manual', name: '手动添加账单', en: 'Add a bill by hand', q: A, page: 'bill-manual' },
+      { id: 'bill-upload', name: '上传账单', en: 'Upload a bill', q: A, page: 'bill-upload' },
+      { id: 'bill-sent', name: '账单已提交', en: 'Bill sent', q: A, page: 'bill-sent' },
+      { id: 'bills-review', name: '审核中的账单', en: 'Bills in review', q: A + '&bills=review', page: 'bills-review' },
+      { id: 'paid-bills', name: '已付账单', en: 'Paid bills', q: A, page: 'paid-bills' },
+      { id: 'documents', name: '文件', en: 'Documents', q: A, page: 'documents' },
+      { id: 'plus-upload', name: 'Plus：上传账单', en: 'Plus: add your bills', q: A, page: 'plus-upload' }] },
     { id: 'other', name: '其他', en: 'Other', pages: [
       { id: 'missing', name: '未上线页面', en: 'Not built yet', q: A, page: 'missing' }] }];
   var BY = {};

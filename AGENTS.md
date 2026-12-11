@@ -87,6 +87,7 @@ stay in this file.
 | What changed in the tokens | `tokens/CHANGELOG.md`, `tokens/MIGRATION-2026.11.21.md` (+ `.csv`) | Old → new CSS names |
 | Old (blue) token names | `tokens/legacy/2026.11.17.css` (the blue version just before the rebrand) | Load after `tokens/tokens.css`. `2026.11.12.css` holds only names retired on 2026-11-17 (older) |
 | Developer hand-off for production (`phi_h5_025`) | `rebrand/handoff/ai/README.md` **+** `rebrand/handoff/updates/` | The package: edit list, token mapping, motion (`07-motion/`), native screens (`08-native/`), `OPEN-QUESTIONS.md`. `updates/`: changes made after it was delivered, applied on top — read both |
+| The Bills tab, the product choice (Express / Plus / Bills only) | `prototypes/app/screens-bills.js`, `bills-data.js` (`BD`), `shared/ps-ui/bills.js` | Spec `docs/superpowers/specs/2026-12-11-bills-planner-design.md`; rules: [docs/agents/app.md](docs/agents/app.md) |
 | Loan amounts, credit and dates the app shows | `prototypes/app/coupons-data.js` (`NUM`) | Table: `prototypes/app/README.md` → "One set of numbers"; rules: [docs/agents/app.md](docs/agents/app.md) |
 | Animations (Lottie / GSAP) | `animations/<slug>/` | Registry: `animations/animations.js`. Player: `animations/player.html?a=<slug>` |
 | Fonts | `assets/fonts/` (loaded by `fonts-2026.11.17.css`) | Rebrand: Hanken Grotesk for everything. Reddit Sans, Inter and Satoshi files remain for older pages |

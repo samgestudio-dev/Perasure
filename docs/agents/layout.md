@@ -15,7 +15,8 @@ shared/ps-ui/              PeraSure UI components (React, configurable): ps-ui.c
                            + feedback.js (loaders, status, result), form.js (fields, OTP, keypad), status.js (home states), pay.js (repayments),
                            list.js (links, facts, activity, inbox, history, hub), fx.js (Order submit, OTP sheet, Credit limit intro),
                            apply.js (page head, cameras, selfie, ID sides and result, documents, search sheets, address picker, estimate, help articles),
-                           withdraw-host.js (runs the Withdraw demo's loan screen from the demo's own code)
+                           withdraw-host.js (runs the Withdraw demo's loan screen from the demo's own code),
+                           bills.js (the Bills tab: calendar, bill rows, promo, review steps, Plus mark, the product choice)
 shared/gallery.js, gallery-app.js  every shared component's states (one entry each: name, desc, props, states) — shown in Dev Mode
 shared/stage.html          draws one state of one entry (?entry=&state=): Dev Mode's canvas for a component
 shared/gallery.html        only forwards old links to Dev Mode → Components

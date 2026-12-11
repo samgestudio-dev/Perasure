@@ -14,7 +14,9 @@ The whole app in one prototype. Figma: file `barda5NcnFzxG7CHtISKsW`, page `38:1
 | `data.js`, `coupons-data.js` | sample data; coupon rules and loan pricing (the coupon system's model) |
 | `repay-coupons-data.js` | repayment coupons (`RC`): which coupon fits which payment and why not, what it takes off, the best allocation, the default ticked payments, totals (spec `docs/superpowers/specs/2026-12-09-repayment-coupon-design.md`; tests `tools/tests/repay-coupons.test.mjs`) |
 | `screens-auth.js` | opening, log in, sending code, verification code, permissions |
-| `screens-home.js` | the tab pages; Home in every account state |
+| `bills-data.js` | the bill tool's data (`BD`): sample bills from other apps, the PeraSure loan as bills, payments by day and month, the calendar's dots, totals, status, which payments Pay from Bills ticks, the tabs of each product, a bill typed in → its payments (spec `docs/superpowers/specs/2026-12-11-bills-planner-design.md`; tests `tools/tests/bills-data.test.mjs`) |
+| `screens-home.js` | the tab pages; Home in every account state and product (Express, Plus, Bills only) |
+| `screens-bills.js` | the Bills tab (calendar and list, promo, empty, in review, version B's repay list), bill detail and mark as paid, delete, add a bill (by hand / upload), bills in review, paid bills, documents, the product choice after sign-up, the Plus upload |
 | `screens-loan.js` | amount keypad, loan detail with coupons, coupon sheets, withdrawal method, bank search, coupon centre, loan application status |
 | `screens-pay.js` | Payment tab, payment detail, anti-scam cards, how to pay, the pay page (app / number / QR) |
 | `screens-account.js` | Account tab, log out, credit limit hub and history, contact us, about, SEC / BIR, manage and delete account, inbox, loan history, cancel a loan, rating |
@@ -28,7 +30,7 @@ The whole app in one prototype. Figma: file `barda5NcnFzxG7CHtISKsW`, page `38:1
 Account (credit ready, logged out, new, in review, documents needed, not approved, expired, on hold) · Loan (none, in review,
 repaying, overdue, overdue with penalty, transfer failed) · Coupons (three, one, none) · **Repayment coupons** (three, one, six, none, none usable) · **Repayment coupon UI** (a line on each payment · one line in the dock) · Credit limit increase when the app opens · Network (normal, slow,
 fails once) · Verification code (correct, wrong first, SMS fails first) · ID check · Selfie check · Inbox · Ask for a rating ·
-Progressive blur (off by default, owner) · **Screen fit** (capped zoom 1.15× by default · capped zoom through rem · 1:1 · full zoom) · **Text size** (System — the
+**Bills**: Product (Express, Plus, Bills only, Not chosen yet — the choice page after sign-up) · Plus bills check (—, in review, approved, sent back) · Bills (sample, none, sample + 2 in review) · Navigation (A · 4 tabs, B · 3 tabs: repay inside Bills) · Progressive blur (off by default, owner) · **Screen fit** (capped zoom 1.15× by default · capped zoom through rem · 1:1 · full zoom) · **Text size** (System — the
 phone's setting — or 85 / 100 / 115 / 130 / 150 / 200 % for checking; see "Sizes and text size").
 A change reloads the app from its opening screen. Links: any setting as `?user=hold&loan=overdue`, `?page=<screen>` (for example
 `page=payment`, `page=loan`, `page=inbox`), `?auto=0` (the app types no codes and doesn't move on by itself).
@@ -149,6 +151,19 @@ except two switches:
 | Temporary credit left | temporary − used = ₱5,000: **the temporary credit is used first** (owner) | home card (legend, green part of the bar, ⓘ tooltip); the partly-used intro counts the available amount up by it |
 | Available | total − used = ₱45,000 | home card, hub, Account, the most that can be typed on the amount entry |
 | The current loan | ₱5,000, 4 terms, with the 25% first-payment coupon; taken 10 days ago (repaying), 18 days ago (overdue: first payment 3 days late, the last day without a penalty), 33 days ago (overdue with penalty: first payment 18 days late with its ₱62.50 penalty, second 3 days late) or today (in review / transfer failed) | home payment card, Payment tab, payment detail, pay page, loan application page, "Your loan has been sent" message, "Used" coupons, credit history |
+
+### Bills from other apps (`bills-data.js`, `BD.sample`)
+
+The Bills tab's sample (Tune → Bills: Sample). Today is Nov 12, 2026; the PeraSure loan's payments come from the current loan above (`BD.perasure(CS.current)`), so Bills and Payment agree.
+
+| Bill | Kind · how it got here | Payments | Dot |
+|---|---|---|---|
+| BPI Visa | credit card · uploaded | Oct 25 ₱6,900 (min ₱700, paid) · Nov 25 ₱8,200 (min ₱850) | 1 (blue) |
+| GLoan | loan app · uploaded | ₱2,100 on the 8th, Aug 2026 – Jan 2027; 1–3 paid, Nov 8 overdue | 2 (orange) |
+| SPayLater | loan app · uploaded | ₱1,240 on the 15th, Oct 2026 – Jan 2027; the first paid | 3 (green) |
+| Meralco | utility · typed in | ₱2,450 on the 20th, Nov 2026 – Jan 2027 | 4 (grey) |
+
+A bill typed in gets the next free dot (5 is light blue). An amount left empty is unknown ("Amount not set"), never ₱0, and is left out of the totals.
 
 - Ordering a loan in the app takes its amount out of the available credit at once (`CS.take`): home card, hub, Account, credit
   history (a "Loan in review" line) and the next order's limit follow. The loan being repaid stays (`APP.S.repay`).
