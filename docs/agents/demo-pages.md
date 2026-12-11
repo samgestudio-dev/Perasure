@@ -65,6 +65,8 @@ bundle was unpacked onto the shared environment):
 - iOS Safari 26+ (floating toolbar): `viewport-fit=cover`, extend the top/bottom bars behind the status bar
   and search bar; bottom nav / primary button sits 24px above the search bar. `?debug=1` on the withdraw
   demo shows the measured insets.
+- **Page sheets** (`PS.PageSheet`; in the app `APP.go(name, params, 'sheet')`): a whole page that rises over the one it came from, from a padding under
+  the status bar (room for its shadow) to the bottom, the page behind shrinking under the scrim; it takes slides as the sheets below do.
 - **Sheets with a handle bar** (`PS.Sheet`, `PS.BillsSheet`, any new one: owner 2026-12-11) take a touch through `PS.useSheetPull`: a vertical
   slide anywhere on the sheet is the sheet's — pulling down with its content at the top closes / docks it, a slide up with its content at the end grows a docked card or over-drags an open one (rubber band, springs back); the Bills card's scrim (Overlay/Scrim) deepens with how open it is and a tap on it docks the card,
   a slide that scrolls its content is the content's — and the page behind never scrolls while a finger is on the sheet. A sheet that grows is

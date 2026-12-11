@@ -183,8 +183,83 @@
     [/maya/i, 'pay-maya.png'], [/grab/i, 'pay-grabpay.png'], [/gotyme/i, 'pay-gotyme.png'], [/coins/i, 'pay-coins.png'], [/\bbpi\b/i, 'pay-bpi.png'],
     [/\bbdo\b/i, 'pay-bdo.png'], [/metrobank/i, 'pay-metrobank.png'], [/security ?bank/i, 'pay-security-bank.png'], [/unionbank/i, 'pay-unionbank.png'],
     [/rcbc/i, 'pay-rcbc.png'], [/eastwest/i, 'pay-eastwest.png'], [/landbank/i, 'pay-landbank.png'], [/\bpnb\b/i, 'pay-pnb.png'], [/chinabank/i, 'pay-chinabank.png'],
-    [/hsbc/i, 'pay-hsbc.png'], [/maybank/i, 'pay-maybank.png'], [/psbank/i, 'pay-psbank.png'], [/meralco/i, 'bill-meralco.png']];   /* bill-meralco.png: meralco.com.ph's logomark, 2026-12-11 */
+    [/hsbc/i, 'pay-hsbc.png'], [/maybank/i, 'pay-maybank.png'], [/psbank/i, 'pay-psbank.png'], [/meralco/i, 'bill-meralco.png'],   /* bill-meralco.png: meralco.com.ph's logomark, 2026-12-11 */
+    /* the Philippines' top loan apps (assets/logos/SOURCES-loan-apps.md, 2026-12-11): their Google Play icons; MocaMoca and LoadCash the owner's SVGs */
+    [/\btala\b/i, 'loan-tala.png'], [/billease/i, 'loan-billease.png'], [/juan ?hand/i, 'loan-juanhand.png'], [/skyro/i, 'loan-skyro.png'],
+    [/mabilis ?cash/i, 'loan-mabiliscash.png'], [/\bcimb\b/i, 'loan-cimb.png'], [/salmon/i, 'loan-salmon.png'], [/ft ?lending/i, 'loan-ft-lending.png'],
+    [/cashify/i, 'loan-cashify.png'], [/moca/i, 'loan-moca.svg'], [/cashalo/i, 'loan-cashalo.png'], [/peso ?loan/i, 'loan-pesoloan.png'], [/savii/i, 'loan-savii.png'],
+    [/kredivo/i, 'loan-kredivo.png'], [/home ?credit/i, 'loan-home-credit.png'], [/atome/i, 'loan-atome.png'], [/load ?cash/i, 'loan-loadcash.svg']];
   PS.billLogo = function (platform) { var s = String(platform || ''); for (var i = 0; i < BILL_LOGOS.length; i++) if (BILL_LOGOS[i][0].test(s)) return BILL_LOGOS[i][1]; return null; };
+
+  /* ---- a platform's colour, for its page's gradient (owner, 2026-12-11: the gradient takes the logo's colour) ----
+     LOGO_COLOURS: each logo's main colour, picked once by PS.logoColour (below) and stored here so the page never waits for it; a pick that
+     looks wrong is fixed by hand right here. A logo missing from it gets picked the first time its page shows. The colour is data, like the
+     logo itself (not a token): PS.billTone makes every one equally soft (OKLCH: its hue, a set lightness, chroma capped) so text on it reads. */
+  var LOGO_COLOURS = {   /* picked 2026-12-11; pay-gotyme.png has no colour to pick (black and grey), so its page has no gradient */
+    'pay-gcash.png': '#0056dd', 'pay-shopeepay.png': '#f06448', 'pay-maya.png': '#50b16b', 'pay-grabpay.png': '#01b042', 'pay-coins.png': '#1c6ae6',
+    'pay-bpi.png': '#dcb91c', 'pay-bdo.png': '#0b2972', 'pay-metrobank.png': '#023184', 'pay-security-bank.png': '#314057', 'pay-unionbank.png': '#fa5613',
+    'pay-rcbc.png': '#3f86d6', 'pay-eastwest.png': '#b50374', 'pay-landbank.png': '#3bc70f', 'pay-pnb.png': '#173c83', 'pay-chinabank.png': '#ed1a37',
+    'pay-hsbc.png': '#dc0818', 'pay-maybank.png': '#d2ab07', 'pay-psbank.png': '#ee7575', 'bill-meralco.png': '#f05723', 'pay-gotyme.png': null,
+    'loan-tala.png': '#20b0b8', 'loan-billease.png': '#5c8cf8', 'loan-juanhand.png': '#f83d3d', 'loan-skyro.png': '#3a5bfe', 'loan-mabiliscash.png': '#451bf0',
+    'loan-cimb.png': '#e80b0b', 'loan-salmon.png': '#f15f5f', 'loan-ft-lending.png': '#3975ff', 'loan-cashify.png': '#8e65fd', 'loan-moca.svg': '#24c1a6',
+    'loan-cashalo.png': '#fdba2e', 'loan-pesoloan.png': '#7a72f5', 'loan-savii.png': '#028edf', 'loan-kredivo.png': '#e57832', 'loan-home-credit.png': '#e84f5a',
+    'loan-atome.png': '#bec94b', 'loan-loadcash.svg': '#0271a8' };
+  /* OKLCH <-> sRGB hex (Björn Ottosson's OKLab) */
+  function lin(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  function gam(c) { c = c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055; return Math.round(Math.max(0, Math.min(1, c)) * 255); }
+  function toLch(r, g, b) {
+    r = lin(r); g = lin(g); b = lin(b);
+    var l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m2 = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    var L = 0.2104542553 * l + 0.7936177850 * m2 - 0.0040720468 * s, A = 1.9779984951 * l - 2.4285922050 * m2 + 0.4505937099 * s, B = 0.0259040371 * l + 0.7827717662 * m2 - 0.8086757660 * s;
+    return { l: L, c: Math.sqrt(A * A + B * B), h: (Math.atan2(B, A) * 180 / Math.PI + 360) % 360 };
+  }
+  function lchRgb(L, C, H) {
+    var A = C * Math.cos(H * Math.PI / 180), B = C * Math.sin(H * Math.PI / 180);
+    var l = Math.pow(L + 0.3963377774 * A + 0.2158037573 * B, 3), m2 = Math.pow(L - 0.1055613458 * A - 0.0638541728 * B, 3), s = Math.pow(L - 0.0894841775 * A - 1.2914855480 * B, 3);
+    return [4.0767416621 * l - 3.3077115913 * m2 + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m2 - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m2 + 1.7076147010 * s];
+  }
+  function fromLch(L, C, H) {   /* lowers the chroma until the colour fits sRGB */
+    for (var c = C; c >= 0; c -= 0.005) { var v = lchRgb(L, c, H); if (v.every(function (x) { return x >= -0.0005 && x <= 1.0005; })) return '#' + v.map(function (x) { return ('0' + gam(x).toString(16)).slice(-2); }).join(''); }
+    return '#' + lchRgb(L, 0, H).map(function (x) { return ('0' + gam(x).toString(16)).slice(-2); }).join('');
+  }
+  function hexLch(hex) { var n = parseInt(hex.slice(1), 16); return toLch(n >> 16 & 255, n >> 8 & 255, n & 255); }
+  /* logoColour(src, done): a logo's main colour, the way Android's Palette / node-vibrant pick a "vibrant" swatch — near-white, near-black,
+     grey and see-through pixels don't count; the rest go into 24 hue buckets weighted by chroma, and the heaviest bucket's average wins.
+     done(hex | null): null for an all-grey logo */
+  PS.logoColour = function (src, done) {
+    var img = new Image(); img.onerror = function () { done(null); };
+    img.onload = function () {
+      var n = 48, cv = document.createElement('canvas'); cv.width = cv.height = n; var cx = cv.getContext('2d'); cx.drawImage(img, 0, 0, n, n);
+      var d; try { d = cx.getImageData(0, 0, n, n).data; } catch (_) { return done(null); }
+      var bins = []; for (var k = 0; k < 24; k++) bins.push({ w: 0, r: 0, g: 0, b: 0 });
+      for (var i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 200) continue; var o = toLch(d[i], d[i + 1], d[i + 2]);
+        if (o.c < 0.04 || o.l > 0.96 || o.l < 0.18) continue;
+        var bk = bins[Math.floor(o.h / 15) % 24], w = o.c; bk.w += w; bk.r += d[i] * w; bk.g += d[i + 1] * w; bk.b += d[i + 2] * w;
+      }
+      var best = bins.reduce(function (a, x) { return x.w > a.w ? x : a; });
+      if (!best.w) return done(null);
+      done('#' + [best.r, best.g, best.b].map(function (x) { return ('0' + Math.round(x / best.w).toString(16)).slice(-2); }).join(''));
+    };
+    img.src = src;
+  };
+  var picked = {};
+  /* billTone(hex): the soft version for a page's top gradient — the logo's hue at lightness 0.9, chroma at most 0.07 */
+  PS.billTone = function (hex) { var o = hexLch(hex); return fromLch(0.9, Math.min(o.c, 0.07), o.h); };
+  /* useBillTone(platform, dot): the gradient colour for a platform's page. A known logo: its stored (or picked) colour, softened; PeraSure: its
+     navy, softened; a bill typed in: its dot colour mixed into the page */
+  PS.useBillTone = function (platform, dot) {
+    var file = PS.billLogo(platform), own = file === 'perasure-mark.svg';
+    var known = own ? '#000128' : file && (LOGO_COLOURS[file] || picked[file]);
+    var st = R.useState(0), bump = st[1];
+    R.useEffect(function () {
+      if (!file || own || file in LOGO_COLOURS || file in picked) return;
+      picked[file] = null; PS.logoColour(PS.asset('logos/' + file), function (c) { picked[file] = c; bump(function (x) { return x + 1; }); });
+    }, [file]);
+    if (known) return PS.billTone(known);
+    if (file) return null;   /* still picking, or an all-grey logo: no gradient */
+    return 'color-mix(in oklch, var(--ps-bill-dot-' + (dot && /^[1-5]$/.test(String(dot)) ? dot : 1) + ') 24%, var(--bg-page))';
+  };
   PS.BillLogo = function BillLogo(p) {
     var sm = p.size === 'sm', lg = p.size === 'lg', file = PS.billLogo(p.platform), own = file === 'perasure-mark.svg';
     if (file) return h('span', { className: PS.cx('ps-blogo', own ? 'ps-blogo--brand' : 'ps-blogo--img', sm && 'ps-blogo--sm', lg && 'ps-blogo--lg'), 'aria-hidden': true },

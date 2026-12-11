@@ -34,7 +34,11 @@ window.APP = (function () {
   /* ---- navigation: a stack of pages; the tab pages are one entry ('tabs') ---- */
   function entry(name, params, how) { return { name: name, key: 'k' + uid++, params: params || {}, how: how }; }
   /* go: push a page from the right; how 'rise': it comes up from the bottom like a sheet (and goes back down) */
-  function go(name, params, how) { set({ stack: S.stack.concat([entry(name, params, how)]), dir: how === 'rise' ? 2 : 1, tip: null }); }
+  /* how 'sheet': it rises as a sheet over the page it came from, which stays behind it (PS.PageSheet); from inside a sheet it's a plain push */
+  function go(name, params, how) {
+    if (how === 'sheet' && S.stack.some(function (e) { return e.how === 'sheet'; })) how = undefined;
+    set({ stack: S.stack.concat([entry(name, params, how)]), dir: how === 'rise' ? 2 : 1, tip: null });
+  }
   function swap(name, params, dir) { set({ stack: S.stack.slice(0, -1).concat([entry(name, params)]), dir: dir == null ? 0 : dir, tip: null }); }
   function back(n) { if (S.stack.length > 1) set({ stack: S.stack.slice(0, -(n || 1)), dir: S.stack[S.stack.length - 1].how === 'rise' ? -2 : -1, tip: null }); }
   function home(tab, dir) { set({ stack: [entry('tabs')], tab: tab || 'home', dir: dir == null ? -1 : dir, tip: null, sheet: null }); }
@@ -109,8 +113,12 @@ window.APP = (function () {
   function Root() {
     use();
     var top = S.stack[S.stack.length - 1], C = screens[top.name] || screens.missing;
+    var si = 0; for (var i = S.stack.length - 1; i > 0; i--) if (S.stack[i].how === 'sheet') { si = i; break; }   /* a page sheet: the page under it stays */
+    var base = si ? S.stack[si - 1] : top, B = screens[base.name] || screens.missing;
     return h(PS.Shell, null,
-      h(PS.Pages, { id: top.key, dir: S.dir }, h(C, { params: top.params })),
+      h(PS.PageSheet, { open: !!si, onClose: function () { back(S.stack.length - si); },
+        base: h(PS.Pages, { id: base.key, dir: si ? 0 : S.dir }, h(B, { params: base.params })) },
+        si ? h(PS.Pages, { id: top.key, dir: S.dir }, h(C, { params: top.params })) : null),
       window.APP.WithdrawHost ? h(window.APP.WithdrawHost) : null,       /* the Withdraw demo's loan screen (screens-withdraw.js) */
       h(SheetHost, { kind: 'page' }), h(SheetHost, { kind: 'plain' }), h(SheetHost, { kind: 'card' }),
       h(PS.OtpSheet, { open: !!S.otp, phone: maskPhone(S.phone), outcome: T.otp || 'ok', auto: q.get('auto') !== '0', onClose: function () { set({ otp: null }); },

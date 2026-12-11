@@ -126,15 +126,15 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   asks "How often does this bill repeat?" (`bill-repeat`: Every month = 3 payments, Just once = 1, `BD.expand({ once })`) and lands on the
   calendar on its day. Tapping a bill (list or calendar) opens its own page `bill-detail`, Monzo's "Payment detail" (the date in the
   header; `BillHead`; one button under it: Mark as paid / Mark as not paid, never a row with a chevron; the PeraSure loan has no Pay in the lists
-  (a chevron like every bill) and its page has Repay in a `BottomBar`, which goes to Payment (`APP.payFromBills`) and no REMINDERS (PeraSure sends its own); no green tint behind the page; REMINDERS, SCHEDULE and HISTORY
+  (a chevron like every bill) and its page has Repay in a `BottomBar`, which goes to Payment (`APP.payFromBills`) and no REMINDERS (PeraSure sends its own); the page's top glow takes its logo's colour (`PS.useBillTone` → `Page` `tint`; colours stored in `LOGO_COLOURS` in `shared/ps-ui/bills.js`, fixed there by hand); REMINDERS, SCHEDULE and HISTORY
   are the demo's `Section` + `Card.ps-details` + `Rows` (`KV` `sub` / `strong`, `Switch` `row`); Edit / Delete a `LinkList` (`tone: 'danger'`)). Calendar day numbers use `.ps-t-calendar-day` (11 px bold: `--ps-bill-cal-day-*` in ps-ui.css, no text
   style has that pair). Spacing follows the Payment tab (owner, 2026-12-11): each group is `PS.Section` (the uppercase label above) +
   `PS.Card` + `PS.Rows` with the rows as nodes (16 and a line between rows; `BillItem` has no padding of its own), 12 between cards,
   20 between groups (`app-stack-20`); View calendar is a `BillsNudge`, as on Home. The Bills header's right pill (`HomeActions`: wallet · add, one frosted pill as on Home) — its wallet opens
   `bills-loans` (owner, 2026-12-11): every loan app, card and the PeraSure loan (no monthly bills) with `BillsStats` totals
-  (`totalLabel` 'Total to repay'), grouped PeraSure / Credit cards / Loan apps; a product opens `bill-product` (`BillHead` with what's
+  (`totalLabel` 'Total to repay'), grouped PeraSure / Credit cards / Loan apps; a product opens `bill-product` as a page sheet (`APP.go(…, 'sheet')` → `PS.PageSheet`: it rises over the page it came from, which stays behind it; pages opened from inside stay inside; a slide down or the back button closes it), with the logo-colour glow (`BillHead` with what's
   left, a Summary card, Payments to come, Paid — their rows are `BillItem` `logo: false` with the date as `title` and "Payment 2 of 4" under it, as the platform is known; the PeraSure loan has Repay at the bottom); a bill page's history label links there
-  (See all). The month title in `BillsMonth` is a `Swap` `block` filling the space between the arrows, so it doesn't jump. The Apple-style pieces (`BillsCalendar`, `BillRow`, `BillsSummary`) stay in the library but the app doesn't use them there.
+  (See all, the same sheet). The month title in `BillsMonth` is a `Swap` `block` filling the space between the arrows, so it doesn't jump. The Apple-style pieces (`BillsCalendar`, `BillRow`, `BillsSummary`) stay in the library but the app doesn't use them there.
 - **Pay from Bills ticks in order:** Pay on a PeraSure payment ticks it and every unpaid one before it (`BD.ticksFor` → `S.payTicks`), each
   with the coupon that takes off the most, then opens Payment (version A) or the repay list at the top of Bills (version B, `APP.RepayList`).
   Opening the Payment tab yourself keeps its usual default ticks.

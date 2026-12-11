@@ -115,7 +115,7 @@
 
   /* Screen: one page of the app. Owns its scroller. The bars have no colour while they cover nothing: the header's veil (and blur)
      comes in as content scrolls under it, the bottom bar's goes as the scroll reaches the end (CLAUDE.md → "Header and bottom bars").
-     top: TopBar props · bottom: node (a BottomBar or a Navigator) · tint: green top glow (loan pages) · colTop / colBottom (px)
+     top: TopBar props · bottom: node (a BottomBar or a Navigator) · tint: true, the green top glow (loan pages), or a colour for it · colTop / colBottom (px)
      scrollRef: gets the scroller · className: on the column · rise: the content rises in piece by piece when the page first shows · children: the page content
      secondary: a secondary page (二级页面: every page but the app's tabs — owner): the header is solid, in the page's own colour, and the bottom
      bar's veil is the secondary-page colour (CLAUDE.md) */
@@ -151,7 +151,8 @@
     var es = R.useState(null), colStyle = {};
     if (p.colTop != null) colStyle['--ps-col-top'] = PS.y(p.colTop);
     if (p.colBottom != null) colStyle['--ps-col-bottom'] = PS.rem(p.colBottom);
-    return h('div', { className: PS.cx('ps-screen', p.secondary && 'ps-screen--secondary'), ref: es[1] },
+    var tone = typeof p.tint === 'string' ? p.tint : null;   /* a colour: the glow in that colour (a platform's page takes its logo's: PS.useBillTone) */
+    return h('div', { className: PS.cx('ps-screen', p.secondary && 'ps-screen--secondary', p.tint && 'ps-screen--tint'), ref: es[1], style: tone ? { '--ps-tint': tone } : null },
       p.tint ? h('div', { className: 'ps-screen__tint' }) : null,
       h(ScreenCtx.Provider, { value: es[0] }, h('div', { className: 'ps-scroll', ref: sc, onScroll: update },
         h('div', { className: PS.cx('ps-col', p.className), ref: col, style: colStyle }, p.children))),
@@ -204,6 +205,30 @@
   PS.Pages = function Pages(p) {
     return h(AP, { initial: false, custom: p.dir || 0 }, h(PageBox, { key: p.id, dir: p.dir || 0 }, p.children));
   };
+
+  /* PageSheet: a page that rises over the one it came from as a sheet (owner, 2026-12-11 — a platform's page, Monzo's bill page): a card with
+     rounded top corners from just under the status bar to the bottom, with room above it for its shadow, the page behind shrinking a little
+     under the scrim. The page inside keeps its own header and back button; a slide down on it (its content at the top) closes it, as every
+     sheet with a handle bar (PS.useSheetPull). In on the Smooth spring, out as the Withdraw sheet.
+     open · base: the page behind (always rendered, so it never reloads) · onClose · children: the page in the sheet (kept while it leaves) */
+  PS.PageSheet = function PageSheet(p) {
+    var keep = R.useRef(null); if (p.open) keep.current = p.children;
+    return h(R.Fragment, null,
+      h(m.div, { className: PS.cx('ps-psheet__base', p.open && 'is-under'), initial: false, animate: { scale: p.open ? 0.94 : 1 },
+        transition: PS.MT.SPRING_PCT, 'aria-hidden': p.open ? true : undefined }, p.base),
+      h(AP, { initial: false }, p.open ? h(m.div, { key: 'scrim', className: 'ps-psheet__scrim', onClick: p.onClose,
+        initial: { opacity: 0 }, animate: { opacity: 1, transition: PS.MT.ENTER }, exit: { opacity: 0, transition: PS.MT.LEAVE } }) : null),
+      h(AP, { initial: false }, p.open ? h(PageSheetCard, { key: 'card', onClose: p.onClose }, keep.current) : null));
+  };
+  function PageSheetCard(p) {
+    var box = R.useRef(null), controls = M.useDragControls();
+    var pull = PS.useSheetPull(box, { grow: function () { return true; }, start: function (e) { controls.start(e); } });
+    return h(m.section, Object.assign({ ref: box, className: 'ps-psheet__card', role: 'dialog', 'aria-modal': true,
+      initial: { y: '100%' }, animate: { y: '0%', transition: PS.MT.SPRING_PCT }, exit: { y: '100%', transition: { duration: 0.3, ease: [0.4, 0, 1, 1] } },
+      drag: 'y', dragListener: false, dragControls: controls, dragConstraints: { top: 0, bottom: 0 }, dragElastic: { top: 0.06, bottom: 0.6 },
+      onDragEnd: function (e, i) { if (i.offset.y > 120 || i.velocity.y > 640) p.onClose(); } }, pull),
+      h('div', { className: 'ps-psheet__body' }, p.children));
+  }
 
   /* useSheetPull: how every sheet with a handle bar takes a touch (owner, 2026-12-11). A vertical slide anywhere on the sheet is the sheet's,
      never the page's behind it (that doesn't scroll while a finger is on the sheet), unless it scrolls the sheet's own content: pulling down
