@@ -47,6 +47,15 @@
     APP.run(function () { var first = APP.S.user === 'new' || APP.S.user === 'guest'; APP.set(Object.assign({ user: 'review', kyc: null }, first ? { repay: null } : null)); APP.home('home', 0);
       APP.say('Thanks, we’ve got your application. We’ll let you know what happens next.', 3400); });
   }
+  APP.sendApplication = sendApplication;
+  /* the last step's Submit: someone who picked Plus (or uses Bills only) adds bills first — a Bills-only user whose bills we've already
+     checked sends straight away and becomes Plus */
+  function submitApplication() {
+    var S = APP.S;
+    if (S.mode === 'bills' && S.plus === 'approved') { APP.set({ mode: 'plus' }); sendApplication(); return; }
+    if (S.path === 'plus' || S.mode === 'bills') { APP.go('plus-upload', { from: 'apply' }); return; }
+    sendApplication();
+  }
   /* the way in: the loan estimate comes first (DS 9224:37691), then basic information, then the ID */
   APP.apply = function () { APP.go('kyc-estimate'); };
 
@@ -175,7 +184,7 @@
     var F = useForm('contact', { name: '', mobile: '' }, { name: req(), mobile: function (x) { var c = String(x || '').replace(/[\s-]/g, ''); return !c ? 'This field is required' : MOBILE.test(c) ? null : 'Enter a mobile number like 0917 123 4567'; } });
     var v = F.v;
     return h(APP.Page, { title: '', bottom: h(PS.BottomBar, { note: 'SEC rules ask us for an emergency contact. We only call them if a payment is overdue and we can’t reach you.' },
-        h(PS.Button, { block: true, inactive: !F.ok(), onClick: function () { F.submit(sendApplication); } }, 'Submit')) },
+        h(PS.Button, { block: true, inactive: !F.ok(), onClick: function () { F.submit(submitApplication); } }, 'Submit')) },
       h(APP.Head, { title: 'Add a trusted contact', body: 'We’ll only reach out to them if we can’t contact you. Adding one may also improve your approval chances.' }),
       h('div', { className: 'app-form app-form--12' },
         h(PS.FormField, { label: 'Full name', value: v.name, placeholder: 'Enter their full name', clear: true, error: F.err('name'), onChange: function (x) { F.set('name', x); }, onBlur: function () { F.touch('name'); } }),

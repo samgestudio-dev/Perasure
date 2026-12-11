@@ -1580,4 +1580,12 @@ html.ps-landing body { -webkit-text-size-adjust: 100%; }
   animation: ps-pchoice-shine 2.4s var(--motion-easing-standard) 0.6s 1 both; }
 @keyframes ps-pchoice-shine { from { background-position: 200% 0; } to { background-position: -100% 0; } }
 @media (prefers-reduced-motion: reduce) { .ps-pchoice__card.is-shine::after { animation: none; opacity: 0; } }
+.ps-rsteps__step.is-back .ps-rsteps__mark { background: var(--bg-danger-emphasis); }
+.ps-rsteps__why { color: var(--fg-danger); }
+.ps-plusbadge { display: inline-flex; align-items: center; flex: none; border-radius: var(--radius-full); background: var(--bg-success-emphasis); color: var(--fg-default); white-space: nowrap; }
+.ps-plusbadge--sm { padding: 0 var(--spacing-padding-xs); }
+.ps-plusbadge--md { padding: var(--spacing-padding-2xs) var(--spacing-padding-sm); }
+.ps-profile__name { display: flex; flex-direction: column; gap: var(--spacing-gap-2xs); }
+.ps-profile__row { display: flex; align-items: center; gap: var(--spacing-gap-sm); }
+.ps-state__second { margin-top: calc(-1 * var(--spacing-gap-xs)); }
 

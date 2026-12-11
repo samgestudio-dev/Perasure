@@ -4,10 +4,12 @@
   var R = window.React, PS = window.PS, h = R.createElement, m = PS.m;
 
   /* Profile: initials circle + name · initials · name · icon (36 px, instead of initials: not signed in). No verified mark (owner, 2026-11-23). */
+  /* Profile: the avatar and name at the top of Account · initials | icon · name · badge (optional, e.g. PS.PlusBadge, beside the name) · sub (optional line under it) */
   PS.Profile = function Profile(p) {
     return h('div', { className: 'ps-profile' },
       h('div', { className: 'ps-profile__avatar ps-t-headline-sm' }, p.icon ? h(PS.Icon, { name: p.icon, size: 36, color: 'secondary' }) : p.initials),
-      h('div', { className: 'ps-profile__name' }, h('p', { className: 'ps-t-display-sm' }, p.name)));
+      h('div', { className: 'ps-profile__name' }, p.badge ? h('div', { className: 'ps-profile__row' }, h('p', { className: 'ps-t-display-sm' }, p.name), p.badge) : h('p', { className: 'ps-t-display-sm' }, p.name),
+        p.sub ? h('p', { className: 'ps-t-caption-sm ps-c-tertiary' }, p.sub) : null));
   };
 
   /* CreditLimitCard: total and available credit · total · available · onClick · title ('Credit limit') · masked (₱*****: not signed in)

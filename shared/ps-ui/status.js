@@ -8,7 +8,8 @@
   /* StateCard: the brand card of an application state · title (18 / 24) · body (12 / 16, 80 %) · icon (32, left: "Application in progress")
      timer { label, value } (dark row: time remaining) · support { text, action, onClick } (divider + chat row)
      button { label, icon, onClick, tone shade | white } — always the green Primary button (Figma Home / Credit expired, Add documents: Primary
-     Medium, 46 high); tone only keeps the padding: a card that ends in a shade-tone button has 12 px padding (Figma), the others 16. */
+     Medium, 46 high); tone only keeps the padding: a card that ends in a shade-tone button has 12 px padding (Figma), the others 16.
+     second { label, onClick } (optional): a white-outline button under it (Plus bills sent back: Skip) */
   PS.StateCard = function StateCard(p) {
     var text = h('div', { className: 'ps-state__text' }, h('p', { className: 'ps-t-title-sm' }, p.title), p.body ? h('p', { className: 'ps-t-caption-sm' }, p.body) : null);
     var white = p.button && p.button.tone === 'white';
@@ -20,7 +21,8 @@
         h('div', { className: 'ps-state__support' }, h(PS.Icon, { name: 'support-chat', size: 24, color: 'inverse' }), h('p', { className: 'ps-t-body-md' }, p.support.text),
           h(PS.Button, { variant: 'shade', className: 'ps-state__chat', onClick: p.support.onClick }, p.support.action || 'Chat'))) : null,
       p.button ? h(PS.Button, { className: 'ps-state__btn', onClick: p.button.onClick },
-        p.button.icon ? h(PS.Icon, { name: p.button.icon, size: 16 }) : null, p.button.label) : null);
+        p.button.icon ? h(PS.Icon, { name: p.button.icon, size: 16 }) : null, p.button.label) : null,
+      p.second ? h(PS.Button, { variant: 'inverse', block: true, className: 'ps-state__second', onClick: p.second.onClick }, p.second.label) : null);
   };
   /* Strip: a white one-line card that leads somewhere · icon (bare, 24, Fg/Default — Figma Strip: no tile; info / support-chat use their
      Figma "Filled" versions) · tone brand | negative (negative: on a red 28 px tile)

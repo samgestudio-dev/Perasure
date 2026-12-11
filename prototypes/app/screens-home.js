@@ -51,13 +51,27 @@
   function more() { return h('div', { key: 'more', className: 'app-stack-8' }, h(PS.DotTitle, null, 'More from PeraSure'), h(PS.Banners, { items: AD.banners.map(function (b) {
     return Object.assign({}, b, { onClick: function () { APP.say('Offers aren’t part of the test app yet.'); } }); }) })); }
 
+  /* ---- Plus: the bills check (S.plus) — in review, sent back (upload others, or skip and stay on Express) ---- */
+  APP.skipPlus = function () {
+    APP.set({ mode: 'express', plus: 'none', path: 'express', pending: APP.S.pending.filter(function (x) { return !x.plus; }) });
+    APP.say('You’re on Express now');
+  };
+  function plusCards(S) {
+    if (S.plus === 'review') return [h(PS.StateCard, { key: 'plus', icon: 'history', title: 'We’re checking your bills', body: 'We check them by hand, usually within 2–12 hours. We’ll let you know in the app and by SMS.' }),
+      h(PS.Card, { key: 'steps' }, h(PS.ReviewSteps, { step: 'review', items: [{ title: 'Bills sent' }, { title: 'In review', sub: 'Usually within 2–12 hours' }, { title: 'Your Plus result' }] }))];
+    if (S.plus === 'rejected') return [h(PS.StateCard, { key: 'plus', title: 'We couldn’t use these bills', body: 'We couldn’t read the due date on your credit card bill. Upload other bills, or skip and go on with Express.',
+      button: { label: 'Upload other bills', tone: 'white', onClick: function () { APP.go('plus-upload', { from: 'upgrade' }); } }, second: { label: 'Skip', onClick: APP.skipPlus } })];
+    return null;
+  }
+  APP.plusCards = plusCards;
+
   var opened = false;
   APP.tabs.home = function Home() {
     var S = APP.use(), st = AD.states[S.user], credit = CS.credit, body;
     if (S.user === 'guest' || S.user === 'new') {
       body = [h(PS.Hero, Object.assign({ key: 'hero' }, AD.hero, { onClick: apply })), h(PS.Reviews, { key: 'rev', items: AD.reviews })].concat(trust());
     } else if (S.user === 'review') {
-      body = [h(PS.StateCard, { key: 's', icon: 'history', title: st.title, body: st.body }), paymentCard(S)].concat(trust());
+      body = (plusCards(S) || [h(PS.StateCard, { key: 's', icon: 'history', title: st.title, body: st.body })]).concat([paymentCard(S)]).concat(trust());
     } else if (S.user === 'docs') {
       body = [h(PS.StateCard, { key: 's', title: st.title, body: st.body, timer: { label: 'Time remaining', value: st.timer }, button: { label: 'Add documents', tone: 'white', onClick: function () { APP.go('docs'); } } }),
         h(PS.Strip, { key: 'chat', raised: true, icon: 'support-chat', text: 'Have a question about your application? Chat with support!', chevron: true, onClick: APP.support })].concat(trust());
@@ -89,6 +103,7 @@
           : h(PS.CreditCard, { key: 'credit', available: credit.available, total: credit.total, temporary: credit.temporaryLeft, temporaryUntil: credit.temporaryUntil,
               disabled: failed, note: failed ? 'Change the withdrawal method for your current request before applying again.' : null,
               onWithdraw: function () { APP.borrow(); }, onInfo: function (e) { APP.tipAt(e.currentTarget, tip, null, { icon: 'pending' }); } }),
+        plusCards(S),   /* Express moving up to Plus: the check shows under the credit card */
         update ? h(PS.Strip, { key: 'upd', raised: true, icon: 'info', title: 'You have updates on your loan', sub: 'Tap to view the latest status', count: 1, onClick: function () { APP.go('order'); } }) : null,
         paymentCard(S),
         h(PS.HomeCoupons, { key: 'coupons', coupons: cards, onOpen: function () { APP.go('coupons'); } }), more()].concat(trust());
@@ -109,6 +124,6 @@
         return ran;
       },
       onDone: function () { APP.set({ intro: false }); } }) : null;
-    return h(PS.Screen, { colBottom: 120, className: 'ps-home-in', rise: first.current && !S.intro, overlay: intro, top: { left: h(PS.Brand), right: actions(S), flat: true } }, body);
+    return h(PS.Screen, { colBottom: 120, className: 'ps-home-in', rise: first.current && !S.intro, overlay: intro, top: { left: S.plus === 'approved' ? h('span', { className: 'app-brandrow' }, h(PS.Brand), h(PS.PlusBadge, { size: 'md' })) : h(PS.Brand), right: actions(S), flat: true } }, body);
   };
 })();

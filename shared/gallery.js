@@ -193,7 +193,7 @@
     ] },
     { id: 'account', title: 'Account', items: [
       { name: 'Profile · CreditLimitCard · GuestProfile', desc: 'Who is signed in and their credit.', props: 'Profile initials · name · verified · icon — CreditLimitCard total · available · onClick · masked (not signed in) · unknown (-- when the credit couldn’t be loaded) — GuestProfile onLogin',
-        states: [['Default', function () { return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 24 } }, h(PS.Profile, { initials: 'SG', name: 'Sam Ge' }), h(PS.CreditLimitCard, { total: 50000, available: 15000 })); }],
+        states: [['Default', function () { return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 24 } }, h(PS.Profile, { initials: 'SG', name: 'Sam Ge' }), h(PS.Profile, { initials: 'SG', name: 'Sam Ge', badge: h(PS.PlusBadge, { size: 'md' }), sub: 'Plus since Nov 12, 2026' }), h(PS.CreditLimitCard, { total: 50000, available: 15000 })); }],
           ['Not signed in', function () { return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 24 } }, h(PS.GuestProfile, { onLogin: noop }), h(PS.CreditLimitCard, { masked: true, onClick: noop })); }],
           ['Couldn’t load the credit', function () { return h(PS.CreditLimitCard, { unknown: true, onClick: noop }); }]] },
       { name: 'Menu · Social', desc: 'Menu rows with an optional badge, and the social links.', props: 'Menu items [{ id, icon, label, badge, onClick }] — Social title · items',

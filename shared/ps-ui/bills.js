@@ -128,19 +128,24 @@
       h(PS.Button, { variant: 'text', block: true, onClick: p.onBillsOnly }, 'Only track my bills'));
   };
 
-  /* ReviewSteps: where something we check by hand stands — three steps down a line: sent, in review (with how long it takes), done. A done
-     step has a tick, the current one a ring, the next ones a grey dot. step (0 sent · 1 in review · 2 done) · items [{ title, sub }] (default:
-     a bill's: Sent · In review, usually within 2–12 hours · On your calendar) */
+  /* ReviewSteps: where something we check by hand stands — three steps down a line: Sent, In review (with how long it takes), done. A done
+     step has a tick, the current one a ring, the next ones a grey dot; sent back: the review step turns red with why (note).
+     step 'sent' | 'review' | 'done' | 'back' (or 0 · 1 · 2) · note (why it was sent back) · items [{ title, sub }] (default: a bill's —
+     Sent · In review, usually within 2–12 hours · On your calendar) */
   var STEPS = [{ title: 'Sent', sub: 'We’ve got your files' }, { title: 'In review', sub: 'Usually within 2–12 hours' }, { title: 'On your calendar', sub: 'We’ll let you know in the app and by SMS' }];
+  var AT = { sent: 0, review: 1, done: 2, back: 1 };
   PS.ReviewSteps = function ReviewSteps(p) {
-    var items = p.items || STEPS, at = p.step == null ? 1 : p.step;
+    var items = p.items || STEPS, back = p.step === 'back', at = p.step == null ? 1 : typeof p.step === 'string' ? AT[p.step] : p.step;
     return h('ol', { className: 'ps-rsteps' }, items.map(function (it, i) {
-      var st = i < at || at >= items.length - 1 && i === at ? 'done' : i === at ? 'now' : 'next';
-      return h('li', { key: i, className: 'ps-rsteps__step is-' + st, 'aria-current': st === 'now' ? 'step' : undefined },
-        h('span', { className: 'ps-rsteps__mark', 'aria-hidden': true }, st === 'done' ? h(PS.Icon, { name: 'check', size: 8, color: 'inverse' }) : null),
-        h('span', { className: 'ps-rsteps__text' }, h('span', { className: 'ps-t-label-md' }, it.title), it.sub ? h('span', { className: 'ps-t-caption-sm ps-c-tertiary' }, it.sub) : null));
+      var st = back && i === at ? 'back' : i < at || at >= items.length - 1 && i === at ? 'done' : i === at ? 'now' : 'next';
+      var sub = st === 'back' ? p.note || 'We couldn’t use these files' : it.sub;
+      return h('li', { key: i, className: 'ps-rsteps__step is-' + st, 'aria-current': st === 'now' || st === 'back' ? 'step' : undefined },
+        h('span', { className: 'ps-rsteps__mark', 'aria-hidden': true }, st === 'done' ? h(PS.Icon, { name: 'check', size: 8, color: 'inverse' }) : st === 'back' ? h(PS.Icon, { name: 'close', size: 8, color: 'inverse' }) : null),
+        h('span', { className: 'ps-rsteps__text' }, h('span', { className: 'ps-t-label-md' }, st === 'back' ? 'Sent back' : it.title), sub ? h('span', { className: 'ps-t-caption-sm ' + (st === 'back' ? 'ps-rsteps__why' : 'ps-c-tertiary') }, sub) : null));
     }));
   };
+  /* PlusBadge: the small "Plus" mark next to a name or the logo, once we've checked someone's bills · size sm | md */
+  PS.PlusBadge = function PlusBadge(p) { return h('span', { className: PS.cx('ps-plusbadge', 'ps-plusbadge--' + (p.size || 'sm'), p.size === 'md' ? 'ps-t-label-sm' : 'ps-t-label-xs') }, 'Plus'); };
 
   /* BillsPromo: what the Bills tab gives someone who hasn't added a bill yet (an Express user): a blurred month as a preview, three things they
      get, and two ways in. preview (a PS.BillsCalendar's props for the blurred month) · onUpload · onManual */

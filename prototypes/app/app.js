@@ -20,7 +20,8 @@ window.APP = (function () {
     /* Bills (spec 2026-12-11): the product picked after sign-up, the Plus bills check, bills typed in or removed, payments marked paid,
        uploads waiting for our check, how many payments Pay from Bills ticks, the path picked on the choice page, reminders per bill */
     mode: T.mode || 'express', plus: T.plus || 'none', added: [], removed: [], paid: {}, payTicks: null, path: null, reminders: {}, promoClosed: false,
-    pending: String(T.bills) === 'review' ? [{ id: 'u1', kind: 'Credit card bill', files: 2 }, { id: 'u2', kind: 'Loan app bill', files: 1 }] : [],
+    pending: (String(T.bills) === 'review' ? [{ id: 'u1', kind: 'Credit card bill', files: 2 }, { id: 'u2', kind: 'Loan app bill', files: 1 }] : [])
+      .concat(T.plus === 'review' ? [{ id: 'pcard', kind: 'Credit card bill', files: 1, plus: true }] : []),   /* plus: sent for the Plus check */
     inbox: null, method: { kind: 'wallet', id: 'gcash', name: 'GCash', last4: '4057' }, order: null, phone: '9171236789'
   };
   function set(patch) { Object.assign(S, typeof patch === 'function' ? patch(S) : patch); subs.slice().forEach(function (f) { f(); }); }

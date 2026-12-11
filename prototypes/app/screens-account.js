@@ -26,7 +26,7 @@
       h(PS.Menu, { items: menu }),
       h(PS.Social, {}));
     return h(PS.Screen, { colBottom: 120, className: 'app-account', top: head },
-      h(PS.Profile, AD.user),
+      h(PS.Profile, Object.assign({}, AD.user, S.plus === 'approved' ? { badge: h(PS.PlusBadge, { size: 'md' }), sub: 'Plus since Nov 12, 2026' } : null)),
       h(PS.CreditLimitCard, { total: CS.credit.total, available: CS.credit.available, unknown: credit.state === 'error', onClick: go('hub') }),   /* -- when it couldn't be loaded (PHL-1699) */
       h(PS.Menu, { items: menu }),
       h(PS.Social, {}),
@@ -160,6 +160,9 @@
     if (cur && APP.S.repay) list.push({ id: 'm2', kind: 'Reminder', time: cur.ago + 'd ago', title: 'Your ' + money(cur.amount) + ' loan has been sent',
       body: 'We’ve sent ' + money(cur.amount) + ' to your ' + mt.name + ' ending in ' + mt.last4 + '. Your first payment is due on ' + cur.dues[0].dueShort + '.' });
     list.push({ id: 'm1', kind: 'Reminder', time: '49d ago', title: 'Your credit limit is ready', body: 'You’ve been approved for a revolving credit limit of ' + money(CS.credit.limit, 0) + '. You can choose how much to borrow based on your available credit. As you repay on time, your available credit goes up.', cta: 'Go to borrow' });
+    /* the Plus bills check (S.plus): checked, or sent back */
+    if (APP.S.plus === 'approved') list.unshift({ id: 'mp', kind: 'Reminder', time: '1h ago', title: 'Your bills are checked', body: 'You’re on Plus now. Your bills are on your calendar, and we’ll remind you before each due date.', cta: 'See your bills', go: 'bills' });
+    if (APP.S.plus === 'rejected') list.unshift({ id: 'mp', kind: 'Reminder', time: '1h ago', title: 'We couldn’t use your bills', body: 'We couldn’t read the due date on your credit card bill. Upload other bills to move to Plus, or keep borrowing with Express.', cta: 'Upload other bills', go: 'plus-upload' });
     return list.map(function (x) { return Object.assign({ unread: T.inbox !== 'read' }, x); });
   }
   APP.screen('inbox', function Inbox() {
@@ -179,7 +182,7 @@
   });
   APP.screen('message', function Message(p) {
     var x = p.params.msg;
-    return h(APP.Page, { title: x.title, bottom: x.cta ? h(PS.BottomBar, null, h(PS.Button, { block: true, onClick: function () { if (APP.S.user === 'approved') APP.borrow(); else APP.home('home'); } }, x.cta)) : null },
+    return h(APP.Page, { title: x.title, bottom: x.cta ? h(PS.BottomBar, null, h(PS.Button, { block: true, onClick: function () { if (x.go === 'bills') APP.home('bills'); else if (x.go === 'plus-upload') APP.swap('plus-upload', { from: 'upgrade' }); else if (APP.S.user === 'approved') APP.borrow(); else APP.home('home'); } }, x.cta)) : null },
       h(PS.Message, { kind: x.kind, time: '12:59, MAY 18', title: x.title, body: x.body }));
   });
 

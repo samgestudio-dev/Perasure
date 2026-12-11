@@ -266,6 +266,36 @@
       h(PS.Result, { anim: 'safe-transaction', title: 'We’ve got your bill', body: 'We’ll check it, usually within 2–12 hours. We’ll let you know in the app and by SMS.' }));
   });
 
+  /* ---- Plus: the bills we check for a higher limit — at least one credit card or loan app bill; payslips, bank statements and utility bills
+     help but aren't needed. from 'apply' (the last step of an application), 'upgrade' (Express moving up) or 'bills' (Bills only applying) ---- */
+  var PLUS_REQ = [{ id: 'card', title: 'Credit card bill' }, { id: 'loan', title: 'Loan app bill' }];
+  var PLUS_OPT = [{ id: 'payslip', title: 'Payslip' }, { id: 'bank', title: 'Bank statement' }, { id: 'utility', title: 'Utility bill' }];
+  APP.screen('plus-upload', function PlusUpload(p) {
+    var from = p.params && p.params.from || 'upgrade', fs = R.useState({}), files = fs[0];
+    function add(kind, how) {
+      APP.pickFile(how === 'Choose from files' ? 'image/*,application/pdf' : 'image/*', function (pic, f) {
+        fs[1](function (all) { var n = Object.assign({}, all); n[kind] = (n[kind] || []).concat([{ name: f.name, size: f.size, pic: pic }]); return n; });
+      }, how === 'Take a photo' ? 'environment' : null);
+    }
+    function remove(kind, i) { fs[1](function (all) { var n = Object.assign({}, all); n[kind] = (n[kind] || []).filter(function (x, k) { return k !== i; }); return n; }); }
+    var ready = PLUS_REQ.some(function (k) { return (files[k.id] || []).length; });
+    function list(k) { return h(PS.FileList, { key: k.id, label: k.title, files: files[k.id] || [], max: 3, onAdd: function (o) { add(k.id, o); }, onRemove: function (i) { remove(k.id, i); } }); }
+    function submit() {
+      if (!ready) { APP.say('Add a credit card or loan app bill first.'); return; }
+      var sent = PLUS_REQ.filter(function (k) { return (files[k.id] || []).length; }).map(function (k) { return { id: 'p' + k.id + Date.now(), kind: k.title, files: files[k.id].length, plus: true }; });
+      var patch = { plus: 'review', pending: APP.S.pending.concat(sent) };
+      if (APP.S.mode === 'bills') patch.mode = 'plus';   /* Bills only applying for a loan with bills: the Plus path */
+      if (from === 'apply') { APP.set(patch); APP.sendApplication(); return; }
+      APP.run(function () { APP.set(patch); APP.back(); APP.say('Thanks, we’ve got your bills. We’ll check them, usually within 2–12 hours. You can still borrow with Express.', 3800); });
+    }
+    return h(APP.Page, { title: '', colBottom: 140, bottom: h(PS.BottomBar, null, h(PS.Button, { block: true, inactive: !ready, onClick: submit }, 'Submit')) },
+      h(APP.Head, { title: 'Add your bills for Plus', body: 'We check them by hand, usually within 2–12 hours. Screenshots are fine.' }),
+      h('div', { className: 'app-stack-20' },
+        h('div', { className: 'app-stack-12' }, h(PS.SectionLabel, null, 'REQUIRED · ADD AT LEAST ONE'), PLUS_REQ.map(list)),
+        h('div', { className: 'app-stack-12' }, h(PS.SectionLabel, null, 'OPTIONAL'), PLUS_OPT.map(list)),
+        h(PS.FileNote, null, 'Supports JPG, JPEG, PNG and PDF')));
+  });
+
   /* ---- bills we're still checking: not on the calendar until we've checked them (owner) ---- */
   APP.screen('bills-review', function BillsReview() {
     var S = APP.use();
