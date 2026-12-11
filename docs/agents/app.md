@@ -123,7 +123,11 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   are the demo's `Section` + `Card.ps-details` + `Rows` (`KV` `sub` / `strong`, `Switch` `row`); Edit / Delete a `LinkList` (`tone: 'danger'`)). Calendar day numbers use `.ps-t-calendar-day` (11 px bold: `--ps-bill-cal-day-*` in ps-ui.css, no text
   style has that pair). Spacing follows the Payment tab (owner, 2026-12-11): each group is `PS.Section` (the uppercase label above) +
   `PS.Card` + `PS.Rows` with the rows as nodes (16 and a line between rows; `BillItem` has no padding of its own), 12 between cards,
-  20 between groups (`app-stack-20`); View calendar is a `BillsNudge`, as on Home. The Apple-style pieces (`BillsCalendar`, `BillRow`, `BillsSummary`) stay in the library but the app doesn't use them there.
+  20 between groups (`app-stack-20`); View calendar is a `BillsNudge`, as on Home. The wallet button in the Bills header opens
+  `bills-loans` (owner, 2026-12-11): every loan app, card and the PeraSure loan (no monthly bills) with `BillsStats` totals
+  (`totalLabel` 'Total to repay'), grouped PeraSure / Loan apps / Credit cards; a product opens `bill-product` (`BillHead` with what's
+  left, a Summary card, Payments to come, Paid; the PeraSure loan has Repay at the bottom); a bill page's history label links there
+  (See all). The month title in `BillsMonth` is a `Swap` `block` filling the space between the arrows, so it doesn't jump. The Apple-style pieces (`BillsCalendar`, `BillRow`, `BillsSummary`) stay in the library but the app doesn't use them there.
 - **Pay from Bills ticks in order:** Pay on a PeraSure payment ticks it and every unpaid one before it (`BD.ticksFor` → `S.payTicks`), each
   with the coupon that takes off the most, then opens Payment (version A) or the repay list at the top of Bills (version B, `APP.RepayList`).
   Opening the Payment tab yourself keeps its usual default ticks.

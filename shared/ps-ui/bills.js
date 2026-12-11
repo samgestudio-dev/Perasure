@@ -193,17 +193,18 @@
   };
 
   /* BillsStats: Monzo's two cards over the calendar — the month's total and how many payments, and what is still to pay with when the next one
-     is due ("N overdue" in red instead when any is late). Unknown amounts are left out (BD.summary). total · count · left · next · overdue */
+     is due ("N overdue" in red instead when any is late). Unknown amounts are left out (BD.summary). total · count · left · next · overdue
+     · totalLabel ('Total this month') · leftLabel ('Still to pay'): the loans page says 'Total to repay' */
   PS.BillsStats = function BillsStats(p) {
     var late = p.overdue > 0;
     return h('div', { className: 'ps-bstats' },
       h('div', { className: 'ps-bstats__card' },
         h(PS.Amount, { value: p.total || 0, num: 'sm', decNum: 'xs' }),
-        h('span', { className: 'ps-t-caption-sm ps-c-secondary' }, 'Total this month'),
+        h('span', { className: 'ps-t-caption-sm ps-c-secondary' }, p.totalLabel || 'Total this month'),
         h('span', { className: 'ps-bstats__foot ps-t-caption-sm ps-c-tertiary' }, '↳ ' + (p.count || 0) + (p.count === 1 ? ' payment' : ' payments'))),
       h('div', { className: 'ps-bstats__card' },
         h(PS.Amount, { value: Math.max(0, p.left || 0), num: 'sm', decNum: 'xs' }),
-        h('span', { className: 'ps-t-caption-sm ps-c-link' }, 'Still to pay'),
+        h('span', { className: 'ps-t-caption-sm ps-c-link' }, p.leftLabel || 'Still to pay'),
         h('span', { className: PS.cx('ps-bstats__foot ps-t-caption-sm', late ? 'ps-c-negative' : 'ps-c-tertiary') }, late ? p.overdue + ' overdue' : (p.next || 'Nothing left this month'))));
   };
 
@@ -241,7 +242,7 @@
     }
     return h('div', { className: 'ps-bmon' },
       h('div', { className: 'ps-bmon__head' }, arrow(-1, cur <= t0, 'Previous month'),
-        h(PS.Swap, { k: cur, y: MT.Y.digit }, h('p', { className: 'ps-bmon__title' }, h('span', { className: 'ps-t-label-md' }, MONTHS[v.m]), h('span', { className: 'ps-t-caption-xs ps-c-tertiary' }, v.y))),
+        h(PS.Swap, { k: cur, y: MT.Y.digit, block: true, style: { flex: '1 1 0' } }, h('p', { className: 'ps-bmon__title' },   /* block, the full width between the arrows: the old and new month cross without the box resizing (it jumped sideways) */ h('span', { className: 'ps-t-label-md' }, MONTHS[v.m]), h('span', { className: 'ps-t-caption-xs ps-c-tertiary' }, v.y))),
         arrow(1, cur >= t1, 'Next month')),
       h('div', { className: 'ps-bmon__names ps-t-caption-xs' }, MWEEK.map(function (w) { return h('span', { key: w }, w); })),
       h('div', { className: 'ps-bmon__body', onPointerDown: swipeStart, onPointerUp: swipeEnd, onPointerCancel: function () { sw.current = null; } },

@@ -69,7 +69,8 @@
       left: [h('span', { key: 'more', ref: moreRef }, h(PS.Glass, { icon: 'more-horizontal', iconSize: 18, label: 'More', onClick: function () { mn[1](true); } })),
         h(PS.Popover, { key: 'menu', open: menu, anchor: moreRef, options: ['Paid bills', 'Documents'], onClose: function () { mn[1](false); },
           onPick: function (x) { mn[1](false); APP.go(x === 'Paid bills' ? 'paid-bills' : 'documents'); } })],
-      right: [APP.tune(), h(PS.Glass, { key: 'add', icon: 'add', iconSize: 18, label: 'Add a bill', onClick: add })] };
+      right: [APP.tune(), h(PS.Glass, { key: 'loans', icon: 'wallet', iconSize: 18, label: 'Your loans', onClick: function () { APP.go('bills-loans'); } }),   /* every loan and card in one place (owner, 2026-12-11) */
+        h(PS.Glass, { key: 'add', icon: 'add', iconSize: 18, label: 'Add a bill', onClick: add })] };
     var col = { colBottom: 120, className: 'app-bills', top: head, scrollRef: billsScroll };
     /* version B: the loan is repaid here, at the top (APP.RepayList, the Payment tab's list); the pinned "next payment" row goes */
     var repayHere = !APP.hasTab('payment') && S.mode !== 'bills' && S.repay && AD.dues.length;
@@ -189,12 +190,56 @@
         h(PS.Section, { label: 'Reminders' }, rows([sw('d3', '3 days before'), sw('d1', '1 day before'), sw('d0', 'On the day')])),
         h(PS.Section, { label: 'Schedule' }, rows([o.of ? { label: 'This payment', value: o.n + ' of ' + o.of } : { label: 'Repeats', value: all.length > 1 ? 'Monthly' : 'Just once' },
           { label: 'Due date', value: longDate(o.dueISO) }])),
-        h(PS.Section, { label: o.platform + ' history' }, rows([{ label: 'Number of payments', value: String(all.length) },
+        h(PS.Section, { label: o.platform + ' history', action: o.kind === 'utility' ? null : 'See all', onAction: function () { APP.go('bill-product', { seriesId: o.seriesId }); } }, rows([{ label: 'Number of payments', value: String(all.length) },
           { label: 'Paid so far', sub: many(done.length), value: PS.money(paidSum), strong: true },
           { label: 'Left to pay', sub: many(left.length), value: PS.money(leftSum), strong: true }])),
         own ? null : h(PS.LinkList, { items: [o.source === 'manual' ? { id: 'e', label: 'Edit this bill', onClick: function () { APP.go('bill-manual', { seriesId: o.seriesId }); } } : null,
           { id: 'x', label: 'Delete this bill', tone: 'danger', onClick: function () { APP.open('bill-delete', { seriesId: o.seriesId, back: true }); } }].filter(Boolean) }),
         h('p', { className: 'app-bills__src ps-t-caption-xs' }, own ? 'Your PeraSure loan' : o.source === 'manual' ? 'Added by you' : 'Uploaded · checked by PeraSure')));
+  });
+  /* ---- your loans: every loan product and card in one place (owner, 2026-12-11) — the totals, then each product, grouped ---- */
+  var LOANKINDS = [['perasure', 'PeraSure'], ['loan', 'Loan apps'], ['card', 'Credit cards']];   /* monthly bills (utilities) aren't loans */
+  function loanSums(list) {
+    var open = list.filter(function (x) { return !x.paid; }), done = list.filter(function (x) { return x.paid; });
+    var sum = function (xs, f) { return xs.reduce(function (t, x) { return t + (f(x) || 0); }, 0); };
+    return { all: list, open: open, done: done, total: sum(list, function (x) { return x.amount; }), paid: sum(done, paidOf), left: sum(open, function (x) { return x.amount; }),
+      late: open.filter(function (x) { return BD.status(x).key === 'overdue'; }) };
+  }
+  function shortDate(iso) { var q = BD.parts(iso); return MON[q.m] + ' ' + q.d; }
+  APP.screen('bills-loans', function BillsLoans() {
+    APP.use();
+    var occ = APP.billOccs(), series = APP.billSeries().filter(function (x) { return x.kind !== 'utility'; });
+    var mine = occ.filter(function (o) { return o.kind !== 'utility'; }), all = loanSums(mine), next = all.open.slice().sort(function (a, b) { return a.dueISO < b.dueISO ? -1 : 1; }).filter(function (o) { return o.dueISO >= BD.TODAY; })[0];
+    function row(se) {
+      var t = loanSums(occ.filter(function (o) { return o.seriesId === se.id; }));
+      var sub = se.kind === 'card' ? (t.open.length ? 'Next due ' + shortDate(t.open[0].dueISO) : 'Nothing due') : t.done.length + ' of ' + t.all.length + ' paid';
+      var st = t.late.length ? { key: 'overdue', label: t.late.length + ' overdue' } : !t.open.length ? { key: 'paid', label: 'Paid off' } : { key: 'later', label: '' };
+      return h(PS.BillItem, { key: se.id, platform: se.platform, dot: se.kind === 'perasure' ? 'brand' : se.dot, sub: sub, amount: t.left, status: st, onClick: function () { APP.go('bill-product', { seriesId: se.id }); } });
+    }
+    return h(APP.Page, { title: 'Your loans' }, series.length ? h('div', { className: 'app-stack-20' },
+      h(PS.BillsStats, { total: all.total, count: all.all.length, left: all.left, overdue: all.late.length, totalLabel: 'Total to repay', next: next ? 'Next on ' + shortDate(next.dueISO) : null }),
+      LOANKINDS.map(function (k) { var xs = series.filter(function (x) { return x.kind === k[0]; }); return xs.length ? group(k[0], k[1], xs.map(row)) : null; }))
+      : h(PS.EmptyState, { page: true, title: 'No loans yet', body: 'Add a loan app or a credit card and it shows up here with what’s left to pay.' }));
+  });
+  /* ---- one loan product: what's left, the summary, its payments to come and the ones paid; the PeraSure loan repays from here ---- */
+  APP.screen('bill-product', function BillProduct(p) {
+    APP.use();
+    var se = APP.billSeries().filter(function (x) { return x.id === p.params.seriesId; })[0];
+    if (!se) return h(APP.Page, { title: '' }, h(PS.EmptyState, { page: true, title: 'This loan is gone', body: 'It was deleted. Go back to see your other loans.' }));
+    var own = se.kind === 'perasure', t = loanSums(APP.billOccs().filter(function (o) { return o.seriesId === se.id; }));
+    var many = function (n) { return n + (n === 1 ? ' payment' : ' payments'); }, item = function (o) { return h(PS.BillItem, itemProps(o)); };
+    var status = t.late.length ? { label: t.late.length + ' overdue', tone: 'negative' } : { label: t.open.length ? 'Left to pay' : 'Paid off' };
+    return h(APP.Page, { title: se.platform, tint: true,
+      bottom: own && t.open.length ? h(PS.BottomBar, null, h(PS.Button, { block: true, onClick: function () { payPeraSure(t.open[0]); } }, 'Repay')) : null },
+      h('div', { className: 'app-stack-20' },
+        h(PS.BillHead, { platform: se.platform, dot: own ? 'brand' : se.dot, sub: own ? 'PeraSure loan' : KIND[se.kind] || 'Bill', amount: t.left, status: status }),
+        h(PS.Section, { label: 'Summary' }, h(PS.Card, { className: 'ps-details' }, h(PS.Rows, { rows: [
+          { label: 'Total to repay', value: PS.money(t.total) },
+          { label: 'Paid so far', sub: many(t.done.length), value: PS.money(t.paid), strong: true },
+          { label: 'Left to pay', sub: many(t.open.length), value: PS.money(t.left), strong: true },
+          t.open.length ? { label: 'Next due', value: longDate(t.open[0].dueISO) } : null].filter(Boolean) }))),
+        group('up', 'Payments to come', t.open.map(item), 'Nothing left to pay'),
+        group('paid', 'Paid', t.done.slice().reverse().map(item), 'Nothing paid yet')));
   });
   APP.sheet('bill-delete', { kind: 'card', label: 'Delete this bill', className: 'ps-confirm', render: function Del(p) {
     var se = APP.billSeries().filter(function (x) { return x.id === p.params.seriesId; })[0];
