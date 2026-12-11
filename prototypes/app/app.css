@@ -28,3 +28,7 @@ html.ps-edge .app-fab { bottom: calc(var(--spacing-padding-5xl) + var(--sb)); }
 .app-wd .ps-sb { visibility: hidden; }   /* the demo's drawn status bar: hidden on a phone there too */
 .app-wd__tune { position: absolute; right: 16px; top: 56px; z-index: 11; height: 40px; display: flex; align-items: center; }
 html.ps-edge .app-wd__tune { top: calc(56px + var(--e)); }
+/* Bills tab (screens-bills.js): the month's totals are a tappable card; the list view's month switcher; the empty page's two buttons */
+.app-bills__sum { display: block; width: 100%; text-align: left; }
+.app-bills__monthbar { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-gap-sm); }
+.app-bills__empty { width: 100%; }

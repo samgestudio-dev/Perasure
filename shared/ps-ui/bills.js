@@ -96,4 +96,29 @@
       h('div', { className: 'ps-bsum__bar', role: 'progressbar', 'aria-label': 'Paid this month', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(done * 100) },
         h('i', { style: { transform: 'scaleX(' + done + ')' } })));
   };
+
+  /* BillsDay: a titled group of payments (a day under the calendar, or a date in the list) with lines between them; empty: the line shown when
+     there is nothing (“Nothing due this day”). title · tone negative (the overdue group) · empty · children (PS.BillRow) */
+  PS.BillsDay = function BillsDay(p) {
+    var kids = R.Children.toArray(p.children).filter(Boolean);
+    return h('section', { className: PS.cx('ps-bday', p.tone === 'negative' && 'ps-bday--negative') },
+      p.title ? h('p', { className: 'ps-bday__title ps-t-section-xs' }, p.title) : null,
+      kids.length ? h('div', { className: 'ps-bday__rows' }, kids) : h('p', { className: 'ps-bday__none ps-t-body-md' }, p.empty || 'Nothing due this day'));
+  };
+
+  /* BillsPromo: what the Bills tab gives someone who hasn't added a bill yet (an Express user): a blurred month as a preview, three things they
+     get, and two ways in. preview (a PS.BillsCalendar's props for the blurred month) · onUpload · onManual */
+  var PERKS = [['calendar', 'Every bill on one calendar', 'Your PeraSure payments and the bills from other apps and cards, side by side.'],
+    ['bell', 'A reminder before each due date', 'We remind you 3 days before, the day before and on the day.'],
+    ['arrow-up', 'A way to Plus', 'Once we’ve checked the bills you upload, you move to Plus, where limits can go higher.']];
+  PS.BillsPromo = function BillsPromo(p) {
+    return h('div', { className: 'ps-bpromo' },
+      p.preview ? h('div', { className: 'ps-bpromo__peek', 'aria-hidden': true, inert: '' }, h(PS.BillsCalendar, Object.assign({ onSelect: function () {}, onMonth: function () {} }, p.preview))) : null,
+      h('p', { className: 'ps-bpromo__title ps-t-title-md' }, 'See all your bills in one place'),
+      h('ul', { className: 'ps-bpromo__perks' }, PERKS.map(function (k) {
+        return h('li', { key: k[0], className: 'ps-bpromo__perk' }, h('span', { className: 'ps-bpromo__icon' }, h(PS.Icon, { name: k[0], size: 20, color: 'primary' })),
+          h('span', { className: 'ps-bpromo__text' }, h('span', { className: 'ps-t-label-md' }, k[1]), h('span', { className: 'ps-t-caption-sm ps-c-secondary' }, k[2])));
+      })),
+      h('div', { className: 'ps-bpromo__acts' }, h(PS.Button, { block: true, onClick: p.onUpload }, 'Upload a bill'), h(PS.Button, { block: true, variant: 'text', onClick: p.onManual }, 'Add one by hand')));
+  };
 })();

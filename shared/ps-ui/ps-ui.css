@@ -1534,3 +1534,17 @@ html.ps-landing body { -webkit-text-size-adjust: 100%; }
 .ps-bsum__late { margin-left: auto; }
 .ps-bsum__bar { height: 0.25rem; border-radius: var(--radius-full); background: var(--bg-muted); overflow: hidden; }
 .ps-bsum__bar > i { display: block; height: 100%; background: var(--bg-accent-emphasis); transform-origin: left; transition: transform 0.3s ease; }
+.ps-bpromo { display: flex; flex-direction: column; gap: var(--spacing-gap-xl); }
+.ps-bpromo__peek { padding: var(--spacing-padding-lg); border-radius: var(--radius-xl); background: var(--bg-default); filter: blur(0.1875rem); opacity: 0.7; pointer-events: none; user-select: none; }   /* a preview, not the real month */
+.ps-bpromo__title { color: var(--fg-default); text-wrap: balance; }
+.ps-bpromo__perks { display: flex; flex-direction: column; gap: var(--spacing-gap-lg); }
+.ps-bpromo__perk { display: flex; align-items: flex-start; gap: var(--spacing-gap-md); }
+.ps-bpromo__icon { flex: none; width: 2.5rem; height: 2.5rem; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-full); background: var(--bg-default); }
+.ps-bpromo__text { display: flex; flex-direction: column; gap: var(--spacing-gap-2xs); color: var(--fg-default); }
+.ps-bpromo__acts { display: flex; flex-direction: column; gap: var(--spacing-gap-xs); }
+.ps-bday { display: flex; flex-direction: column; }
+.ps-bday__title { padding-top: var(--spacing-padding-md); color: var(--fg-subtle); }
+.ps-bday__none { padding: var(--spacing-padding-md) 0; color: var(--fg-subtle); }
+.ps-bday--negative .ps-bday__title { color: var(--fg-danger); }
+.ps-bday__rows > * + * { border-top: var(--stroke-width-default) solid var(--border-muted); }
+
