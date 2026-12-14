@@ -129,6 +129,7 @@
       var root = s.parentNode, host = PS.pageOf(root), f = fade.current;
       var b = (bot.current && bot.current.firstElementChild) || host.querySelector('.ps-nav'), own = bot.current && bot.current.firstElementChild;
       var top = s.scrollTop, left = s.scrollHeight - s.clientHeight - top, bh = (b && b.offsetHeight) || 108, oh = own ? own.offsetHeight : 0;
+      if (s.scrollHeight - s.clientHeight <= 1) top = left = 0;   /* a page no taller than the screen (the column's 1 px that lets every page bounce: ps-ui.css .ps-col) */
       var on = top > 0;
       if (on !== liveRef.current) { liveRef.current = on; setLive(on); }
       /* the bars have no colour while they cover nothing (owner): the header's fades in over the first 24 px of scroll, the bottom one

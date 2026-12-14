@@ -115,7 +115,11 @@ html.ps-edge .ps-screen { top: calc(-1 * var(--e)); height: calc(100% + var(--e)
    home card under the Credit limit screen while that closes into it — the card's content then appeared only when the screen went */
 .ps-scroll::-webkit-scrollbar { width: 0; height: 0; }
 .ps-col { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: var(--spacing-gap-xl);
-  padding: var(--ps-col-top, calc(40px + 4.75rem)) var(--spacing-page-x-sm) max(var(--ps-col-bottom, 10.25rem), var(--ps-bot-room, 0px)); min-height: 100%; }
+  padding: var(--ps-col-top, calc(40px + 4.75rem)) var(--spacing-page-x-sm) max(var(--ps-col-bottom, 10.25rem), var(--ps-bot-room, 0px)); min-height: calc(100% + 1px); }
+/* every page over-scrolls (owner, 2026-12-14): pulled down at the top or pushed up at the end it rubber-bands and springs back, however short
+   its content. iOS only bounces a scroller that can scroll, so the column is always 1 px taller than the screen (PS.Screen ignores that 1 px).
+   Page sheets keep their own bounce (PS.PageSheet's rubber band, PS.useSheetPull), so their column is not stretched. */
+.ps-psheet__card .ps-col { min-height: 100%; }
 html.ps-edge .ps-col { padding-top: calc(var(--ps-col-top, calc(40px + 4.75rem)) + var(--e)); padding-bottom: max(calc(var(--ps-col-bottom, 10.25rem) + var(--sb)), var(--ps-bot-room, 0px)); }
 /* --ps-bot-room (PS.Screen): the page's own bottom bar + 16, so content can always scroll out from under a bar that large text made tall */
 

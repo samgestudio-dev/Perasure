@@ -65,6 +65,10 @@ bundle was unpacked onto the shared environment):
 - iOS Safari 26+ (floating toolbar): `viewport-fit=cover`, extend the top/bottom bars behind the status bar
   and search bar; bottom nav / primary button sits 24px above the search bar. `?debug=1` on the withdraw
   demo shows the measured insets.
+- **Every page over-scrolls** (global standard, owner 2026-12-14): pulled down at the top or pushed up at the end, a page rubber-bands and
+  springs back like the Home / Payment / Account tabs, however short its content. `PS.Screen` does it for every page (its column is always
+  1 px taller than the screen, since iOS only bounces a scroller that can scroll; the bars ignore that 1 px). Don't give a page its own
+  scroller or `overscroll-behavior: none`; page sheets keep their own bounce (below).
 - **Page sheets** (`PS.PageSheet`; in the app `APP.go(name, params, 'sheet')`): a whole page that rises over the one it came from, from a padding under
   the status bar (room for its shadow) to the bottom, the page behind as it is under the scrim (no shrink); its header is a veil in the page's glow colour fading down, not a solid band;
   it takes slides as the sheets below do, and pushed up past the end of its content the card stays put while its content over-scrolls and springs back.
