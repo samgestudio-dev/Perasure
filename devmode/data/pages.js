@@ -113,7 +113,8 @@ window.DM_PAGES = (function () {
         { name: '日历（样例账单）', en: 'Calendar (sample bills)', q: P },
         { name: '列表', en: 'List', q: P, js: "(function t() { var b = [].slice.call(document.querySelectorAll('[role=tab], button')).filter(function (x) { return x.textContent === 'List'; })[0]; if (b) b.click(); else setTimeout(t, 50); })()" },
         { name: '审核中', en: 'Bills in review', q: P + '&bills=review' },
-        { name: 'Express · 介绍页（还没有账单）', en: 'Express · Promo (no bills yet)', q: A },
+        { name: 'Express · Plus 介绍页（还没有账单）', en: 'Express · Plus pitch (no bills yet)', q: A },
+        { name: 'Express · Plus 介绍页（没填完资料：Upgrade to Plus）', en: 'Express · Plus pitch (application not finished)', q: 'mode=express&user=new&loan=none' },
         { name: '只管账单 · 空', en: 'Bills only · empty', q: 'user=new&mode=bills&bills=none' },
         { name: '版本 B · 在账单里还款', en: 'Version B · repay in Bills', q: P + '&nav=b&repayCoupons=3' }] },
       { id: 'bill', name: '账单详情', en: 'Bill detail', kind: 'sheet', q: P, tab: 'bills', js: sheet('bill', "{ occId: 'bpi-2' }"), states: [

@@ -1785,3 +1785,8 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
 .ps-ppitch__iicon { flex: none; width: 2.5rem; height: 2.5rem; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-full); background: var(--bg-inset); }
 .ps-ppitch__itext { display: flex; flex-direction: column; gap: var(--spacing-gap-2xs); color: var(--fg-default); }
 .ps-ppitch__acts { display: flex; flex-direction: column; gap: var(--spacing-gap-xs); }
+
+/* PlusSkip: before skipping the Plus bill at the end of the application — what they'd miss (in a .ps-confirm card sheet) */
+.ps-plusskip__list { display: flex; flex-direction: column; gap: var(--spacing-gap-sm); padding: var(--spacing-padding-md); border-radius: var(--radius-lg); background: var(--bg-inset); }
+.ps-plusskip__row { display: flex; align-items: center; gap: var(--spacing-gap-sm); color: var(--fg-default); }
+.ps-plusskip__icon { flex: none; width: 1.75rem; height: 1.75rem; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-full); background: var(--bg-default); }

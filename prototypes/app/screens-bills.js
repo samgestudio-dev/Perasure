@@ -83,7 +83,10 @@
     if (S.mode !== 'bills' && !outside.length && !S.pending.length) {
       var sample = BD.occurrences(BD.sample());
       /* Express: the case for Plus (PS.PlusPitch, owner 2026-12-14); Plus with nothing added yet keeps the bill tool's intro */
-      var promo = S.mode === 'express' ? h(PS.PlusPitch, { key: 'promo', onUpload: upload, onManual: manual })
+      /* not finished applying yet (new): Upgrade to Plus carries on with the application, the bill comes at its end (owner, 2026-12-14) */
+      var notApplied = S.user === 'new' || S.user === 'guest';
+      var upgrade = function () { APP.set({ path: 'plus' }); if (!APP.signedIn()) APP.go('login'); else APP.apply(); };
+      var promo = S.mode === 'express' ? h(PS.PlusPitch, { key: 'promo', step: notApplied ? 'apply' : 'upload', onUpgrade: upgrade, onUpload: upload, onManual: manual })
         : h(PS.BillsPromo, { key: 'promo', preview: { month: { y: t.y, m: t.m }, marks: BD.marks(sample, t.y, t.m), selected: BD.TODAY, today: BD.TODAY }, onUpload: upload, onManual: manual });
       return h(PS.Screen, col, repay ? h('div', { className: 'app-stack-12' }, repay, promo) : promo);   /* version B: Bills is the only place to repay, so the loan stays on top */
     }
@@ -459,7 +462,9 @@
       if (from === 'declined') { APP.run(function () { APP.set({ pending: patch.pending }); APP.back(); APP.say('Thanks, we’ve got your bills. We’ll look at them when you apply again.', 3600); }); return; }
       APP.run(function () { APP.set(patch); APP.back(); APP.say('Thanks, we’ve got your bills. We’ll check them, usually within 2–12 hours. You can still borrow with Express.', 3800); });
     }
-    return h(APP.Page, { title: '', colBottom: 140, bottom: h(PS.BottomBar, null, h(PS.Button, { block: true, inactive: !ready, onClick: submit }, 'Submit')) },
+    /* at the end of the application the bill can be skipped (owner, 2026-12-14): Skip asks first (PlusSkip) */
+    var skip = from === 'apply' ? [APP.tune(), h(PS.Glass, { key: 'skip', round: false, onClick: function () { APP.open('plus-skip'); } }, 'Skip')] : undefined;
+    return h(APP.Page, { title: '', colBottom: 140, right: skip, bottom: h(PS.BottomBar, null, h(PS.Button, { block: true, inactive: !ready, onClick: submit }, 'Submit')) },
       from === 'declined' ? h(APP.Head, { title: 'Add a bill', body: 'A credit card or loan app bill gives us more to go on when you apply again. Screenshots are fine.' })   /* no upgrade, no limit (spec) */
         : h(APP.Head, { title: 'Add your bills for Plus', body: 'We check them by hand, usually within 2–12 hours. Screenshots are fine.' }),
       h('div', { className: 'app-stack-20' },
@@ -467,6 +472,12 @@
         h('div', { className: 'app-stack-12' }, h(PS.SectionLabel, null, 'OPTIONAL'), PLUS_OPT.map(list)),
         h(PS.FileNote, null, 'Supports JPG, JPEG, PNG and PDF')));
   });
+
+  /* Skip Plus for now? — skipping sends the application with Express (and no Plus path); Add a bill stays on the upload */
+  APP.sheet('plus-skip', { kind: 'card', label: 'Skip Plus for now?', className: 'ps-confirm', render: function () {
+    return h(PS.PlusSkip, { onClose: APP.close, onAdd: APP.close, onSkip: function () {
+      APP.close(); APP.set({ mode: 'express', path: 'express' }); APP.sendApplication(); } });
+  } });
 
   /* ---- bills we're still checking: not on the calendar until we've checked them (owner) ---- */
   APP.screen('bills-review', function BillsReview() {

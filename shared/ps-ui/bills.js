@@ -168,7 +168,11 @@
     ['receipt', 'What to upload', 'A recent credit card statement or loan app bill that shows its due date.'],
     ['info', 'If we can’t use it', 'We’ll tell you why. You can upload another bill, or stay on Express.']];
   function sparkle() { return h('svg', { className: 'ps-ppitch__spark', viewBox: '0 0 12 12', 'aria-hidden': true }, h('path', { d: 'M6 0Q6 6 12 6Q6 6 6 12Q6 6 0 6Q6 6 6 0Z' })); }
+  /* step 'apply' (an Express user who hasn't finished the application, owner 2026-12-14): the way in is Upgrade to Plus, which
+     carries on with the application and asks for the bill at its end; no Add one by hand. Default 'upload' (application done).
+     onUpgrade (step 'apply') */
   PS.PlusPitch = function PlusPitch(p) {
+    var apply = p.step === 'apply', go = apply ? p.onUpgrade : p.onUpload, cta = apply ? 'Upgrade to Plus' : 'Upload a bill';
     function col(plus) {
       return h('div', { className: PS.cx('ps-ppitch__col', plus ? 'ps-ppitch__col--plus' : 'ps-ppitch__col--express') },
         h('p', { className: 'ps-ppitch__colhead' }, plus ? h(R.Fragment, null, h('span', { className: 'ps-t-label-md' }, 'With'), h(PS.PlusBadge, { size: 'md' }))
@@ -185,14 +189,14 @@
         h('div', { className: 'ps-ppitch__top' },
           h('div', { className: 'ps-ppitch__intro' },
             h('p', { className: 'ps-t-title-md' }, 'Move up to Plus'),
-            h('p', { className: 'ps-t-caption-sm ps-ppitch__sub' }, 'Add one credit card or loan app bill. We check it by hand, and your limit can go higher.')),
+            h('p', { className: 'ps-t-caption-sm ps-ppitch__sub' }, apply ? 'Finish your application, then add one credit card or loan app bill. We check it by hand, and your limit can go higher.' : 'Add one credit card or loan app bill. We check it by hand, and your limit can go higher.')),
           h('img', { className: 'ps-ppitch__art', src: PS.asset('art/plus-pitch.svg'), alt: '' })),
         h('div', { className: 'ps-ppitch__perks' },
           h('div', { className: 'ps-ppitch__perk' }, h('span', { className: 'ps-t-title-sm' }, 'Higher limit'), h('span', { className: 'ps-t-caption-xs ps-ppitch__sub' }, 'Once it’s checked')),
           h('span', { className: 'ps-ppitch__rule', 'aria-hidden': true }),
           h('div', { className: 'ps-ppitch__perk' }, h('span', { className: 'ps-t-title-sm' }, 'Better chance'), h('span', { className: 'ps-t-caption-xs ps-ppitch__sub' }, 'Of approval'))),
         h('p', { className: 'ps-ppitch__note ps-t-label-sm' }, sparkle(), 'Usually checked in 2⁠–⁠12 hours', sparkle()),
-        h(PS.Button, { block: true, className: 'ps-ppitch__cta', onClick: p.onUpload }, 'Upload a bill')),
+        h(PS.Button, { block: true, className: 'ps-ppitch__cta', onClick: go }, cta)),
       h('div', { className: 'ps-ppitch__compare' }, col(true), col(false)),
       h('div', { className: 'ps-ppitch__about' },
         h(PS.SectionLabel, null, 'ABOUT PLUS'),
@@ -201,8 +205,25 @@
             h('span', { className: 'ps-ppitch__iicon' }, h(PS.Icon, { name: a[0], size: 20, color: 'primary' })),
             h('span', { className: 'ps-ppitch__itext' }, h('span', { className: 'ps-t-label-md' }, a[1]), h('span', { className: 'ps-t-caption-sm ps-c-secondary' }, a[2])));
         }))),
-      h('div', { className: 'ps-ppitch__acts' }, h(PS.Button, { block: true, onClick: p.onUpload }, 'Upload a bill'),
-        h(PS.Button, { block: true, variant: 'text', onClick: p.onManual }, 'Add one by hand')));
+      h('div', { className: 'ps-ppitch__acts' }, h(PS.Button, { block: true, onClick: go }, cta),
+        apply ? null : h(PS.Button, { block: true, variant: 'text', onClick: p.onManual }, 'Add one by hand')));
+  };
+
+  /* PlusSkip: the card sheet that asks before someone skips the Plus bill at the end of the application (owner, 2026-12-14) — what they
+     won't get without it, that they can add one later, and the two answers. Put the sheet in className 'ps-confirm'.
+     onAdd (stay and add a bill) · onSkip (send the application with Express) · onClose */
+  var SKIP_LOSE = [['arrow-up', 'A higher limit, once we’ve checked your bill'], ['check-circle-filled', 'A better chance of approval'],
+    ['calendar', 'Your bills on one calendar, with reminders']];
+  PS.PlusSkip = function PlusSkip(p) {
+    return h(R.Fragment, null,
+      h('div', { className: 'ps-confirm__text' }, h(PS.SheetHead, { align: 'left', title: 'Skip Plus for now?', onClose: p.onClose }),
+        h('p', { className: 'ps-t-body-md' }, 'Without a bill, you’ll apply with Express. Here’s what you’d miss:'),
+        h('div', { className: 'ps-plusskip__list' }, SKIP_LOSE.map(function (x) {
+          return h('div', { key: x[0], className: 'ps-plusskip__row' }, h('span', { className: 'ps-plusskip__icon' }, h(PS.Icon, { name: x[0], size: 16, color: 'brand' })),
+            h('span', { className: 'ps-t-label-md' }, x[1]));
+        })),
+        h('p', { className: 'ps-t-caption-sm ps-c-secondary' }, 'You can add a bill later from Bills.')),
+      h(PS.ButtonRow, null, h(PS.Button, { variant: 'neutral', size: 'md', onClick: p.onSkip }, 'Skip for now'), h(PS.Button, { size: 'md', onClick: p.onAdd }, 'Add a bill')));
   };
 
   /* BillsPromo: what the Bills tab gives someone who hasn't added a bill yet (an Express user): a blurred month as a preview, three things they

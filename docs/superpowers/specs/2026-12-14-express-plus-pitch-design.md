@@ -42,3 +42,11 @@ section, a pinned action). It replaces the current intro page (`PS.BillsPromo`) 
 
 ## Left to the builder
 Exact spacing and type styles (tokens only), the hero's art size, how the comparison cards overlap, the gallery states' names.
+
+## Added the same day: Express that hasn't finished applying (owner)
+- The Bills tab shows the same page, but its way in is **Upgrade to Plus** (no Add one by hand); the hero text says to finish the
+  application first. Upgrade carries on with the application; its last step asks for the bill.
+- That bill step can be skipped: **Skip** (top right) opens a card sheet, `PS.PlusSkip` — "Skip Plus for now?", what they'd miss
+  (a higher limit once we've checked the bill, a better chance of approval, bills on one calendar), "You can add a bill later from
+  Bills.", **Skip for now** (sends the application with Express) / **Add a bill** (stays).
+- Once the application is in, the page is as above (Upload a bill).
