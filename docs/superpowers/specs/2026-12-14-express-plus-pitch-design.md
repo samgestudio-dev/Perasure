@@ -24,7 +24,7 @@ section, a pinned action). It replaces the current intro page (`PS.BillsPromo`) 
 - **Comparison columns:** "With Plus" (white card, in front) vs "Express" (grey card, behind), as in the reference.
 - **Built as a shared component first**: `PS.PlusPitch` in `shared/ps-ui/bills.js` (+ ps-ui.css), gallery entry with its states,
   then `screens-bills.js` shows it for Express with no bills yet (Plus with no bills keeps `BillsPromo`).
-- **Art:** drawn in code as a flat SVG (`art/plus-pitch.svg`), colours taken from the GSAP illustrations.
+- **Art:** first drawn in code as a flat SVG; then replaced by the moving picture below (the still was removed).
 - **No pinned button over the tab bar** (my call): Upload a bill sits in the hero card and again, with Add one by hand, at the end.
 
 ## Page, top to bottom (copy follows perasure-tone-of-voice)
@@ -50,3 +50,14 @@ Exact spacing and type styles (tokens only), the hero's art size, how the compar
   (a higher limit once we've checked the bill, a better chance of approval, bills on one calendar), "You can add a bill later from
   Bills.", **Skip for now** (sends the application with Express) / **Add a bill** (stays).
 - Once the application is in, the page is as above (Upload a bill).
+
+## Motion (owner, same day)
+The hero picture moves; the design was reported to the owner and approved with an added arrow.
+- **Picture:** the `coupon-amount` GSAP module as it is (ticket lands, print fills in, the ₱ coin pops on turning, ~1.1 s; then a
+  seamless 2.4 s loop: it floats, the coin turns a full circle with a hop). Not re-imagined.
+- **Arrow:** a flat green up arrow (coin green with its shadow green offset) rises off the coin each time it hops (+0.45 s into the
+  loop): 20 up over 1.2 s, ease-out, fading in then out. It reads the coupon's own timeline, so it pauses with it off screen.
+- **Sparkles** behind the coupon (the old still's stars and dots, same colours) fade in at 0.4 s, then each twinkles on its own beat
+  (2.4–3.4 s): 60 %↔100 % size, 40 %↔100 % opacity, ±12° turn, sine in-out.
+- **Glow** at the card's foot breathes: 4.8 s, in 2.2 s (70 %→100 % opacity, 4 % bigger from its foot), out 2.6 s, no hold. Only this card.
+- **Reduced motion:** the coupon's resting frame, no arrow, still sparkles and glow.

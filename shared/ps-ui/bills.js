@@ -159,7 +159,7 @@
 
   /* PlusPitch: the Bills tab of an Express user who hasn't added a bill — the case for moving up to Plus (owner, 2026-12-14; spec
      docs/superpowers/specs/2026-12-14-express-plus-pitch-design.md; layout after the owner's reference, a "My Benefits" page). A navy hero
-     card (the credit card's ground and glow) with the flat art (art/plus-pitch.svg, in the GSAP illustrations' palette), the two things
+     card (the credit card's ground and glow) with the moving picture (PlusArt below) and a breathing glow, the two things
      Plus gives (no laurels: owner, 2026-12-14) and how long the check takes; With Plus (white, in front) beside Express (grey, behind); About Plus; the
      two ways in again at the end (not pinned: the tab bar is there). No amounts: nothing is promised (tone of voice). onUpload · onManual */
   var PITCH_ROWS = [['arrow-up', 'A higher limit', 'Our standard limit'], ['check-circle-filled', 'A better chance of approval', 'Standard review'],
@@ -167,6 +167,47 @@
   var PITCH_ABOUT = [['clock', 'How we check', 'We check your bill by hand, usually within 2⁠–⁠12 hours. You can keep borrowing on Express while you wait.'],
     ['receipt', 'What to upload', 'A recent credit card statement or loan app bill that shows its due date.'],
     ['info', 'If we can’t use it', 'We’ll tell you why. You can upload another bill, or stay on Express.']];
+  /* PlusArt: the hero's moving picture (owner, 2026-12-14): the coupon GSAP as it is (animations/coupon-amount: the ticket lands, its
+     print fills in, the ₱ coin pops on turning; then it floats and the coin turns with a hop), a green arrow that rises off the coin with
+     each hop (driven from the coupon's own timeline, so it pauses with it off screen), and sparkles behind it that twinkle, each on its
+     own beat. Reduced motion: the coupon's resting frame, no arrow, still sparkles. */
+  var STARS = [[14, 30, 9, '#C9B6FF', 3.2, 0], [106, 18, 6, '#A6DFDB', 2.6, 0.5], [12, 94, 6, '#AAFF00', 2.9, 1.1],
+    [42, 10, 3, '#AAFF00', 2.4, 0.3, 1], [112, 66, 3, '#FF9DDE', 3.4, 0.8, 1], [62, 114, 2.5, '#C9B6FF', 2.8, 1.4, 1], [4, 62, 2.5, '#A6DFDB', 3.0, 0.2, 1]];
+  var ARROW = 'M0 -7L6.5 -0.5H2.6V6.5H-2.6V-0.5H-6.5Z';   /* centred on (0, 0), 13 tall */
+  function PlusArt() {
+    var mount = R.useRef(null), arrow = R.useRef(null);
+    R.useEffect(function () {
+      var dead = false, api = null, tick = null;
+      PS.loadGsapModule(PS.root + 'animations/coupon-amount/gsap/coupon-amount.js').then(function (mod) {
+        if (dead || !mount.current) return;
+        api = mod.createCouponAmount(mount.current, { autoplay: !PS.reduce });
+        if (PS.reduce) return;
+        var L = mod.MARKERS.loop / mod.FPS, el = arrow.current;
+        /* in each loop the coin hops at +0.45 s (coupon-amount): the arrow leaves its top then, rises 20 and fades out over 1.2 s */
+        tick = function () {
+          var u = api.timeline.time() - L, p = (u - 0.45) / 1.2;
+          if (u < 0 || p < 0 || p > 1) { el.setAttribute('opacity', 0); return; }
+          var e = 1 - Math.pow(1 - p, 3), y = 36 - 20 * e, sc = 0.6 + 0.4 * Math.min(1, p / 0.3);
+          el.setAttribute('opacity', p < 0.2 ? p / 0.2 : p > 0.6 ? (1 - p) / 0.4 : 1);
+          el.setAttribute('transform', 'translate(62.3 ' + y.toFixed(2) + ') scale(' + sc.toFixed(3) + ')');
+        };
+        window.gsap.ticker.add(tick);
+      }, function () {});
+      return function () { dead = true; if (tick) window.gsap.ticker.remove(tick); if (api) api.destroy(); };
+    }, []);
+    return h('span', { className: 'ps-ppitch__art', 'aria-hidden': true },
+      h('svg', { className: 'ps-ppitch__stars', viewBox: '0 0 120 120' }, STARS.map(function (x, i) {
+        var st = { animationDuration: x[4] + 's', animationDelay: x[5] + 's' };
+        return x[6] ? h('circle', { key: i, className: 'ps-ppitch__star', cx: x[0], cy: x[1], r: x[2], fill: x[3], style: st })
+          : h('path', { key: i, className: 'ps-ppitch__star', fill: x[3], style: st,
+            d: 'M' + x[0] + ' ' + (x[1] - x[2]) + 'Q' + x[0] + ' ' + x[1] + ' ' + (x[0] + x[2]) + ' ' + x[1] + 'Q' + x[0] + ' ' + x[1] + ' ' + x[0] + ' ' + (x[1] + x[2])
+              + 'Q' + x[0] + ' ' + x[1] + ' ' + (x[0] - x[2]) + ' ' + x[1] + 'Q' + x[0] + ' ' + x[1] + ' ' + x[0] + ' ' + (x[1] - x[2]) + 'Z' });
+      })),
+      h('span', { className: 'ps-ppitch__stage' }, h('span', { className: 'ps-ppitch__coupon', ref: mount }),
+        h('svg', { className: 'ps-ppitch__rise', viewBox: '0 0 80 80' }, h('g', { ref: arrow, opacity: 0 },
+          h('path', { d: ARROW, fill: '#1F9158', transform: 'translate(1.1 1.1)', stroke: '#1F9158', strokeWidth: 1.4, strokeLinejoin: 'round' }),
+          h('path', { d: ARROW, fill: '#58E09A', stroke: '#58E09A', strokeWidth: 1.4, strokeLinejoin: 'round' })))));
+  }
   function sparkle() { return h('svg', { className: 'ps-ppitch__spark', viewBox: '0 0 12 12', 'aria-hidden': true }, h('path', { d: 'M6 0Q6 6 12 6Q6 6 6 12Q6 6 0 6Q6 6 6 0Z' })); }
   /* step 'apply' (an Express user who hasn't finished the application, owner 2026-12-14): the way in is Upgrade to Plus, which
      carries on with the application and asks for the bill at its end; no Add one by hand. Default 'upload' (application done).
@@ -185,12 +226,12 @@
     }
     return h('div', { className: 'ps-ppitch' },
       h('div', { className: 'ps-credit ps-ppitch__hero' },
-        h('img', { className: 'ps-credit__glow', src: PS.asset('art/card-glow.svg'), alt: '' }),
+        h('img', { className: 'ps-credit__glow ps-ppitch__glow', src: PS.asset('art/card-glow.svg'), alt: '' }),   /* it breathes */
         h('div', { className: 'ps-ppitch__top' },
           h('div', { className: 'ps-ppitch__intro' },
             h('p', { className: 'ps-t-title-md' }, 'Move up to Plus'),
             h('p', { className: 'ps-t-caption-sm ps-ppitch__sub' }, apply ? 'Finish your application, then add one credit card or loan app bill. We check it by hand, and your limit can go higher.' : 'Add one credit card or loan app bill. We check it by hand, and your limit can go higher.')),
-          h('img', { className: 'ps-ppitch__art', src: PS.asset('art/plus-pitch.svg'), alt: '' })),
+          h(PlusArt)),
         h('div', { className: 'ps-ppitch__perks' },
           h('div', { className: 'ps-ppitch__perk' }, h('span', { className: 'ps-t-title-sm' }, 'Higher limit'), h('span', { className: 'ps-t-caption-xs ps-ppitch__sub' }, 'Once it’s checked')),
           h('span', { className: 'ps-ppitch__rule', 'aria-hidden': true }),

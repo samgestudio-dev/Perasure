@@ -105,12 +105,13 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   (the bill tool, no loan: Home · Bills · Account). Express moves up by uploading a bill (Account, credit limit page, Home); Bills only by
   applying for a loan (the application ends with the Plus upload). Tune "Not chosen yet" opens on the choice page (a new account, no loan).
   Express hasn't added a bill: the sample bills are for Plus and Bills only, so Express's Bills tab is the case for Plus (`PlusPitch`:
-  hero card with flat art `art/plus-pitch.svg`, two benefits, With Plus vs Express, About Plus; owner, 2026-12-14, spec
+  hero card whose picture moves (the `coupon-amount` GSAP as it is, a green arrow rising off the coin with each hop, twinkling
+  sparkles) over a breathing glow, two benefits, With Plus vs Express, About Plus; owner, 2026-12-14, spec
   `docs/superpowers/specs/2026-12-14-express-plus-pitch-design.md`) until it adds one. Plus with nothing added keeps `BillsPromo`.
   Express that hasn't finished the application (user new) sees it with **Upgrade to Plus** (step 'apply'): it carries on with the
   application (path 'plus'), whose last step asks for the bill (`plus-upload`, from 'apply'); that step has **Skip**, which asks
   first (`PlusSkip` sheet `plus-skip`: what they'd miss) and then sends the application with Express (owner, 2026-12-14).
-  New art in that flat style is drawn in code (SVG, the GSAP illustrations' palette), not generated (owner).
+  New art in that flat style comes from the existing GSAP animations or is drawn in code, never generated (owner).
 - **Defaults change nothing that was there before:** Tune's defaults are Express, no Plus check, sample bills and navigation A, so every
   older page and demo (first-application included) looks and behaves as before; the Bills tab is the only addition (for Express, the
   intro page). Dev Mode's Bills states use Plus to show the tool with the sample bills.
