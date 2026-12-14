@@ -11,6 +11,7 @@
   --ps-bill-dot-4: var(--palette-mist-500); --ps-bill-dot-5: var(--palette-blue-300);
   /* Bills: the day numbers in Monzo's calendar — smaller than any caption style and bold (owner, 2026-12-11; no text style has this pair) */
   --ps-bill-cal-day-size: var(--font-size-caption-xs); --ps-bill-cal-day-line: var(--font-line-height-caption-xs); --ps-bill-cal-day-weight: var(--font-weight-semi-bold);   /* one step under bold (owner, 2026-12-14) */
+  --ps-bill-cal-amt-size: 0.625rem;          /* Bills calendar: each day's amount, 10 px — under the smallest font size token (11); owner's call, 2026-12-14 */
   --ps-weight-light: 300;                   /* Figma text style Body/lg-light (Hanken Grotesk Light) — no weight token */
   --ps-shade-30: rgba(0, 1, 40, 0.3);        /* Figma: the shadow colour at 30% (credit card track, Withdraw button) — no token */
   --ps-countdown: #ff5e00;                   /* Figma: coupon countdown text and clock — no token */
@@ -1693,7 +1694,7 @@ html.ps-landing body { -webkit-text-size-adjust: 100%; }
 .ps-bmon__bill { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-gap-2xs); }
 .ps-bmon__logo { position: relative; display: flex; }
 .ps-bmon__more { position: absolute; left: 100%; top: 0; padding-left: var(--spacing-padding-2xs); color: var(--fg-subtle); }
-.ps-bmon__amt { color: var(--fg-default); white-space: nowrap; }   /* Label/xs: the day's total in semibold (owner, 2026-12-11); its own weight, apart from the day number */
+.ps-bmon__amt { color: var(--fg-default); white-space: nowrap; font-size: var(--ps-bill-cal-amt-size); }   /* Label/xs in semibold at 10 px (owner, 2026-12-14); its own weight, apart from the day number */
 .ps-bitem { display: flex; align-items: center; gap: var(--spacing-gap-md); cursor: pointer; }   /* no padding: the list spaces it (Card + Rows, 16 + a line) */
 .ps-bitem__main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-gap-2xs); }
 .ps-bitem__name { color: var(--fg-default); overflow-wrap: anywhere; }
