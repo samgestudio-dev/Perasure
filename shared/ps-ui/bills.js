@@ -406,7 +406,7 @@
      small decimals (a card's minimum under it) and a chevron. Overdue: the line under the amount is red; paid: greyed; the PeraSure loan has
      Pay in place of the chevron while unpaid. An unknown amount reads "Amount not set".
      On one platform's own page the platform is known: logo: false drops the logo and title replaces the name (the date, "Payment 2 of 4" under it).
-     In the calendar's card (Monzo's dated list, owner 2026-12-11) a row is only logo, name and amount: no line under the name, no chevron
+     Compact (the calendar card's rows until 2026-12-14, now BillEvent) a row is only logo, name and amount: no line under the name, no chevron
      (chevron: false), a smaller logo (logoSize: 'md', 28 px), a quieter amount (amountSize: 'sm': semi-bold, 14 — Number/xs is bold, 16).
      platform · dot · title (in place of the platform's name) · logo (default true) · logoSize (BillLogo size) · sub · amount · num (the amount's size, default 'xs') · amountSize ('sm')
      · minimum · status { key, label } · chevron (default true) · onPay · onClick */
@@ -425,17 +425,34 @@
         : p.chevron === false ? null : h(PS.Icon, { name: 'chevron-right', size: 16, color: 'tertiary' }));
   };
 
-  /* BillsSheet: the picked day under Monzo's calendar, a floating card docked near the bottom of the page (a gap left, right and below). Docked it shows the day and its first bill, on a
-     dark fade that sets it off the calendar; drag the bar up (or tap it) and it grows to show all the day's bills — as tall as they are, at most the page under the header — drag it
-     down to dock it again — from anywhere on the card, not only the bar: docked a slide up grows it, open a slide down with the list at its top
-     docks it, and the page behind never scrolls under a finger on the card (PS.useSheetPull). There is no empty state: on a day with nothing the page passes the next payment's day. With no bill at all it
-     shows nothing. The panel is a shade lighter than the page.
+  /* BillEvent: one payment as a row of the calendar card's month list (owner, 2026-12-14; Revolut "Corporate events"): a thin bar on the left
+     in the payment's state colour — still to pay Border/Attention, overdue Border/Danger, paid Border/Success — then three lines (the
+     platform's name; the amount and which payment it is, or Overdue / Paid; the day) and the platform's logo on the right.
+     platform · dot · sub (the second line) · date (the third) · status { key } · onClick */
+  PS.BillEvent = function BillEvent(p) {
+    var k = (p.status || {}).key, tone = k === 'overdue' ? 'danger' : k === 'paid' ? 'success' : 'attention';
+    function key(e) { if ((e.key === 'Enter' || e.key === ' ') && p.onClick) { e.preventDefault(); p.onClick(); } }
+    return h(m.div, Object.assign({ role: 'button', tabIndex: 0, className: PS.cx('ps-bevent', k === 'paid' && 'is-paid'), onClick: p.onClick, onKeyDown: key }, PS.press()),
+      h('span', { className: 'ps-bevent__bar ps-bevent__bar--' + tone, 'aria-hidden': true }),
+      h('span', { className: 'ps-bevent__main' },
+        h('span', { className: 'ps-bevent__name ps-t-label-md' }, p.platform),
+        p.sub ? h('span', { className: 'ps-t-caption-sm ps-c-tertiary' }, p.sub) : null,
+        p.date ? h('span', { className: 'ps-bevent__date ps-t-body-md' }, p.date) : null),
+      h(PS.BillLogo, { platform: p.platform, dot: p.dot }));
+  };
+
+  /* BillsSheet: the picked day's month under Monzo's calendar, a floating card docked near the bottom of the page (a gap left, right and below).
+     Docked it shows the month and the picked day's first payment, on a dark fade that sets it off the calendar; drag the bar up (or tap it) and
+     it grows to show the rest of the month from that day on — as tall as it is, at most the page under the header — drag it down to dock it
+     again — from anywhere on the card, not only the bar: docked a slide up grows it, open a slide down with the list at its top docks it, and
+     the page behind never scrolls under a finger on the card (PS.useSheetPull). There is no empty state: on a day with nothing the page passes
+     the next payment's day. With no bill at all it shows nothing. The panel is a shade lighter than the page.
      Place it in the page's overlay (APP.Page overlay); the page keeps room for it under its content with onPeek.
-     Open, it also lists the days after it in that month (more: one card per day; the page passes only later days). Those cards are always there
-     under the clip and fade in (rising 10 px) with the drag's progress, one card after another, so they follow the finger and closing runs it backwards.
-     Laid out as Monzo's dated list (owner, 2026-12-11): each day's date in capitals over its own white card of rows; open, the card's ground
-     turns from a shade lighter than the page to the page's own colour (Bg/Page), following the drag.
-     title · open (expanded) · onOpen(bool) · onPeek(px: the docked height) · children (BillItem) · more [{ title, items: BillItem[] }]
+     Laid out as Revolut's month list (owner, 2026-12-14: one logic, merged by month): the month as a title over one white card holding every
+     payment (BillEvent), each with its own day. The rows after the first are always there under the clip and fade in (rising 10 px) with the
+     drag's progress, one after another, so they follow the finger and closing runs it backwards; open, the card's ground turns from a shade
+     lighter than the page to the page's own colour (Bg/Page), following the drag.
+     title (the month) · open (expanded) · onOpen(bool) · onPeek(px: the docked height) · children (BillEvent, the picked day's first)
      · the page behind darkens as it opens (Overlay/Scrim at full open; tap it to dock) · nav: on a tab page — it docks (and grows) above the app's tab bar · top (px): the header's height when it isn't 116 (tabs under it), so it
      grows to just under them */
   PS.BillsSheet = function BillsSheet(p) {
@@ -499,8 +516,8 @@
     }
     function cancel(e) { pull.onPointerCancel(e); tap.current = null; if (drag.current) { drag.current = null; to(open); } }
     function key(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(!open); } }
-    /* the later days stay in place under the clip and come in with the drag (Apple Maps): 0 docked → 1 open, from the panel's own height, so they
-       follow the finger and the spring, and closing plays the same thing backwards. Each card has its own step (owner, 2026-12-11): see LaterDay */
+    /* the rows after the first stay in place under the clip and come in with the drag (Apple Maps): 0 docked → 1 open, from the panel's own
+       height, so they follow the finger and the spring, and closing plays the same thing backwards. Each row has its own step: see LaterRow */
     var prog = M.useTransform(hv, function (v) { var s = sz.current, d = s.full - s.peek; return d > 1 ? Math.max(0, Math.min(1, (v - s.peek) / d)) : 0; });
     var rest = kids.slice(1);
     if (!kids.length) return null;   /* no bill at all: no sheet */
@@ -511,28 +528,23 @@
       h('span', { ref: room, className: 'ps-bsheet__room', 'aria-hidden': true }),
       h(m.section, { ref: panel, className: PS.cx('ps-bsheet__panel', open && 'is-open'), style: { height: hv, y: oy, '--ps-bsheet-p': prog }, 'aria-label': p.title,
           onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: cancel },
-        h('div', { className: 'ps-bsheet__bar', role: 'button', tabIndex: 0, 'aria-expanded': open, 'aria-label': open ? 'Show the calendar' : 'Show the bills after this day',
+        h('div', { className: 'ps-bsheet__bar', role: 'button', tabIndex: 0, 'aria-expanded': open, 'aria-label': open ? 'Show the calendar' : 'Show the rest of the month',
           onKeyDown: key }, h('span', { className: 'ps-bsheet__grab' })),
-        h('div', { ref: scroller, className: 'ps-bsheet__scroll' },   /* the cards scroll here; the bar above them stays put */
-          h('div', { className: 'ps-bsheet__day' },
-            h('p', { className: 'ps-bsheet__title' }, p.title),
+        h('div', { ref: scroller, className: 'ps-bsheet__scroll' },   /* the month scrolls here; the bar above it stays put */
+          h('div', { className: 'ps-bsheet__month' },
+            h('p', { className: 'ps-bsheet__title ps-t-title-sm' }, p.title),
             h('div', { className: 'ps-bsheet__card' },
               h('div', { ref: peekEl, className: 'ps-bsheet__peek' }, kids[0]),
-              rest.length ? h('div', { className: 'ps-bsheet__rows' }, rest) : null)),
-          p.more ? p.more.map(function (g, i) {   /* always here (clipped when docked), so nothing pops in or out */
-            return h(LaterDay, { key: g.title, g: g, i: i, n: p.more.length, prog: prog, open: open });
-          }) : null)));
+              rest.length ? h('div', { className: 'ps-bsheet__rows' }, rest.map(function (k, i) {   /* always here (clipped when docked), so nothing pops in or out */
+                return h(LaterRow, { key: k.key || i, i: i, n: rest.length, prog: prog, open: open }, k);
+              })) : null)))));
   };
-  /* one later day's card in BillsSheet: it fades in (0 → 1) and rises (10 px → 0) over its own slice of the drag, the next card a step after
-     the one above it — 0.45 of the drag each, starting at 0.1 and 0.15 apart (closer when there are many, so the last still ends by 1) */
-  function LaterDay(p) {
-    var w = 0.45, step = Math.min(0.15, (0.9 - w) / Math.max(1, p.n - 1)), a = 0.1 + p.i * step, g = p.g;
+  /* one later row in BillsSheet: it fades in (0 → 1) and rises (10 px → 0) over its own slice of the drag, the next row a step after the one
+     above it — 0.45 of the drag each, starting at 0.1 and 0.15 apart (closer when there are many, so the last still ends by 1) */
+  function LaterRow(p) {
+    var w = 0.45, step = Math.min(0.15, (0.9 - w) / Math.max(1, p.n - 1)), a = 0.1 + p.i * step;
     var o = M.useTransform(p.prog, [a, a + w], [0, 1]), y = M.useTransform(p.prog, [a, a + w], [MT.Y.block, 0]);
-    return h(m.div, { className: 'ps-bsheet__day', style: { opacity: o, y: y }, 'aria-hidden': p.open ? undefined : true },
-      h('p', { className: 'ps-bsheet__title' }, g.title),
-      h('div', { className: 'ps-bsheet__card' },
-        h('div', { className: 'ps-bsheet__peek' }, g.items[0]),
-        g.items.length > 1 ? h('div', { className: 'ps-bsheet__rows' }, g.items.slice(1)) : null));
+    return h(m.div, { className: 'ps-bsheet__row', style: { opacity: o, y: y }, 'aria-hidden': p.open ? undefined : true }, p.children);
   }
 
   /* BillsOptions: Monzo's card of ways in ("Track an existing payment", "Set up a new payment") — an icon on a tile, a title, a line under it,

@@ -1714,20 +1714,22 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
   display: flex; flex-direction: column; gap: var(--spacing-gap-xs); padding: 0 var(--spacing-padding-sm) var(--spacing-padding-sm); border-radius: var(--radius-sheet);
   background: color-mix(in srgb, var(--bg-page) calc(var(--ps-bsheet-p, 0) * 100%), var(--bg-page-subtle));   /* docked a shade lighter than the page; open, the page's own colour (owner, 2026-12-11) */
   box-shadow: 0 0.25rem 1.5rem var(--shadow-default-1); pointer-events: auto; overflow: hidden; }
-.ps-bsheet__scroll { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--spacing-gap-2xl); overflow: hidden; }   /* Monzo's dated list: room between days */
-.ps-bsheet__day { flex: none; display: flex; flex-direction: column; gap: var(--spacing-gap-sm); }
+.ps-bsheet__scroll { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.ps-bsheet__month { flex: none; display: flex; flex-direction: column; gap: var(--spacing-gap-md); }   /* Revolut's month list: the month over its one card */
 .ps-bsheet__panel.is-open .ps-bsheet__scroll { overflow-y: auto; overscroll-behavior: contain; }
 .ps-bsheet__bar { flex: none; display: flex; justify-content: center; padding: var(--spacing-padding-sm) 0 var(--spacing-padding-xs); cursor: grab; touch-action: none; }
 .ps-bsheet__grab { width: 2.25rem; height: 0.25rem; border-radius: var(--radius-full); background: var(--border-default); }
 .ps-bsheet__card { flex: none; display: flex; flex-direction: column; padding: var(--spacing-padding-md) var(--spacing-padding-lg); border-radius: var(--radius-xl); background: var(--bg-default); }   /* 12 above and below (owner, 2026-12-11) */
 .ps-bsheet__peek { display: flex; flex-direction: column; }
-.ps-bsheet__title { padding: 0 var(--spacing-gap-md); font: var(--font-weight-regular) var(--font-size-caption-sm)/var(--font-line-height-caption-sm) var(--font-family-body);
-  color: var(--fg-subtle); text-transform: uppercase; }   /* the day in capitals over its card, as the app's section labels (.ps-section__label) */
-.ps-bsheet__rows { display: flex; flex-direction: column; }
-/* several bills on one day share the day's card (Monzo, owner 2026-12-11): a line between rows from the name's edge to the card's right edge */
-.ps-bsheet__rows > * { position: relative; margin-top: var(--spacing-gap-md); padding-top: var(--spacing-gap-md); }
-.ps-bsheet__rows > *::before { content: ''; position: absolute; top: 0; left: calc(1.75rem + var(--spacing-gap-md)); right: calc(-1 * var(--spacing-padding-lg));
-  border-top: var(--stroke-width-default) solid var(--border-muted); }   /* 1.75rem: the row's logo (.ps-blogo--md) */
+.ps-bsheet__title { padding: 0 var(--spacing-padding-xs); color: var(--fg-default); }   /* the month, Title/sm (owner, 2026-12-14; Revolut: "December 2024") */
+.ps-bsheet__rows { display: flex; flex-direction: column; gap: var(--spacing-gap-xl); padding-top: var(--spacing-gap-xl); }   /* 20 between payments, no lines (Revolut) */
+/* BillEvent: the state bar, three lines, the logo on the right (owner, 2026-12-14; Revolut "Corporate events") */
+.ps-bevent { display: flex; align-items: center; gap: var(--spacing-gap-lg); cursor: pointer; }
+.ps-bevent__bar { flex: none; align-self: stretch; width: var(--spacing-gap-xs); border-radius: var(--radius-full); }
+.ps-bevent__bar--attention { background: var(--border-attention); } .ps-bevent__bar--danger { background: var(--border-danger); } .ps-bevent__bar--success { background: var(--border-success); }
+.ps-bevent__main { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-gap-2xs); }
+.ps-bevent__name, .ps-bevent__date { color: var(--fg-default); overflow-wrap: anywhere; }
+.ps-bevent.is-paid .ps-bevent__name, .ps-bevent.is-paid .ps-bevent__date { color: var(--fg-subtle); }
 .ps-blogo--img { background: var(--bg-default); box-shadow: inset 0 0 0 var(--stroke-width-default) var(--border-muted); overflow: hidden; }
 .ps-blogo--img > img { width: 100%; height: 100%; object-fit: cover; }
 .ps-blogo--img > img[src*="bill-meralco"] { width: 76%; height: 76%; margin: auto; object-fit: contain; }   /* a round mark: inset like the app icons' artwork */
