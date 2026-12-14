@@ -129,7 +129,7 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   calendar on its day. Tapping a bill (list or calendar) opens its own page `bill-detail` as a page sheet (`APP.go(…, 'sheet')`), Monzo's "Payment detail" (the date in the
   header; `BillHead`; one button under it: Mark as paid / Mark as not paid, never a row with a chevron; the PeraSure loan has no Pay in the lists
   (a chevron like every bill) and its page has Repay in a `BottomBar`, which goes to Payment (`APP.payFromBills`) and no REMINDERS (PeraSure sends its own); the page's top glow takes its logo's colour (`PS.useBillTone` → `Page` `tint`; colours stored in `LOGO_COLOURS` in `shared/ps-ui/bills.js`, fixed there by hand); REMINDERS, SCHEDULE and HISTORY
-  are the demo's `Section` + `Card.ps-details` + `Rows` (`KV` `sub` / `strong`, `Switch` `row`); Edit / Delete a `LinkList` (`tone: 'danger'`)). Calendar day numbers use `.ps-t-calendar-day` (11 px bold: `--ps-bill-cal-day-*` in ps-ui.css, no text
+  are the demo's `Section` + `Card.ps-details` + `Rows` (`KV` `sub` / `strong`, `Switch` `row`); Edit / Delete a `LinkList` (`tone: 'danger'`)). Calendar day numbers use `.ps-t-calendar-day` (11 px semi-bold: `--ps-bill-cal-day-*` in ps-ui.css, no text
   style has that pair). Spacing follows the Payment tab (owner, 2026-12-11): each group is `PS.Section` (the uppercase label above) +
   `PS.Card` + `PS.Rows` with the rows as nodes (16 and a line between rows; `BillItem` has no padding of its own), 12 between cards,
   20 between groups (`app-stack-20`); View calendar is a `BillsNudge`, as on Home. The Bills header's right pill (`HomeActions`: wallet · add, one frosted pill as on Home) — its wallet opens
