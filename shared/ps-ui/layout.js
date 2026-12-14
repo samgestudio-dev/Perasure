@@ -280,46 +280,95 @@
      while that content is at its top moves the sheet (closes or docks it), and pushing up while it is at its bottom (or can't scroll) moves it
      when o.grow() says so — a docked card grows, an open one over-drags and springs back. o.start(pointerEvent) runs once, when the slide
      turns out to be the sheet's; the sheet drives the rest.
+     One slide, no stop (owner, 2026-12-14): a touch slide that scrolls the content is scrolled here, not by the browser (a browser scroll can't
+     be handed back mid-slide, so it used to stop at the end and only a second slide moved the sheet or over-dragged). When the content runs
+     out under the finger the same slide carries on: down at the top it becomes the sheet's (o.start), up at the end it grows the sheet or is
+     held for the sheet's own bounce ('lock'), and moving back the other way scrolls the content again. Let go mid-scroll and it glides on
+     (iOS's deceleration, 0.998 per ms) and stops at the end. Sideways slides and the mouse stay the browser's.
      ref: the sheet's element · returns onPointerDown / onPointerMove / onPointerUp / onPointerCancel to put on it */
   PS.useSheetPull = function (ref, o) {
-    var g = R.useRef(null), oo = R.useRef(o); oo.current = o;
+    var g = R.useRef(null), oo = R.useRef(o), glide = R.useRef(0); oo.current = o;
     function scrollerOf(t) {
       for (var n = t; n && n !== ref.current; n = n.parentElement) {
         var oy = getComputedStyle(n).overflowY; if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight + 1) return n;
       }
       return null;
     }
+    function stopGlide() { if (glide.current) cancelAnimationFrame(glide.current); glide.current = 0; }
+    R.useEffect(function () { return stopGlide; }, []);
     R.useEffect(function () {   /* touchmove must be cancelable to keep the page (and iOS) from scrolling: React's are passive */
       var el = ref.current; if (!el) return;
       function tm(e) {
-        var s = g.current; if (!s || !e.cancelable) return;
-        var dy = e.touches[0] ? e.touches[0].clientY - s.y : 0;
-        var sc = s.sc, edge = sc && (dy > 0 ? sc.scrollTop <= 0 : dy < 0 && sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2);   /* 2: Android scrolls in fractions of a px */
-        if (s.mode === 'sheet' || s.mode === 'lock' || (!s.mode && (!sc || edge))) e.preventDefault();
+        var s = g.current; if (!s || !e.cancelable || !e.touches[0] || s.mode === 'free') return;
+        if (!s.mode && s.touch) {   /* before the 6 px decision: hold every slide that isn't plainly sideways, so the browser never starts a scroll */
+          var dx = e.touches[0].clientX - s.x, dy = e.touches[0].clientY - s.y;
+          if (Math.abs(dx) > Math.abs(dy)) return;
+        }
+        if (s.mode || s.touch || !s.sc) { e.preventDefault(); return; }
+        var d = e.touches[0].clientY - s.y, sc = s.sc;   /* the mouse never gets here; kept for a touch without pointer type */
+        if (d > 0 ? sc.scrollTop <= 0 : d < 0 && sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2) e.preventDefault();
       }
       el.addEventListener('touchmove', tm, { passive: false });
       return function () { el.removeEventListener('touchmove', tm); };
     });
-    return {
+    function maxOf(sc) { return Math.max(0, sc.scrollHeight - sc.clientHeight); }
+    function sheet(s, e) { s.mode = 'sheet'; oo.current.start(e); }
+    /* the content runs out under the finger (or the slide starts at its end): who takes the rest of this slide */
+    function atEnd(s, e, down) {
+      if (down || (oo.current.grow && oo.current.grow())) sheet(s, e);
+      else { s.mode = 'lock'; s.ly = e.clientY; }   /* up, a sheet that doesn't grow: held for its own bounce */
+    }
+    var api = {
       onPointerDown: function (e) {
         if (e.button) return;
+        stopGlide();   /* a touch catches a gliding list where it is */
         var sc = scrollerOf(e.target); if (sc) sc.style.overscrollBehavior = 'none';   /* its own scroll never runs on into the page, and doesn't rubber-band (iOS) */
-        g.current = { x: e.clientX, y: e.clientY, sc: sc, mode: null };
+        g.current = { x: e.clientX, y: e.clientY, sc: sc, mode: null, touch: e.pointerType === 'touch', pts: [{ y: e.clientY, t: e.timeStamp }] };
       },
       onPointerMove: function (e) {
-        var s = g.current; if (!s || s.mode) return;
+        var s = g.current; if (!s) return;
+        if (s.mode === 'scroll' || s.mode === 'lock') { s.pts.push({ y: e.clientY, t: e.timeStamp }); if (s.pts.length > 6) s.pts.shift(); }
+        if (s.mode === 'scroll') {
+          var sc = s.sc, want = s.top - (e.clientY - s.oy), max = maxOf(sc);
+          if (want < 0) { sc.scrollTop = 0; atEnd(s, e, true); }
+          else if (want > max) { sc.scrollTop = max; atEnd(s, e, false); }
+          else sc.scrollTop = want;
+          return;
+        }
+        if (s.mode === 'lock') {   /* held at the end: moving back down scrolls the content again, from there */
+          if (s.sc && e.clientY > s.ly) { s.mode = 'scroll'; s.oy = s.ly; s.top = maxOf(s.sc); api.onPointerMove(e); }
+          return;
+        }
+        if (s.mode) return;
         var dx = e.clientX - s.x, dy = e.clientY - s.y; if (Math.abs(dy) < 6 && Math.abs(dx) < 6) return;
         if (Math.abs(dx) > Math.abs(dy)) { s.mode = 'free'; return; }   /* sideways: a swipe inside the sheet */
-        var grow = dy < 0 && !!(oo.current.grow && oo.current.grow()), sc = s.sc;
-        var edge = sc && (dy > 0 ? sc.scrollTop <= 0 : sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2);   /* its content can't go further that way */
+        var sc2 = s.sc, edge = sc2 && (dy > 0 ? sc2.scrollTop <= 0 : sc2.scrollTop + sc2.clientHeight >= sc2.scrollHeight - 2);   /* its content can't go further that way */
         /* pushing up at the end of a sheet that doesn't grow (the page sheet, whose content bounces instead): the slide stays held ('lock'),
            or the browser would take it as a scroll after 6 px and cut the bounce off (owner, 2026-12-11) */
-        s.mode = sc ? (edge && (dy > 0 || grow) ? 'sheet' : edge ? 'lock' : 'free') : (dy > 0 || grow ? 'sheet' : 'lock');
-        if (s.mode === 'sheet') oo.current.start(e);
+        if (!sc2 || edge) atEnd(s, e, dy > 0);
+        else if (s.touch) { s.mode = 'scroll'; s.oy = e.clientY; s.top = sc2.scrollTop; s.pts = [{ y: e.clientY, t: e.timeStamp }]; }
+        else s.mode = 'free';   /* the mouse: the browser's own scroll (wheel, scrollbar) */
       },
-      onPointerUp: function () { g.current = null; },
+      onPointerUp: function (e) {
+        var s = g.current; g.current = null;
+        if (!s || s.mode !== 'scroll' || PS.reduce) return;
+        var pts = s.pts, a = pts[0], b = pts[pts.length - 1];
+        for (var i = pts.length - 1; i >= 0 && b.t - pts[i].t <= 100; i--) a = pts[i];   /* the speed of the last 0.1 s */
+        var v = b.t > a.t ? -(b.y - a.y) / (b.t - a.t) : 0, sc = s.sc, last = 0;   /* px per ms, + = towards the end */
+        if (Math.abs(v) < 0.05) return;
+        function step(now) {
+          var dt = last ? Math.min(32, now - last) : 16; last = now;
+          var max = maxOf(sc), y = sc.scrollTop + v * dt;
+          v *= Math.pow(0.998, dt);
+          if (y <= 0 || y >= max) { sc.scrollTop = Math.max(0, Math.min(max, y)); glide.current = 0; return; }
+          sc.scrollTop = y;
+          glide.current = Math.abs(v) > 0.01 ? requestAnimationFrame(step) : 0;
+        }
+        glide.current = requestAnimationFrame(step);
+      },
       onPointerCancel: function () { g.current = null; }
     };
+    return api;
   };
 
   /* Sheet: open · kind page (fills below the header: coupon picker) | card (floating, scrim: decisions) | plain (bottom, white: plans)
