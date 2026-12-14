@@ -338,31 +338,6 @@ html.ps-text-big .ps-tabs--split .ps-tabs__tab { padding-left: var(--spacing-pad
 .ps-vtabs--even .ps-vtabs__tab { width: var(--ps-vtabs-w, auto); padding: 0; justify-content: center; }   /* even: all at the average of their own widths */
 .ps-vtabs--even.is-measuring .ps-vtabs__tab { width: auto; padding: 0 var(--spacing-padding-md); }   /* while measuring: each at its own width */
 .ps-vtabs__pill { position: absolute; inset: 0; border-radius: var(--radius-full); background: var(--bg-default); box-shadow: var(--elevation-1); }
-/* JellyRadio (Bills' List · Calendar · Insights, owner 2026-12-14; after React Bits' JellyRadio): the picked pill swells, its neighbours are
-   shoved aside. Default colours are ViewTabs' (no chip, a white picked pill with a shadow); --jr-pad-x/-y (room for the swell) are measured */
-.ps-jelly { --jr-chip: transparent; --jr-active: var(--bg-default); --jr-text: var(--fg-default); --jr-active-text: var(--fg-default);
-  --jr-h: 2.25rem; --jr-px: var(--spacing-padding-md); --jr-pad-x: 1rem; --jr-pad-y: 0.375rem;
-  display: inline-flex; align-items: center; gap: var(--spacing-gap-xs); padding: var(--jr-pad-y) var(--jr-pad-x);
-  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.ps-jelly--sm { --jr-h: 1.75rem; --jr-px: var(--spacing-padding-sm); }
-.ps-jelly--lg { --jr-h: 2.75rem; --jr-px: var(--spacing-padding-lg); }
-.ps-jelly--flush { margin: calc(-1 * var(--jr-pad-y)) calc(-1 * var(--jr-pad-x)); }   /* lines up with the content; the swell spills into the margin */
-.ps-jelly[data-disabled] { opacity: 0.5; pointer-events: none; }
-.ps-jelly__chip { position: relative; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; outline: none;
-  transform-origin: 50% 50%; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.ps-jelly__chip[data-on='true'] { cursor: default; z-index: 1; }
-.ps-jelly:not([data-disabled]) .ps-jelly__chip:disabled { cursor: default; opacity: 0.4; }
-.ps-jelly__chip:focus-visible .ps-jelly__skin { outline: var(--stroke-width-default) solid var(--border-focus); outline-offset: 0.125rem; }
-.ps-jelly__skin { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-gap-xs); height: var(--jr-h);
-  padding: 0 var(--jr-px); border-radius: var(--radius-full); overflow: hidden; background: var(--jr-chip); color: var(--jr-text); white-space: nowrap;
-  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 200ms ease, color 200ms ease, box-shadow 200ms ease; }
-.ps-jelly--even .ps-jelly__skin { width: var(--jr-w, auto); padding: 0; }
-.ps-jelly--even.is-measuring .ps-jelly__skin { width: auto; padding: 0 var(--jr-px); }
-.ps-jelly__skin::before { content: ''; position: absolute; inset: 0; background: var(--jr-text); opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
-@media (hover: hover) and (pointer: fine) { .ps-jelly__chip[data-on='false']:not(:disabled):hover .ps-jelly__skin::before { opacity: 0.11; } }
-.ps-jelly__chip:active .ps-jelly__skin { transform: scale(0.97); }
-.ps-jelly__chip[data-on='true'] .ps-jelly__skin { background: var(--jr-active); color: var(--jr-active-text); box-shadow: var(--elevation-1); }
-@media (prefers-reduced-motion: reduce) { .ps-jelly__chip:active .ps-jelly__skin { transform: none; } }
 
 /* ---- sheet ---- */
 .ps-layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; }
@@ -1804,12 +1779,33 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
 .ps-ppitch__rule { flex: none; align-self: stretch; width: var(--stroke-width-default); margin: var(--spacing-padding-xs) 0; background: var(--border-on-brand); }
 .ps-ppitch__note { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--spacing-gap-xs); color: var(--fg-on-emphasis); }
 .ps-ppitch__spark { width: 0.625rem; height: 0.625rem; fill: var(--bg-success-emphasis); }
-/* the hero button (owner: the halo and sweep looked cheap; after Magic UI's Border Beam / React Bits' Star Border): a still, soft green glow
-   under it, a light top edge, and one beam of light that runs round its edge every 3.2 s */
+/* the card comes in (owner 2026-12-14: more life on the card), alongside the paper landing on the right: the title, its line, the perks, the
+   time note and the button rise into place one after another (0.5 s each, 0.07–0.6 s in); the rule between the perks grows from its middle */
+@keyframes ps-ppitch-rise { from { opacity: 0; transform: translateY(0.5rem); } to { opacity: 1; transform: none; } }
+.ps-ppitch__intro > *, .ps-ppitch__perks, .ps-ppitch__note, .ps-ppitch__hero > .ps-ppitch__cta { animation: ps-ppitch-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ps-ppitch__intro > :nth-child(1) { animation-delay: 0.07s; }
+.ps-ppitch__intro > :nth-child(2) { animation-delay: 0.14s; }
+.ps-ppitch__perks { animation-delay: 0.3s; }
+.ps-ppitch__note { animation-delay: 0.45s; }
+.ps-ppitch__hero > .ps-ppitch__cta { animation-delay: 0.6s; }
+.ps-ppitch__rule { transform-origin: 50% 50%; animation: ps-ppitch-grow 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both; }
+@keyframes ps-ppitch-grow { from { transform: scaleY(0); } }
+/* then a gleam crosses "Higher limit" and "Better chance" (1.2 s, the second 0.15 s later), first once the card is in, then every 5 s */
+.ps-ppitch__perk .ps-t-title-sm { background: linear-gradient(100deg, var(--bg-success-emphasis) 40%, var(--palette-alpha-white-80) 50%, var(--bg-success-emphasis) 60%) 100% 0 / 250% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: ps-ppitch-gleam 5s cubic-bezier(0.37, 0, 0.63, 1) 1.4s infinite; }
+.ps-ppitch__perk:last-child .ps-t-title-sm { animation-delay: 1.55s; }
+@keyframes ps-ppitch-gleam { 0% { background-position: 100% 0; } 24%, 100% { background-position: 0 0; } }
+/* and the sparkles by the time note twinkle, out of step */
+.ps-ppitch__spark { transform-origin: 50% 50%; animation: ps-ppitch-twinkle 2.6s cubic-bezier(0.37, 0, 0.63, 1) infinite both; }
+.ps-ppitch__spark:last-child { animation-delay: 1.3s; }
+@media (prefers-reduced-motion: reduce) { .ps-ppitch__intro > *, .ps-ppitch__perks, .ps-ppitch__note, .ps-ppitch__hero > .ps-ppitch__cta, .ps-ppitch__rule,
+  .ps-ppitch__perk .ps-t-title-sm, .ps-ppitch__spark { animation: none; } }
+/* the hero button (owner: the halo and sweep looked cheap; after Magic UI's Border Beam / React Bits' Star Border; no green glow under it,
+   owner): a light top edge, and one beam of light that runs round its edge every 3.2 s */
 @property --ps-ppitch-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 .ps-ppitch__cta { position: relative; overflow: hidden;
   background-image: linear-gradient(180deg, var(--palette-alpha-white-20), var(--palette-alpha-white-0) 55%);
-  box-shadow: inset 0 0.0625rem 0 var(--palette-alpha-white-60), 0 0.5rem 1.5rem -0.5rem var(--button-primary-bg); }
+  box-shadow: inset 0 0.0625rem 0 var(--palette-alpha-white-60); }
 .ps-ppitch__cta::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 0.125rem; pointer-events: none;
   background: conic-gradient(from var(--ps-ppitch-a), var(--palette-alpha-white-0) 0deg 250deg, var(--palette-alpha-white-60) 320deg, var(--palette-alpha-white-80) 352deg, var(--palette-alpha-white-0) 360deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;

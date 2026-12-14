@@ -96,9 +96,9 @@
         h('div', { className: 'app-stack-8 app-bills__empty' }, h(PS.Button, { block: true, onClick: upload }, 'Upload a bill'), h(PS.Button, { block: true, variant: 'text', onClick: manual }, 'Add one by hand'))));
     }
 
-    /* a tool with three views (owner, 2026-12-11; Monzo Trends): List · Calendar · Insights as small tabs (PS.JellyRadio, the picked one swells like jelly, owner 2026-12-14) at the top of the
+    /* a tool with three views (owner, 2026-12-11; Monzo Trends): List · Calendar · Insights as small tabs (PS.ViewTabs) at the top of the
        content — they scroll with the page, not part of the header */
-    var tabs = h(PS.JellyRadio, { key: 'tabs', even: true, flush: true, ariaLabel: 'Bills view', value: view, onChange: function (x) { APP.set({ billsView: x }); },
+    var tabs = h(PS.ViewTabs, { key: 'tabs', id: 'app-bills', even: true, value: view, onChange: function (x) { APP.set({ billsView: x }); },
       items: [{ id: 'list', label: 'List', icon: 'list' }, { id: 'calendar', label: 'Calendar', icon: 'calendar' }, { id: 'insights', label: 'Insights', icon: 'chart-bars' }] });
     var withTabs = function (body) { return h('div', { className: 'app-stack-12' }, tabs, body); };
     if (view === 'calendar') return h(PS.Screen, Object.assign({}, col, { colBottom: cal.room, overlay: cal.sheet }), withTabs(cal.body));

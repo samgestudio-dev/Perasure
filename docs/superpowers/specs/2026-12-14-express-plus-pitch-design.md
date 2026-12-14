@@ -68,5 +68,10 @@ The hero picture moves; the design was reported to the owner and approved with a
   coupon in "Keep your coupon?") is unchanged. The separate rising arrow is gone.
 - The glow breathes more: 35 %→100 % opacity, 90 %→115 % size, same 4.8 s beat.
 - **The hero button shines**, take two (owner: the halo and sweep looked cheap; after Magic UI's Border Beam / React Bits' Star
-  Border): a still soft green glow under it, a light top edge, and one beam of light running round its edge every 3.2 s. Reduced
+  Border): a light top edge (no green glow under it, owner), and one beam of light running round its edge every 3.2 s. Reduced
   motion: no beam.
+- **The card comes in, and keeps a little life** (owner: find more places for motion): the title, its line, the perks, the time note
+  and the button rise into place one after another (0.5 s each, 0.07–0.6 s in) while the paper lands; the rule between the perks
+  grows from its middle; a gleam crosses "Higher limit" and "Better chance" (1.2 s, every 5 s, first at 1.4 s); the sparkles by the
+  time note twinkle out of step. Reduced motion: all still.
+- The jelly view tabs tried on Bills the same day were rolled back (owner); Bills keeps `PS.ViewTabs`.

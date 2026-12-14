@@ -120,8 +120,8 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
 - **The calendar follows Apple Calendar** (owner, over UI UX Pro Max): month grid, Today and ‹ ›, sideways swipe, up to 3 dots under a day,
   the selected day on a circle; the day's bills under it. List view: overdue first, then the month's dates.
 - **Branch `feat/bills-monzo` copies Monzo's bills flow instead** (owner, 2026-12-11; Mobbin: Monzo iOS "Activity (calendar view)",
-  "Adding a repeating payment", Trends): the Bills tab is a tool with three views (owner, 2026-12-11: Monzo Trends' tabs): small `PS.JellyRadio` (since 2026-12-14; was `PS.ViewTabs`) (`even`: each as wide as the average of the three, not filling the row; icon + label, a white
-  pill on the picked one that swells like jelly and shoves the others aside; `flush`) at the top of the content, scrolling with the page (not in the header); `S.billsView` = `list` | `calendar` |
+  "Adding a repeating payment", Trends): the Bills tab is a tool with three views (owner, 2026-12-11: Monzo Trends' tabs): small `PS.ViewTabs` (`even`: each as wide as the average of the three, not filling the row; icon + label, a white
+  pill on the picked one) at the top of the content, scrolling with the page (not in the header); `S.billsView` = `list` | `calendar` |
   `insights`; no tabs on the promo or the empty page.
   **List** is Monzo's Scheduled list (the PeraSure loan, every bill by its next payment, Add a bill; no See paid bills under it: Insights links to paid bills). **Calendar** (`useCalendar`
   in `screens-bills.js`; there is no `bills-calendar` page any more) is `BillsMonth` with each day's logo and total and `BillsSheet` (`nav`)
