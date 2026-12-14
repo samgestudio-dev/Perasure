@@ -116,11 +116,10 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   `insights`; no tabs on the promo or the empty page.
   **List** is Monzo's Scheduled list (the PeraSure loan, every bill by its next payment, Add a bill; no See paid bills under it: Insights links to paid bills). **Calendar** (`useCalendar`
   in `screens-bills.js`; there is no `bills-calendar` page any more) is `BillsMonth` with each day's logo and total and `BillsSheet` (`nav`)
-  for the picked day's month, a floating card docked above the tab bar on a light, low fade: drag the bar up for the rest of the month,
-  down to dock (open, it covers the tabs, its ground the page colour); an empty day shows the next payment still to pay. The card is Revolut's
-  month list (owner, 2026-12-14: one logic, merged by month): the month as a title ("November 2026") over one white card of `BillEvent` rows
-  from the picked day to the month's end, never earlier days — a state bar (still to pay Border/Attention, overdue Border/Danger, paid
-  Border/Success), the name, the amount · "2 of 4" / "Monthly" (or Overdue / Paid), the day, the logo on the right. **Insights** is Monzo Trends' Balance for repayments: Month | Year
+  for the picked day, a floating card docked above the tab bar on a light, low fade: drag the bar up for the later days of the month,
+  down to dock (open, it covers the tabs, its ground the page colour); an empty day shows the next payment still to pay. The card is Monzo's
+  dated list (owner, 2026-12-11): each day in capitals over a white card, rows of logo (28), name and amount only (`BillItem` `chevron: false`,
+  `logoSize: 'md'`, `amountSize: 'sm'`, no `sub` or minimum), several bills on one day in one card. **Insights** is Monzo Trends' Balance for repayments: Month | Year
   (`Segmented`); Month is `BillsTrend` (what's left to repay each day, `BD.trend`: solid to today, the estimate dashed after, an overdue
   payment stays; touch a day to read it), Year is `BillsYear` (bars per month, paid in green, `BD.year`; the picked bar has a brand-green ring); then a BREAKDOWN card (due, paid,
   coming up, overdue in red (`KV` tone negative), heaviest week / month) and links to the List tab and paid bills. A bill typed in lands on the
@@ -142,7 +141,7 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   with the coupon that takes off the most, then opens Payment (version A) or the repay list at the top of Bills (version B, `APP.RepayList`).
   Opening the Payment tab yourself keeps its usual default ticks.
 - Components: `shared/ps-ui/bills.js` (`BillsCalendar`, `BillRow`, `BillsSummary`, `BillsDay`, Monzo's `BillsMonth`, `BillsStats`, `BillLogo`,
-  `BillItem`, `BillEvent`, `BillsSheet`, `BillsOptions`, `BillsHero`, `BillHead`, `BillsPromo`, `BillsNudge`, `ReviewSteps`,
+  `BillItem`, `BillsSheet`, `BillsOptions`, `BillsHero`, `BillHead`, `BillsPromo`, `BillsNudge`, `ReviewSteps`,
   `PlusBadge`, `ProductChoice`, `BillDot`) and `PS.Switch` (form.js); screens in `screens-bills.js`.
 
 ## Withdraw: the two credit states of the Credit limit intro

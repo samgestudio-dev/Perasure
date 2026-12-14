@@ -64,12 +64,12 @@
   }
   /* BillsSheet sits at the bottom of a page: shown here in a phone-tall box */
   function sheetBox(v, set, any) {
-    /* the month list's rows (BillEvent), as the app passes them: the picked day's first, then the rest of the month */
-    var ev = function (k, pl, dot, sub, date, st) { return h(PS.BillEvent, { key: k, platform: pl, dot: dot, sub: sub, date: date, status: st || { key: 'later' }, onClick: noop }); };
+    /* the calendar's rows: logo, name, amount (no line under the name, no chevron), as the app passes them */
+    var it = function (k, pl, dot, sub, amt, st) { return h(PS.BillItem, { key: k, platform: pl, dot: dot, amount: amt, logoSize: 'md', amountSize: 'sm', chevron: false, status: st || { key: 'later', label: '' }, onClick: noop }); };
+    var more = [{ title: 'Thursday, November 26', items: [it('g', 'GCash', 2, null, 2100), it('s', 'Shopee', 3, null, 1240), it('m', 'Maya', 4, null, 950)] }, { title: 'Monday, November 30', items: [it('a', 'Atome', 5, null, 1500)] }];
     return h('div', { style: { position: 'relative', height: '34rem', borderRadius: '1.5rem', overflow: 'hidden', background: 'var(--bg-page)', '--ps-bsheet-top': '1rem' } },
-      h(PS.BillsSheet, { title: 'November 2026', open: v.o, onOpen: function (o) { set({ o: o }); } },
-        ev('b', 'BPI', 1, '₱8,200.00 · Monthly', 'Wed, Nov 25'), ev('g', 'GCash', 2, '₱2,100.00 · 4 of 6', 'Thu, Nov 26'),
-        ev('s', 'Shopee', 3, '₱1,240.00 · 2 of 4', 'Thu, Nov 26'), ev('a', 'Atome', 5, '₱1,500.00 · 1 of 3', 'Mon, Nov 30')));
+      h(PS.BillsSheet, { title: 'Wednesday, November 25', open: v.o, onOpen: function (o) { set({ o: o }); }, more: more },
+        it('b', 'BPI', 1, 'Monthly on the 25th', 8200)));
   }
   var PENALTIES = [['Days 1-3', 'No penalty, but your payment is overdue.'], ['Day 4', '5% of the unpaid principal for each installment.'], ['Every 30 days', 'Another 5% on the principal that’s still unpaid.']];
   var REMINDERS = [{ icon: 'heart', title: 'A friendly reminder', body: 'Take a look at the estimated loan amounts and rates. If they work for you, continue to apply. We’ll review your details to work out your final offer.' },
@@ -458,7 +458,7 @@
         props: 'platform · dot (1…5 | brand) · size sm | md | lg',
         states: [['Sizes', function () { return h('div', { style: { display: 'flex', gap: 12, alignItems: 'center' } }, h(PS.BillLogo, { platform: 'PeraSure', dot: 'brand' }), h(PS.BillLogo, { platform: 'GCash', dot: 2 }), h(PS.BillLogo, { platform: 'Shopee', dot: 3 }), h(PS.BillLogo, { platform: 'Maya', dot: 5 }), h(PS.BillLogo, { platform: 'Meralco', dot: 4 }), h(PS.BillLogo, { platform: 'BPI', dot: 1, size: 'sm' }), h(PS.BillLogo, { platform: 'BDO', dot: 1, size: 'sm' })); }],
           ['Loan apps', function () { return h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' } }, ['Tala', 'BillEase', 'JuanHand', 'Skyro', 'MabilisCash', 'CIMB', 'Salmon', 'FT Lending', 'Cashify', 'MocaMoca', 'Cashalo', 'Pesoloan', 'SAVii', 'Kredivo', 'Home Credit', 'Atome', 'LoadCash'].map(function (n) { return h(PS.BillLogo, { key: n, platform: n, dot: 1 }); })); }]] },
-      { name: 'BillItem', desc: 'One bill as a row of Monzo’s list: logo, name and a line under it (“4 of 6 · Nov 8”, “Monthly on the 25th”), the amount with small decimals and a chevron. A card shows its minimum under the amount; overdue shows red under it; paid is greyed. The PeraSure loan has Pay in place of the chevron. On a platform’s own page it drops the logo and shows the date as its title. Compact, it is only a smaller logo, name and a quieter amount (semi-bold, 14; no line under the name, no chevron); the calendar’s card uses BillEvent since 2026-12-14.',
+      { name: 'BillItem', desc: 'One bill as a row of Monzo’s list: logo, name and a line under it (“4 of 6 · Nov 8”, “Monthly on the 25th”), the amount with small decimals and a chevron. A card shows its minimum under the amount; overdue shows red under it; paid is greyed. The PeraSure loan has Pay in place of the chevron. On a platform’s own page it drops the logo and shows the date as its title. In the calendar’s card it is only a smaller logo, name and a quieter amount (semi-bold, 14; no line under the name, no chevron).',
         props: 'platform · dot · title · logo (default true) · sub · logoSize · amount · num (default xs) · amountSize (sm) · minimum · status { key, label } · chevron (default true) · onPay · onClick',
         states: [['PeraSure (Pay)', function () { return h(PS.BillItem, { platform: 'PeraSure', dot: 'brand', sub: '1 of 4 · Nov 17', amount: 1331.25, status: { key: 'soon', label: 'Due in 5 days' }, onPay: noop, onClick: noop }); }],
           ['Credit card', function () { return h(PS.BillItem, { platform: 'BPI', dot: 1, sub: 'Monthly on the 25th', amount: 8200, minimum: 850, status: { key: 'later', label: 'Due Nov 25' }, onClick: noop }); }],
@@ -466,17 +466,11 @@
           ['Paid', function () { return h(PS.BillItem, { platform: 'Shopee', dot: 3, sub: '1 of 4 · Oct 15', amount: 1240, status: { key: 'paid', label: 'Paid' }, onClick: noop }); }],
           ['Amount not set', function () { return h(PS.BillItem, { platform: 'Atome', dot: 5, sub: '1 of 3 · Nov 13', amount: null, status: { key: 'soon', label: 'Due tomorrow' }, onClick: noop }); }],
           ['On its platform’s page', function () { return h(PS.BillItem, { platform: 'Shopee', logo: false, title: 'Sun, Nov 15', sub: 'Payment 2 of 4', amount: 1240, status: { key: 'later', label: '' }, onClick: noop }); }],
-          ['Compact', function () { return h(PS.BillItem, { platform: 'Shopee', dot: 3, amount: 1240, logoSize: 'md', amountSize: 'sm', chevron: false, status: { key: 'later', label: '' }, onClick: noop }); }]] },
-      { name: 'BillEvent', desc: 'One payment in the calendar card’s month list (Revolut’s Corporate events): a thin bar on the left in its state colour — still to pay orange (Border/Attention), overdue red (Border/Danger), paid green (Border/Success) — then the platform’s name, the amount with which payment it is (or Overdue / Paid), the day, and the platform’s logo on the right. Paid greys the name and the day.',
-        props: 'platform · dot · sub · date · status { key } · onClick',
-        states: [['Still to pay', function () { return h(PS.BillEvent, { platform: 'GCash', dot: 2, sub: '₱2,100.00 · 4 of 6', date: 'Thu, Nov 26', status: { key: 'soon' }, onClick: noop }); }],
-          ['Overdue', function () { return h(PS.BillEvent, { platform: 'Shopee', dot: 3, sub: '₱1,240.00 · Overdue · 4 days', date: 'Sun, Nov 8', status: { key: 'overdue' }, onClick: noop }); }],
-          ['Paid', function () { return h(PS.BillEvent, { platform: 'BPI', dot: 1, sub: '₱8,200.00 · Paid', date: 'Wed, Nov 4', status: { key: 'paid' }, onClick: noop }); }],
-          ['Amount not set', function () { return h(PS.BillEvent, { platform: 'Atome', dot: 5, sub: 'Amount not set · 1 of 3', date: 'Today · Thu, Nov 12', status: { key: 'today' }, onClick: noop }); }]] },
-      { name: 'BillsSheet', desc: 'The picked day’s month as a floating card near the bottom of Monzo’s calendar (a gap left, right and below), on a dark fade; a shade lighter than the page. Docked it shows the month and the picked day’s first payment; drag the bar up (or tap it) and it grows with the rest of the month from that day on, the rows fading in one after another; drag it down to dock it. No empty state: a day with nothing shows the next payment’s day. Laid out as Revolut’s month list: the month as a title over one white card of BillEvent rows, each with its own day; open, its ground turns to the page colour.',
-        props: 'title (the month) · open · onOpen(bool) · onPeek(px) · children (BillEvent, the picked day’s first) · nav · top',
-        states: [['Docked · the picked day', live({ o: false }, function (v, set) { return sheetBox(v, set, true); })],
-          ['Open · the rest of the month', live({ o: true }, function (v, set) { return sheetBox(v, set, true); })]] },
+          ['In the calendar’s card', function () { return h(PS.BillItem, { platform: 'Shopee', dot: 3, amount: 1240, logoSize: 'md', amountSize: 'sm', chevron: false, status: { key: 'later', label: '' }, onClick: noop }); }]] },
+      { name: 'BillsSheet', desc: 'The picked day as a floating card near the bottom of Monzo’s calendar (a gap left, right and below), on a dark fade; a shade lighter than the page. It grows as you drag. Drag the bar up (or tap it) and it fills the page with that day and the later days of the month; drag it down to dock it. No empty state: a day with nothing shows the next payment’s day. Laid out as Monzo’s dated list: each day in capitals over its own white card, several bills on a day in one card with a line from the name to the card’s edge; open, its ground turns to the page colour.',
+        props: 'title · open · onOpen(bool) · onPeek(px) · children (BillItem) · more [{ title, items }]',
+        states: [['Docked · one bill', live({ o: false }, function (v, set) { return sheetBox(v, set, true); })],
+          ['Open · the whole month', live({ o: true }, function (v, set) { return sheetBox(v, set, true); })]] },
       { name: 'BillsOptions', desc: 'Monzo’s card of ways in, in PeraSure’s spacing: a Card (16 in) whose rows are BillsNudge’s green tile, a title, a line under it and a chevron, 16 and a line between rows (the Add a bill page).',
         props: 'items [{ icon, title, sub, onClick }]',
         states: [['Two ways in', function () { return h(PS.BillsOptions, { items: [{ icon: 'upload', title: 'Upload a bill', sub: 'A statement or a screenshot. It can count toward Plus.', onClick: noop }, { icon: 'edit', title: 'Add one by hand', sub: 'Type in the app, the amount and the due date', onClick: noop }] }); }],

@@ -136,20 +136,14 @@
       var nx = occ.filter(function (o) { return !o.paid && o.dueISO >= from; }).sort(function (a, b) { return a.dueISO < b.dueISO ? -1 : 1; })[0];
       if (nx) { shown = nx.dueISO; day = BD.onDay(occ, shown).slice().sort(byKind); }   /* no note over it (owner, 2026-12-11): its own date says it */
     }
-    /* the card is Revolut's month list (owner, 2026-12-14: one logic, merged by month): the month as its title, then every payment of that
-       month from the sheet's day on (never earlier ones, owner 2026-12-11), each row with its own day — the bar in its state colour, the
-       name, the amount and which payment it is (or Overdue / Paid), the day, the logo */
-    var event = function (o) {
-      var s = BD.status(o), what = s.key === 'overdue' || s.key === 'paid' ? s.label : o.of ? o.n + ' of ' + o.of : 'Monthly';
-      return h(PS.BillEvent, { key: o.id, platform: o.platform, dot: o.dot, status: s, date: APP.dayTitle(o.dueISO),
-        sub: (o.amount == null ? 'Amount not set' : PS.money(o.amount)) + ' · ' + what,
-        onClick: function () { APP.go('bill-detail', { occId: o.id }, 'sheet'); } });
-    };
-    var later = occ.filter(function (o) { return o.dueISO > shown && o.dueISO.slice(0, 7) === shown.slice(0, 7); })
-      .sort(function (a, b) { return a.dueISO !== b.dueISO ? (a.dueISO < b.dueISO ? -1 : 1) : byKind(a, b); });
-    var sp = BD.parts(shown);
-    var sheet = h(PS.BillsSheet, { nav: true, title: MONTHS[sp.m] + ' ' + sp.y, open: os[0], onOpen: os[1], onPeek: function (x) { if (Math.abs(x - pk[0]) > 1) pk[1](x); } },
-      day.concat(later).map(event));
+    /* the card's rows (Monzo's dated list, owner 2026-12-11): logo, name, amount — no "2 of 4 · Nov 15", no card minimum, no chevron
+       (overdue or paid still shows under the amount) */
+    var dayItem = function (o) { return h(PS.BillItem, Object.assign(itemProps(o), { sub: null, minimum: null, chevron: false, logoSize: 'md', amountSize: 'sm' })); };
+    var groups = {}, more = [];   /* open, the sheet lists the later days of that month only, never earlier ones (owner, 2026-12-11) */
+    occ.forEach(function (o) { if (o.dueISO > shown && o.dueISO.slice(0, 7) === shown.slice(0, 7)) (groups[o.dueISO] = groups[o.dueISO] || []).push(o); });
+    Object.keys(groups).sort().forEach(function (d) { more.push({ title: APP.fullDay(d), items: groups[d].map(dayItem) }); });
+    var sheet = h(PS.BillsSheet, { nav: true, title: APP.fullDay(shown), more: more, open: os[0], onOpen: os[1], onPeek: function (x) { if (Math.abs(x - pk[0]) > 1) pk[1](x); } },
+      day.map(dayItem));
     var body = r ? h(PS.Card, null, h(PS.BillsMonth, { month: { y: v.y, m: v.m }, days: days, selected: v.sel, today: BD.TODAY, min: r.min, max: r.max,
       onSelect: function (d) { var p = BD.parts(d); set({ sel: d, y: p.y, m: p.m }); }, onMonth: function (mo) { set({ y: mo.y, m: mo.m }); } })) : null;
     return { body: body, sheet: sheet, room: Math.round(pk[0]) + 24 + 68 };   /* 68: the tab bar the sheet docks above */
