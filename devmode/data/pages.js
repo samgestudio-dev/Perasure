@@ -5,6 +5,7 @@
 window.DM_PAGES = (function () {
   var BASE = 'fast=1&auto=0&blur=0&intro=0&temp=1&coupons=6&net=normal&otp=ok&kyc=pass&selfie=pass&inbox=unread&rating=0';
   var A = 'user=approved&loan=active';
+  var P = A + '&mode=plus&plus=approved';   /* the bill tool with the sample bills: Plus (Express hasn't added a bill, so its Bills tab is the intro page) */
   function sheet(name, params) { return "APP.open('" + name + "'" + (params ? ', ' + params : '') + ')'; }
   var SECTIONS = [
     { id: 'start', name: '启动与登录', en: 'Start & log in', pages: [
@@ -108,24 +109,24 @@ window.DM_PAGES = (function () {
       { id: 'face', name: '人脸确认', en: 'Confirm your identity', q: A, js: "APP.go('face', { phone: '9171234567' })" }] },
     { id: 'bills', name: '账单', en: 'Bills', pages: [
       { id: 'choose', name: '选择产品（注册后）', en: 'Choose a product (after sign-up)', q: 'user=new&mode=choose', page: 'choose', note: '只出现一次：验证码和权限之后', noteEn: 'Shows once, after the code and permissions' },
-      { id: 'bills', name: '账单', en: 'Bills', q: A, tab: 'bills', states: [
-        { name: '日历（样例账单）', en: 'Calendar (sample bills)', q: A },
-        { name: '列表', en: 'List', q: A, js: "(function t() { var b = [].slice.call(document.querySelectorAll('[role=tab], button')).filter(function (x) { return x.textContent === 'List'; })[0]; if (b) b.click(); else setTimeout(t, 50); })()" },
-        { name: '审核中', en: 'Bills in review', q: A + '&bills=review' },
-        { name: '介绍页（还没有账单）', en: 'Promo (no bills yet)', q: A + '&bills=none' },
+      { id: 'bills', name: '账单', en: 'Bills', q: P, tab: 'bills', states: [
+        { name: '日历（样例账单）', en: 'Calendar (sample bills)', q: P },
+        { name: '列表', en: 'List', q: P, js: "(function t() { var b = [].slice.call(document.querySelectorAll('[role=tab], button')).filter(function (x) { return x.textContent === 'List'; })[0]; if (b) b.click(); else setTimeout(t, 50); })()" },
+        { name: '审核中', en: 'Bills in review', q: P + '&bills=review' },
+        { name: 'Express · 介绍页（还没有账单）', en: 'Express · Promo (no bills yet)', q: A },
         { name: '只管账单 · 空', en: 'Bills only · empty', q: 'user=new&mode=bills&bills=none' },
-        { name: '版本 B · 在账单里还款', en: 'Version B · repay in Bills', q: A + '&nav=b&repayCoupons=3' }] },
-      { id: 'bill', name: '账单详情', en: 'Bill detail', kind: 'sheet', q: A, tab: 'bills', js: sheet('bill', "{ occId: 'bpi-2' }"), states: [
-        { name: '信用卡（全额 / 最低）', en: 'Credit card (full / minimum)', q: A, js: sheet('bill', "{ occId: 'bpi-2' }") },
-        { name: '手填的账单', en: 'Added by hand', q: A, js: sheet('bill', "{ occId: 'meralco-1' }") }] },
-      { id: 'bill-delete', name: '删除账单', en: 'Delete a bill', kind: 'sheet', q: A, tab: 'bills', js: sheet('bill-delete', "{ seriesId: 'bpi' }") },
-      { id: 'bills-month', name: '本月按平台', en: 'This month by platform', kind: 'sheet', q: A, tab: 'bills', js: sheet('bills-month', '{ y: 2026, m: 10 }') },
+        { name: '版本 B · 在账单里还款', en: 'Version B · repay in Bills', q: P + '&nav=b&repayCoupons=3' }] },
+      { id: 'bill', name: '账单详情', en: 'Bill detail', kind: 'sheet', q: P, tab: 'bills', js: sheet('bill', "{ occId: 'bpi-2' }"), states: [
+        { name: '信用卡（全额 / 最低）', en: 'Credit card (full / minimum)', q: P, js: sheet('bill', "{ occId: 'bpi-2' }") },
+        { name: '手填的账单', en: 'Added by hand', q: P, js: sheet('bill', "{ occId: 'meralco-1' }") }] },
+      { id: 'bill-delete', name: '删除账单', en: 'Delete a bill', kind: 'sheet', q: P, tab: 'bills', js: sheet('bill-delete', "{ seriesId: 'bpi' }") },
+      { id: 'bills-month', name: '本月按平台', en: 'This month by platform', kind: 'sheet', q: P, tab: 'bills', js: sheet('bills-month', '{ y: 2026, m: 10 }') },
       { id: 'bill-add', name: '添加账单', en: 'Add a bill', q: A, page: 'bill-add' },
       { id: 'bill-manual', name: '手动添加账单', en: 'Add a bill by hand', q: A, page: 'bill-manual' },
       { id: 'bill-upload', name: '上传账单', en: 'Upload a bill', q: A, page: 'bill-upload' },
       { id: 'bill-sent', name: '账单已提交', en: 'Bill sent', q: A, page: 'bill-sent' },
-      { id: 'bills-review', name: '审核中的账单', en: 'Bills in review', q: A + '&bills=review', page: 'bills-review' },
-      { id: 'paid-bills', name: '已付账单', en: 'Paid bills', q: A, page: 'paid-bills' },
+      { id: 'bills-review', name: '审核中的账单', en: 'Bills in review', q: P + '&bills=review', page: 'bills-review' },
+      { id: 'paid-bills', name: '已付账单', en: 'Paid bills', q: P, page: 'paid-bills' },
       { id: 'documents', name: '文件', en: 'Documents', q: A, page: 'documents' },
       { id: 'plus-upload', name: 'Plus：上传账单', en: 'Plus: add your bills', q: A, page: 'plus-upload' }] },
     { id: 'other', name: '其他', en: 'Other', pages: [

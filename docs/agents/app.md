@@ -103,9 +103,12 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
 - **Three products, picked once after sign-up** (`S.mode`; Tune → Product): **Express** (borrow now, tabs Home · Payment · Bills ·
   Account), **Plus** (Express plus bills we check by hand, usually within 2–12 hours; the "Plus" mark once approved), **Bills only**
   (the bill tool, no loan: Home · Bills · Account). Express moves up by uploading a bill (Account, credit limit page, Home); Bills only by
-  applying for a loan (the application ends with the Plus upload). Tune "Not chosen yet" shows the choice page after the code and permissions.
+  applying for a loan (the application ends with the Plus upload). Tune "Not chosen yet" opens on the choice page (a new account, no loan).
+  Express hasn't added a bill: the sample bills are for Plus and Bills only, so Express's Bills tab is the intro page (`BillsPromo`; owner,
+  2026-12-14) until it adds one.
 - **Defaults change nothing that was there before:** Tune's defaults are Express, no Plus check, sample bills and navigation A, so every
-  older page and demo (first-application included) looks and behaves as before; the Bills tab is the only addition.
+  older page and demo (first-application included) looks and behaves as before; the Bills tab is the only addition (for Express, the
+  intro page). Dev Mode's Bills states use Plus to show the tool with the sample bills.
 - **Bills' numbers** come from `bills-data.js` (`BD`): the sample bills (README → "One set of numbers") plus the PeraSure loan's own payments
   from `coupons-data.js`. An unknown amount is never 0. Paid payments keep their calendar dot.
 - **The calendar follows Apple Calendar** (owner, over UI UX Pro Max): month grid, Today and ‹ ›, sideways swipe, up to 3 dots under a day,

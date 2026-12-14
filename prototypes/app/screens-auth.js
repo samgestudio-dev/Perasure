@@ -12,6 +12,7 @@
         if (T.intro && +T.intro && APP.S.user === 'approved' && CS.credit.temporary > 0) APP.set({ intro: 'play' });
         APP.home(deep === 'payment' || deep === 'account' || deep === 'bills' ? deep : 'home', 0);
         if (deep && APP.screens[deep]) APP.go(deep);
+        else if (APP.S.mode === 'choose') APP.choose();   /* Tune → Product: Not chosen yet — straight to the choice page, as right after sign-up (owner, 2026-12-14) */
         else if (String(T.credit) === 'low' && APP.S.user === 'approved') APP.go('coupons');   /* Tune → Coupon you can’t use: start where it happens */
       }, APP.q.get('page') ? 60 : APP.rnd(900, 1500));
       return function () { clearTimeout(t); };

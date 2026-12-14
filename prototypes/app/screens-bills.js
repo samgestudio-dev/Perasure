@@ -6,11 +6,12 @@
   var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], MONTHS = PS.MONTHS, DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   function soon(what) { APP.say(what + ' isn’t part of the test app yet.'); }
 
-  /* ---- the bills: the sample ones (Tune → Bills from other platforms), the ones typed in, minus the ones removed, and the PeraSure loan
+  /* ---- the bills: the sample ones (Tune → Bills from other platforms; Plus and Bills only — Express hasn't added any yet, so its Bills tab is
+     the intro page that asks for a bill, spec §6, owner 2026-12-14), the ones typed in, minus the ones removed, and the PeraSure loan
      being repaid (not for Bills only: they have no loan). Uploads waiting for our check (S.pending) are not here: they show once checked. ---- */
   APP.billSeries = function () {
     var S = APP.S, added = S.added || [], ids = added.map(function (x) { return x.id; });
-    var list = (String(T.bills) === 'none' || S.fresh ? [] : BD.sample()).filter(function (x) { return ids.indexOf(x.id) < 0; }).concat(added);   /* fresh: just signed up on the choice page, no bills yet; a sample bill edited is replaced by its edit (same id) */
+    var list = (String(T.bills) === 'none' || S.fresh || S.mode === 'express' ? [] : BD.sample()).filter(function (x) { return ids.indexOf(x.id) < 0; }).concat(added);   /* fresh: just signed up on the choice page, no bills yet; a sample bill edited is replaced by its edit (same id) */
     if (S.mode !== 'bills' && S.repay) list.push(BD.perasure(CS.current));   /* only a loan being repaid (not one in review or failed) */
     return list.filter(function (s) { return s && (S.removed || []).indexOf(s.id) < 0; });
   };
