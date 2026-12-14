@@ -82,7 +82,9 @@
     /* Express (or Plus) with nothing from other platforms yet: what Bills gives them (owner) */
     if (S.mode !== 'bills' && !outside.length && !S.pending.length) {
       var sample = BD.occurrences(BD.sample());
-      var promo = h(PS.BillsPromo, { key: 'promo', preview: { month: { y: t.y, m: t.m }, marks: BD.marks(sample, t.y, t.m), selected: BD.TODAY, today: BD.TODAY }, onUpload: upload, onManual: manual });
+      /* Express: the case for Plus (PS.PlusPitch, owner 2026-12-14); Plus with nothing added yet keeps the bill tool's intro */
+      var promo = S.mode === 'express' ? h(PS.PlusPitch, { key: 'promo', onUpload: upload, onManual: manual })
+        : h(PS.BillsPromo, { key: 'promo', preview: { month: { y: t.y, m: t.m }, marks: BD.marks(sample, t.y, t.m), selected: BD.TODAY, today: BD.TODAY }, onUpload: upload, onManual: manual });
       return h(PS.Screen, col, repay ? h('div', { className: 'app-stack-12' }, repay, promo) : promo);   /* version B: Bills is the only place to repay, so the loan stays on top */
     }
     /* Bills only with no bill yet */

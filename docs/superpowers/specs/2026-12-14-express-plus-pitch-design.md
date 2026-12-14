@@ -1,0 +1,44 @@
+# Express Bills tab: the Plus pitch — short design (2026-12-14)
+
+## Intent
+An Express customer who opens Bills sees a page that makes the case for moving up to Plus, laid out like the owner's reference
+(SmartQarza "My Benefits": hero card with art, two headline benefits between laurels, a "with / without" comparison, an "about"
+section, a pinned action). It replaces the current intro page (`PS.BillsPromo`) for Express only.
+
+## Goals · non-goals · anti-goals
+- Goal: one glance says what Plus gives (a higher limit, a better chance of approval, a check by hand in 2–12 hours) and what it
+  takes (one credit card or loan app bill). Main action: **Upload a bill**; second: **Add one by hand**.
+- Non-goal: Plus customers or Bills only (they keep their pages); new numbers in the data.
+- Anti-goals: promising an amount or approval (tone of voice §5); anything that reads as a paid service; hard-sell copy.
+
+## Approaches (owner picked A, then changed how the picture is made)
+- **A — one new hero picture, everything else from the library** (laurels `laurel-left/right.png`, sparkles, the card glow, tokens).
+  Chosen. The owner turned down the Figma-generated pictures (not PeraSure's style) and asked for it drawn in code, pure flat like
+  the GSAP illustrations: `shared/ps-ui/assets/art/plus-pitch.svg` (a pink bill and a mint coin with an up arrow, sparkles).
+- B — design the whole page in Figma Make first, then code: an extra round, and Make's output doesn't use our components or variables.
+- C — no new art, only existing pieces: safest, but no hero image.
+
+## Decided
+- **Lead: the Plus upgrade** (owner). The bill calendar is a supporting benefit.
+- **No amounts** in the headline benefits: short phrases instead (my call — no approved figure exists; the owner can give one later).
+- **Comparison columns:** "With Plus" (white card, in front) vs "Express" (grey card, behind), as in the reference.
+- **Built as a shared component first**: `PS.PlusPitch` in `shared/ps-ui/bills.js` (+ ps-ui.css), gallery entry with its states,
+  then `screens-bills.js` shows it for Express with no bills yet (Plus with no bills keeps `BillsPromo`).
+- **Art:** drawn in code as a flat SVG (`art/plus-pitch.svg`), colours taken from the GSAP illustrations.
+- **No pinned button over the tab bar** (my call): Upload a bill sits in the hero card and again, with Add one by hand, at the end.
+
+## Page, top to bottom (copy follows perasure-tone-of-voice)
+1. **Hero card** (navy brand ground with the green glow, as Home's credit card), the picture on the right:
+   "Move up to Plus" · "Add one credit card or loan app bill. We check it by hand, and your limit can go higher."
+2. **Two benefits between laurels:** "A higher limit" | "A better chance of approval"; under them, between sparkles,
+   "Usually checked in 2–12 hours".
+3. **With Plus vs Express** (rows): Limit — "A higher limit" / "Our standard limit" · Approval — "A better chance of approval" /
+   "Standard review" · What you add — "One credit card or loan app bill" / "Nothing to upload" · Your bills — "On one calendar, with
+   reminders" / "Add them yourself".
+4. **About Plus:** How we check (by hand, usually 2–12 hours; you keep borrowing on Express meanwhile) · What to upload (a recent
+   credit card statement or loan app bill that shows its due date) · If we can't use it (we tell you why; upload another, or stay
+   on Express).
+5. **At the end:** Upload a bill (primary) · Add one by hand (text button); Upload a bill is also in the hero card.
+
+## Left to the builder
+Exact spacing and type styles (tokens only), the hero's art size, how the comparison cards overlap, the gallery states' names.

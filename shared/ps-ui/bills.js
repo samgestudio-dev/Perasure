@@ -122,7 +122,7 @@
      onExpress · onPlus · onBillsOnly · shine (true; false = a still border) */
   var CHOICE = [
     { id: 'express', name: 'Express', button: 'Choose Express', facts: [['wallet-filled', 'Our standard limit'], ['clock', 'Money in about 15 minutes'], ['edit', 'Fill in your details. Nothing to upload.']] },
-    { id: 'plus', name: 'Plus', button: 'Choose Plus', tag: 'Recommended', facts: [['wallet-filled', 'A higher limit and a better chance of approval'], ['clock', 'We check it by hand, usually within 2–12 hours'], ['receipt', 'Add a credit card or loan app bill']] }];
+    { id: 'plus', name: 'Plus', button: 'Choose Plus', tag: 'Recommended', facts: [['wallet-filled', 'A higher limit and a better chance of approval'], ['clock', 'We check it by hand, usually within 2⁠–⁠12 hours'], ['receipt', 'Add a credit card or loan app bill']] }];
   PS.ProductChoice = function ProductChoice(p) {
     var on = { express: p.onExpress, plus: p.onPlus };
     return h('div', { className: 'ps-pchoice' },
@@ -141,8 +141,8 @@
   /* ReviewSteps: where something we check by hand stands — three steps down a line: Sent, In review (with how long it takes), done. A done
      step has a tick, the current one a ring, the next ones a grey dot; sent back: the review step turns red with why (note).
      step 'sent' | 'review' | 'done' | 'back' (or 0 · 1 · 2) · note (why it was sent back) · items [{ title, sub }] (default: a bill's —
-     Sent · In review, usually within 2–12 hours · On your calendar) */
-  var STEPS = [{ title: 'Sent', sub: 'We’ve got your files' }, { title: 'In review', sub: 'Usually within 2–12 hours' }, { title: 'On your calendar', sub: 'We’ll let you know in the app and by SMS' }];
+     Sent · In review, usually within 2⁠–⁠12 hours · On your calendar) */
+  var STEPS = [{ title: 'Sent', sub: 'We’ve got your files' }, { title: 'In review', sub: 'Usually within 2⁠–⁠12 hours' }, { title: 'On your calendar', sub: 'We’ll let you know in the app and by SMS' }];
   var AT = { sent: 0, review: 1, done: 2, back: 1 };
   PS.ReviewSteps = function ReviewSteps(p) {
     var items = p.items || STEPS, back = p.step === 'back', at = p.step == null ? 1 : typeof p.step === 'string' ? AT[p.step] : p.step;
@@ -156,6 +156,56 @@
   };
   /* PlusBadge: the small "Plus" mark next to a name or the logo, once we've checked someone's bills · size sm | md */
   PS.PlusBadge = function PlusBadge(p) { return h('span', { className: PS.cx('ps-plusbadge', 'ps-plusbadge--' + (p.size || 'sm'), p.size === 'md' ? 'ps-t-label-sm' : 'ps-t-label-xs') }, 'Plus'); };
+
+  /* PlusPitch: the Bills tab of an Express user who hasn't added a bill — the case for moving up to Plus (owner, 2026-12-14; spec
+     docs/superpowers/specs/2026-12-14-express-plus-pitch-design.md; layout after the owner's reference, a "My Benefits" page). A navy hero
+     card (the credit card's ground and glow) with the flat art (art/plus-pitch.svg, in the GSAP illustrations' palette), the two things
+     Plus gives between laurels and how long the check takes; With Plus (white, in front) beside Express (grey, behind); About Plus; the
+     two ways in again at the end (not pinned: the tab bar is there). No amounts: nothing is promised (tone of voice). onUpload · onManual */
+  var PITCH_ROWS = [['arrow-up', 'A higher limit', 'Our standard limit'], ['check-circle-filled', 'A better chance of approval', 'Standard review'],
+    ['upload', 'One credit card or loan app bill', 'Nothing to upload'], ['calendar', 'Your bills on one calendar', 'Add bills yourself']];
+  var PITCH_ABOUT = [['clock', 'How we check', 'We check your bill by hand, usually within 2⁠–⁠12 hours. You can keep borrowing on Express while you wait.'],
+    ['receipt', 'What to upload', 'A recent credit card statement or loan app bill that shows its due date.'],
+    ['info', 'If we can’t use it', 'We’ll tell you why. You can upload another bill, or stay on Express.']];
+  function sparkle() { return h('svg', { className: 'ps-ppitch__spark', viewBox: '0 0 12 12', 'aria-hidden': true }, h('path', { d: 'M6 0Q6 6 12 6Q6 6 6 12Q6 6 0 6Q6 6 6 0Z' })); }
+  PS.PlusPitch = function PlusPitch(p) {
+    function col(plus) {
+      return h('div', { className: PS.cx('ps-ppitch__col', plus ? 'ps-ppitch__col--plus' : 'ps-ppitch__col--express') },
+        h('p', { className: 'ps-ppitch__colhead' }, plus ? h(R.Fragment, null, h('span', { className: 'ps-t-label-md' }, 'With'), h(PS.PlusBadge, { size: 'md' }))
+          : h('span', { className: 'ps-t-label-md' }, 'Express')),
+        PITCH_ROWS.map(function (r) {
+          return h('div', { key: r[0], className: 'ps-ppitch__row' },
+            h('span', { className: 'ps-ppitch__ricon' }, h(PS.Icon, { name: r[0], size: plus ? 16 : 14, color: plus ? 'brand' : 'tertiary' })),
+            h('span', { className: plus ? 'ps-t-label-sm' : 'ps-t-caption-sm' }, plus ? r[1] : r[2]));
+        }));
+    }
+    return h('div', { className: 'ps-ppitch' },
+      h('div', { className: 'ps-credit ps-ppitch__hero' },
+        h('img', { className: 'ps-credit__glow', src: PS.asset('art/card-glow.svg'), alt: '' }),
+        h('div', { className: 'ps-ppitch__top' },
+          h('div', { className: 'ps-ppitch__intro' },
+            h('p', { className: 'ps-t-title-md' }, 'Move up to Plus'),
+            h('p', { className: 'ps-t-caption-sm ps-ppitch__sub' }, 'Add one credit card or loan app bill. We check it by hand, and your limit can go higher.')),
+          h('img', { className: 'ps-ppitch__art', src: PS.asset('art/plus-pitch.svg'), alt: '' })),
+        h('div', { className: 'ps-ppitch__perks' },
+          h('img', { className: 'ps-ppitch__laurel', src: PS.asset('art/laurel-left.png'), alt: '' }),
+          h('div', { className: 'ps-ppitch__perk' }, h('span', { className: 'ps-t-title-sm' }, 'Higher limit'), h('span', { className: 'ps-t-caption-xs ps-ppitch__sub' }, 'Once it’s checked')),
+          h('span', { className: 'ps-ppitch__rule', 'aria-hidden': true }),
+          h('div', { className: 'ps-ppitch__perk' }, h('span', { className: 'ps-t-title-sm' }, 'Better chance'), h('span', { className: 'ps-t-caption-xs ps-ppitch__sub' }, 'Of approval')),
+          h('img', { className: 'ps-ppitch__laurel', src: PS.asset('art/laurel-right.png'), alt: '' })),
+        h('p', { className: 'ps-ppitch__note ps-t-label-sm' }, sparkle(), 'Usually checked in 2⁠–⁠12 hours', sparkle()),
+        h(PS.Button, { block: true, className: 'ps-ppitch__cta', onClick: p.onUpload }, 'Upload a bill')),
+      h('div', { className: 'ps-ppitch__compare' }, col(true), col(false)),
+      h('div', { className: 'ps-ppitch__about' },
+        h(PS.SectionLabel, null, 'ABOUT PLUS'),
+        h(PS.Card, { className: 'ps-ppitch__aboutcard' }, PITCH_ABOUT.map(function (a) {
+          return h('div', { key: a[0], className: 'ps-ppitch__item' },
+            h('span', { className: 'ps-ppitch__iicon' }, h(PS.Icon, { name: a[0], size: 20, color: 'primary' })),
+            h('span', { className: 'ps-ppitch__itext' }, h('span', { className: 'ps-t-label-md' }, a[1]), h('span', { className: 'ps-t-caption-sm ps-c-secondary' }, a[2])));
+        }))),
+      h('div', { className: 'ps-ppitch__acts' }, h(PS.Button, { block: true, onClick: p.onUpload }, 'Upload a bill'),
+        h(PS.Button, { block: true, variant: 'text', onClick: p.onManual }, 'Add one by hand')));
+  };
 
   /* BillsPromo: what the Bills tab gives someone who hasn't added a bill yet (an Express user): a blurred month as a preview, three things they
      get, and two ways in. preview (a PS.BillsCalendar's props for the blurred month) · onUpload · onManual */

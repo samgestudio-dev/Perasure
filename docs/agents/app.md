@@ -104,8 +104,10 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   Account), **Plus** (Express plus bills we check by hand, usually within 2–12 hours; the "Plus" mark once approved), **Bills only**
   (the bill tool, no loan: Home · Bills · Account). Express moves up by uploading a bill (Account, credit limit page, Home); Bills only by
   applying for a loan (the application ends with the Plus upload). Tune "Not chosen yet" opens on the choice page (a new account, no loan).
-  Express hasn't added a bill: the sample bills are for Plus and Bills only, so Express's Bills tab is the intro page (`BillsPromo`; owner,
-  2026-12-14) until it adds one.
+  Express hasn't added a bill: the sample bills are for Plus and Bills only, so Express's Bills tab is the case for Plus (`PlusPitch`:
+  hero card with flat art `art/plus-pitch.svg`, laurels, With Plus vs Express, About Plus; owner, 2026-12-14, spec
+  `docs/superpowers/specs/2026-12-14-express-plus-pitch-design.md`) until it adds one. Plus with nothing added keeps `BillsPromo`.
+  New art in that flat style is drawn in code (SVG, the GSAP illustrations' palette), not generated (owner).
 - **Defaults change nothing that was there before:** Tune's defaults are Express, no Plus check, sample bills and navigation A, so every
   older page and demo (first-application included) looks and behaves as before; the Bills tab is the only addition (for Express, the
   intro page). Dev Mode's Bills states use Plus to show the tool with the sample bills.
@@ -144,7 +146,7 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   with the coupon that takes off the most, then opens Payment (version A) or the repay list at the top of Bills (version B, `APP.RepayList`).
   Opening the Payment tab yourself keeps its usual default ticks.
 - Components: `shared/ps-ui/bills.js` (`BillsCalendar`, `BillRow`, `BillsSummary`, `BillsDay`, Monzo's `BillsMonth`, `BillsStats`, `BillLogo`,
-  `BillItem`, `BillsSheet`, `BillsOptions`, `BillsHero`, `BillHead`, `BillsPromo`, `BillsNudge`, `ReviewSteps`,
+  `BillItem`, `BillsSheet`, `BillsOptions`, `BillsHero`, `BillHead`, `BillsPromo`, `PlusPitch`, `BillsNudge`, `ReviewSteps`,
   `PlusBadge`, `ProductChoice`, `BillDot`) and `PS.Switch` (form.js); screens in `screens-bills.js`.
 
 ## Withdraw: the two credit states of the Credit limit intro
