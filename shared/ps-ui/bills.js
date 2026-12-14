@@ -193,6 +193,10 @@
       })),
       h('span', { className: 'ps-ppitch__stage' }, h('span', { className: 'ps-ppitch__coupon', ref: mount })));
   }
+  /* the card's rising specks (owner, 2026-12-14: particles rise from the card's foot and fade, not too strong):
+     [left %, size px, seconds to rise, delay s, sideways drift px, green] — each loops on its own beat */
+  var MOTES = [[8, 3, 6.2, 0.6, 6], [17, 2, 5.4, 2.8, -4, 1], [27, 3, 7.0, 1.4, 5], [36, 2, 5.8, 4.1, -6], [46, 4, 6.6, 0.9, 4, 1],
+    [55, 2, 5.2, 3.3, -5], [64, 3, 6.8, 2.0, 6], [73, 2, 5.6, 4.8, -4, 1], [82, 3, 6.4, 1.1, 5], [91, 2, 5.9, 3.7, -6]];
   function sparkle() { return h('svg', { className: 'ps-ppitch__spark', viewBox: '0 0 12 12', 'aria-hidden': true }, h('path', { d: 'M6 0Q6 6 12 6Q6 6 6 12Q6 6 0 6Q6 6 6 0Z' })); }
   /* step 'apply' (an Express user who hasn't finished the application, owner 2026-12-14): the way in is Upgrade to Plus, which
      carries on with the application and asks for the bill at its end; no Add one by hand. Default 'upload' (application done).
@@ -212,6 +216,10 @@
     return h('div', { className: 'ps-ppitch' },
       h('div', { className: 'ps-credit ps-ppitch__hero' },
         h('img', { className: 'ps-credit__glow ps-ppitch__glow', src: PS.asset('art/card-glow.svg'), alt: '' }),   /* it breathes */
+        h('span', { className: 'ps-ppitch__motes', 'aria-hidden': true }, MOTES.map(function (x, i) {   /* specks rise from the foot and fade */
+          return h('span', { key: i, className: 'ps-ppitch__mote' + (x[5] ? ' ps-ppitch__mote--green' : ''),
+            style: { left: x[0] + '%', width: PS.rem(x[1]), height: PS.rem(x[1]), animationDuration: x[2] + 's', animationDelay: x[3] + 's', '--ps-mote-x': PS.rem(x[4]) } });
+        })),
         h('div', { className: 'ps-ppitch__top' },
           h('div', { className: 'ps-ppitch__intro' },
             h('p', { className: 'ps-t-title-md' }, 'Move up to Plus'),
@@ -221,8 +229,8 @@
           h('div', { className: 'ps-ppitch__perk' }, h('span', { className: 'ps-t-title-sm' }, 'Higher limit'), h('span', { className: 'ps-t-caption-xs ps-ppitch__sub' }, 'Once it’s checked')),
           h('span', { className: 'ps-ppitch__rule', 'aria-hidden': true }),
           h('div', { className: 'ps-ppitch__perk' }, h('span', { className: 'ps-t-title-sm' }, 'Better chance'), h('span', { className: 'ps-t-caption-xs ps-ppitch__sub' }, 'Of approval'))),
-        h('p', { className: 'ps-ppitch__note ps-t-label-sm' }, sparkle(), 'Usually checked in 2⁠–⁠12 hours', sparkle()),
-        h(PS.Button, { block: true, className: 'ps-ppitch__cta', onClick: go }, cta)),   /* a beam of light runs round its edge */
+        h(PS.Button, { block: true, className: 'ps-ppitch__cta', onClick: go }, cta),   /* a beam of light runs round its edge */
+        h('p', { className: 'ps-ppitch__note ps-t-label-sm' }, sparkle(), 'Usually checked in 2⁠–⁠12 hours', sparkle())),   /* under the button (owner) */
       h('div', { className: 'ps-ppitch__compare' }, col(true), col(false)),
       h('div', { className: 'ps-ppitch__about' },
         h(PS.SectionLabel, null, 'ABOUT PLUS'),

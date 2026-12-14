@@ -1780,14 +1780,14 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
 .ps-ppitch__note { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--spacing-gap-xs); color: var(--fg-on-emphasis); }
 .ps-ppitch__spark { width: 0.625rem; height: 0.625rem; fill: var(--bg-success-emphasis); }
 /* the card comes in (owner 2026-12-14: more life on the card), alongside the paper landing on the right: the title, its line, the perks, the
-   time note and the button rise into place one after another (0.5 s each, 0.07–0.6 s in); the rule between the perks grows from its middle */
+   button and the time note under it rise into place one after another (0.5 s each, 0.07–0.6 s in); the rule between the perks grows from its middle */
 @keyframes ps-ppitch-rise { from { opacity: 0; transform: translateY(0.5rem); } to { opacity: 1; transform: none; } }
 .ps-ppitch__intro > *, .ps-ppitch__perks, .ps-ppitch__note, .ps-ppitch__hero > .ps-ppitch__cta { animation: ps-ppitch-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .ps-ppitch__intro > :nth-child(1) { animation-delay: 0.07s; }
 .ps-ppitch__intro > :nth-child(2) { animation-delay: 0.14s; }
 .ps-ppitch__perks { animation-delay: 0.3s; }
-.ps-ppitch__note { animation-delay: 0.45s; }
-.ps-ppitch__hero > .ps-ppitch__cta { animation-delay: 0.6s; }
+.ps-ppitch__hero > .ps-ppitch__cta { animation-delay: 0.45s; }
+.ps-ppitch__note { animation-delay: 0.6s; }
 .ps-ppitch__rule { transform-origin: 50% 50%; animation: ps-ppitch-grow 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both; }
 @keyframes ps-ppitch-grow { from { transform: scaleY(0); } }
 /* then a gleam crosses "Higher limit" and "Better chance" (1.2 s, the second 0.15 s later), first once the card is in, then every 5 s */
@@ -1795,11 +1795,19 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
   -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: ps-ppitch-gleam 5s cubic-bezier(0.37, 0, 0.63, 1) 1.4s infinite; }
 .ps-ppitch__perk:last-child .ps-t-title-sm { animation-delay: 1.55s; }
 @keyframes ps-ppitch-gleam { 0% { background-position: 100% 0; } 24%, 100% { background-position: 0 0; } }
+/* specks rise from the card's foot and fade (owner: not too strong): ten 2–4 px dots, white or green, up about 9 rem over 5–7 s with a
+   little sideways drift, never brighter than 55 %; behind the text and the button */
+.ps-ppitch__motes { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; pointer-events: none; }
+.ps-ppitch__mote { position: absolute; bottom: 0; border-radius: var(--radius-full); background: var(--palette-alpha-white-80); opacity: 0;
+  animation: ps-ppitch-mote 6s cubic-bezier(0.33, 0, 0.67, 1) infinite both; }
+.ps-ppitch__mote--green { background: var(--bg-success-emphasis); }
+@keyframes ps-ppitch-mote { 0% { transform: translate(0, 0) scale(0.6); opacity: 0; } 20% { opacity: 0.55; }
+  70% { opacity: 0.35; } 100% { transform: translate(var(--ps-mote-x, 0), -9rem) scale(1); opacity: 0; } }
 /* and the sparkles by the time note twinkle, out of step */
 .ps-ppitch__spark { transform-origin: 50% 50%; animation: ps-ppitch-twinkle 2.6s cubic-bezier(0.37, 0, 0.63, 1) infinite both; }
 .ps-ppitch__spark:last-child { animation-delay: 1.3s; }
 @media (prefers-reduced-motion: reduce) { .ps-ppitch__intro > *, .ps-ppitch__perks, .ps-ppitch__note, .ps-ppitch__hero > .ps-ppitch__cta, .ps-ppitch__rule,
-  .ps-ppitch__perk .ps-t-title-sm, .ps-ppitch__spark { animation: none; } }
+  .ps-ppitch__perk .ps-t-title-sm, .ps-ppitch__spark { animation: none; } .ps-ppitch__motes { display: none; } }
 /* the hero button (owner: the halo and sweep looked cheap; after Magic UI's Border Beam / React Bits' Star Border; no green glow under it,
    owner): a light top edge, and one beam of light that runs round its edge every 3.2 s */
 @property --ps-ppitch-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }

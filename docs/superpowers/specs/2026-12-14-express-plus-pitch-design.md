@@ -74,4 +74,7 @@ The hero picture moves; the design was reported to the owner and approved with a
   and the button rise into place one after another (0.5 s each, 0.07–0.6 s in) while the paper lands; the rule between the perks
   grows from its middle; a gleam crosses "Higher limit" and "Better chance" (1.2 s, every 5 s, first at 1.4 s); the sparkles by the
   time note twinkle out of step. Reduced motion: all still.
+- **"Usually checked in 2–12 hours" sits under the button** (owner), and it comes in last.
+- **Specks rise from the card's foot and fade** (owner: not too strong): ten 2–4 px dots, white or green, up about 9 rem over
+  5–7 s with a little drift, at most 55 % visible, behind the text and the button. Reduced motion: none.
 - The jelly view tabs tried on Bills the same day were rolled back (owner); Bills keeps `PS.ViewTabs`.
