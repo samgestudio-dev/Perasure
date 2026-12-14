@@ -338,6 +338,31 @@ html.ps-text-big .ps-tabs--split .ps-tabs__tab { padding-left: var(--spacing-pad
 .ps-vtabs--even .ps-vtabs__tab { width: var(--ps-vtabs-w, auto); padding: 0; justify-content: center; }   /* even: all at the average of their own widths */
 .ps-vtabs--even.is-measuring .ps-vtabs__tab { width: auto; padding: 0 var(--spacing-padding-md); }   /* while measuring: each at its own width */
 .ps-vtabs__pill { position: absolute; inset: 0; border-radius: var(--radius-full); background: var(--bg-default); box-shadow: var(--elevation-1); }
+/* JellyRadio (Bills' List · Calendar · Insights, owner 2026-12-14; after React Bits' JellyRadio): the picked pill swells, its neighbours are
+   shoved aside. Default colours are ViewTabs' (no chip, a white picked pill with a shadow); --jr-pad-x/-y (room for the swell) are measured */
+.ps-jelly { --jr-chip: transparent; --jr-active: var(--bg-default); --jr-text: var(--fg-default); --jr-active-text: var(--fg-default);
+  --jr-h: 2.25rem; --jr-px: var(--spacing-padding-md); --jr-pad-x: 1rem; --jr-pad-y: 0.375rem;
+  display: inline-flex; align-items: center; gap: var(--spacing-gap-xs); padding: var(--jr-pad-y) var(--jr-pad-x);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.ps-jelly--sm { --jr-h: 1.75rem; --jr-px: var(--spacing-padding-sm); }
+.ps-jelly--lg { --jr-h: 2.75rem; --jr-px: var(--spacing-padding-lg); }
+.ps-jelly--flush { margin: calc(-1 * var(--jr-pad-y)) calc(-1 * var(--jr-pad-x)); }   /* lines up with the content; the swell spills into the margin */
+.ps-jelly[data-disabled] { opacity: 0.5; pointer-events: none; }
+.ps-jelly__chip { position: relative; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; outline: none;
+  transform-origin: 50% 50%; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.ps-jelly__chip[data-on='true'] { cursor: default; z-index: 1; }
+.ps-jelly:not([data-disabled]) .ps-jelly__chip:disabled { cursor: default; opacity: 0.4; }
+.ps-jelly__chip:focus-visible .ps-jelly__skin { outline: var(--stroke-width-default) solid var(--border-focus); outline-offset: 0.125rem; }
+.ps-jelly__skin { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-gap-xs); height: var(--jr-h);
+  padding: 0 var(--jr-px); border-radius: var(--radius-full); overflow: hidden; background: var(--jr-chip); color: var(--jr-text); white-space: nowrap;
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 200ms ease, color 200ms ease, box-shadow 200ms ease; }
+.ps-jelly--even .ps-jelly__skin { width: var(--jr-w, auto); padding: 0; }
+.ps-jelly--even.is-measuring .ps-jelly__skin { width: auto; padding: 0 var(--jr-px); }
+.ps-jelly__skin::before { content: ''; position: absolute; inset: 0; background: var(--jr-text); opacity: 0; pointer-events: none; transition: opacity 160ms ease; }
+@media (hover: hover) and (pointer: fine) { .ps-jelly__chip[data-on='false']:not(:disabled):hover .ps-jelly__skin::before { opacity: 0.11; } }
+.ps-jelly__chip:active .ps-jelly__skin { transform: scale(0.97); }
+.ps-jelly__chip[data-on='true'] .ps-jelly__skin { background: var(--jr-active); color: var(--jr-active-text); box-shadow: var(--elevation-1); }
+@media (prefers-reduced-motion: reduce) { .ps-jelly__chip:active .ps-jelly__skin { transform: none; } }
 
 /* ---- sheet ---- */
 .ps-layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; }
@@ -1771,7 +1796,7 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
 /* the card's glow breathes, clearly (owner: bigger, more visible): in 2.2 s (from 35 % to full, a quarter bigger from its foot), out 2.6 s, no hold */
 .ps-ppitch__glow { transform-origin: 50% 100%; animation: ps-ppitch-breathe 4.8s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
 @keyframes ps-ppitch-breathe { 0%, 100% { opacity: 0.35; transform: scale(0.9); } 46% { opacity: 1; transform: scale(1.15); } }
-@media (prefers-reduced-motion: reduce) { .ps-ppitch__glow, .ps-ppitch__star, .ps-ppitch__stars, .ps-ppitch__ctawrap::before, .ps-ppitch__cta::after { animation: none; } .ps-ppitch__cta::after { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ps-ppitch__glow, .ps-ppitch__star, .ps-ppitch__stars, .ps-ppitch__cta::after { animation: none; } .ps-ppitch__cta::after { display: none; } }
 .ps-ppitch__perks { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--spacing-gap-sm);
   padding: var(--spacing-padding-sm) var(--spacing-padding-xs); border-radius: var(--radius-lg); background: var(--bg-glass-on-dark); }
 .ps-ppitch__perk { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--fg-on-emphasis); }
@@ -1779,17 +1804,17 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
 .ps-ppitch__rule { flex: none; align-self: stretch; width: var(--stroke-width-default); margin: var(--spacing-padding-xs) 0; background: var(--border-on-brand); }
 .ps-ppitch__note { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--spacing-gap-xs); color: var(--fg-on-emphasis); }
 .ps-ppitch__spark { width: 0.625rem; height: 0.625rem; fill: var(--bg-success-emphasis); }
-.ps-ppitch__ctawrap { position: relative; display: block; }
-/* the hero button glows (owner: the card needs more shine): a green halo that swells and fades every 2.4 s (half the glow's breath) */
-.ps-ppitch__ctawrap::before { content: ''; position: absolute; inset: 0; border-radius: var(--radius-full); pointer-events: none;
-  background: var(--button-primary-bg); box-shadow: 0 0 1.5rem 0.25rem var(--button-primary-bg); animation: ps-ppitch-halo 2.4s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
-@keyframes ps-ppitch-halo { 0%, 100% { opacity: 0.2; transform: scale(0.97); } 50% { opacity: 0.9; transform: scale(1.04); } }
-/* and a light sweeps across it: 0.9 s, then 2.7 s rest */
-.ps-ppitch__cta { position: relative; overflow: hidden; }
-.ps-ppitch__cta::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 35%; pointer-events: none;
-  background: linear-gradient(100deg, var(--palette-alpha-white-0), var(--palette-alpha-white-60), var(--palette-alpha-white-0));
-  transform: translateX(-120%) skewX(-18deg); animation: ps-ppitch-shine 3.6s cubic-bezier(0.37, 0, 0.63, 1) 1.2s infinite; }
-@keyframes ps-ppitch-shine { 0% { transform: translateX(-120%) skewX(-18deg); } 25%, 100% { transform: translateX(320%) skewX(-18deg); } }
+/* the hero button (owner: the halo and sweep looked cheap; after Magic UI's Border Beam / React Bits' Star Border): a still, soft green glow
+   under it, a light top edge, and one beam of light that runs round its edge every 3.2 s */
+@property --ps-ppitch-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.ps-ppitch__cta { position: relative; overflow: hidden;
+  background-image: linear-gradient(180deg, var(--palette-alpha-white-20), var(--palette-alpha-white-0) 55%);
+  box-shadow: inset 0 0.0625rem 0 var(--palette-alpha-white-60), 0 0.5rem 1.5rem -0.5rem var(--button-primary-bg); }
+.ps-ppitch__cta::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 0.125rem; pointer-events: none;
+  background: conic-gradient(from var(--ps-ppitch-a), var(--palette-alpha-white-0) 0deg 250deg, var(--palette-alpha-white-60) 320deg, var(--palette-alpha-white-80) 352deg, var(--palette-alpha-white-0) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: ps-ppitch-beam 3.2s linear infinite; }
+@keyframes ps-ppitch-beam { to { --ps-ppitch-a: 360deg; } }
 .ps-ppitch__compare { display: flex; align-items: stretch; }
 .ps-ppitch__col { display: flex; flex-direction: column; gap: var(--spacing-gap-md); border-radius: var(--radius-xl); }
 .ps-ppitch__col--plus { position: relative; z-index: 1; flex: 1.25 1 0; min-width: 0; padding: var(--spacing-padding-lg) var(--spacing-padding-md);
