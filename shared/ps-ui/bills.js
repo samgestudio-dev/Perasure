@@ -222,7 +222,7 @@
           h('span', { className: 'ps-ppitch__rule', 'aria-hidden': true }),
           h('div', { className: 'ps-ppitch__perk' }, h('span', { className: 'ps-t-title-sm' }, 'Better chance'), h('span', { className: 'ps-t-caption-xs ps-ppitch__sub' }, 'Of approval'))),
         h('p', { className: 'ps-ppitch__note ps-t-label-sm' }, sparkle(), 'Usually checked in 2⁠–⁠12 hours', sparkle()),
-        h(PS.Button, { block: true, className: 'ps-ppitch__cta', onClick: go }, cta)),
+        h('span', { className: 'ps-ppitch__ctawrap' }, h(PS.Button, { block: true, className: 'ps-ppitch__cta', onClick: go }, cta))),   /* it glows and a light sweeps it */
       h('div', { className: 'ps-ppitch__compare' }, col(true), col(false)),
       h('div', { className: 'ps-ppitch__about' },
         h(PS.SectionLabel, null, 'ABOUT PLUS'),

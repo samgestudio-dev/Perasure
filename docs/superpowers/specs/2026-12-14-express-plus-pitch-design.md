@@ -67,3 +67,5 @@ The hero picture moves; the design was reported to the owner and approved with a
   **up arrow** instead of the ₱: both are options of the `coupon-amount` module (`paper: true`, `glyph: 'arrow'`); its default (the
   coupon in "Keep your coupon?") is unchanged. The separate rising arrow is gone.
 - The glow breathes more: 35 %→100 % opacity, 90 %→115 % size, same 4.8 s beat.
+- **The hero button shines** (owner: the card needs more): a green halo swells and fades every 2.4 s (half the glow's breath), and a
+  light sweeps across it (0.9 s, then 2.7 s rest, first at 1.2 s). Reduced motion: neither.
