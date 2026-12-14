@@ -276,16 +276,23 @@ function liveState(init, draw) {
 }
 
 const MARKUP = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;display:block;overflow:visible;transform:translate3d(0,0,0)"><defs><clipPath id="__P__ticket"><path d="M17.2661 21.3038C17.7164 23.4222 19.7983 24.7749 21.9168 24.3247C23.9689 23.8885 25.3026 21.9204 24.9748 19.8719L24.9375 19.6732L57.5431 12.7426C61.7801 11.842 65.9447 14.5474 66.8453 18.7844L72.5525 45.6347C73.4531 49.8717 70.7489 54.0371 66.5119 54.9377L33.9044 61.8686L33.9042 61.8676C33.4539 59.7493 31.372 58.3965 29.2536 58.8467C27.1352 59.297 25.7826 61.3798 26.2328 63.4982L26.2331 63.4992L16.6455 65.5371C12.4087 66.4376 8.24429 63.733 7.34349 59.4963L1.63607 32.645C0.735479 28.4081 3.43972 24.2427 7.67665 23.3421L17.2661 21.3038Z"/></clipPath></defs><g data-n="coupon"><path d="M17.2661 21.3038C17.7164 23.4222 19.7983 24.7749 21.9168 24.3247C23.9689 23.8885 25.3026 21.9204 24.9748 19.8719L24.9375 19.6732L57.5431 12.7426C61.7801 11.842 65.9447 14.5474 66.8453 18.7844L72.5525 45.6347C73.4531 49.8717 70.7489 54.0371 66.5119 54.9377L33.9044 61.8686L33.9042 61.8676C33.4539 59.7493 31.372 58.3965 29.2536 58.8467C27.1352 59.297 25.7826 61.3798 26.2328 63.4982L26.2331 63.4992L16.6455 65.5371C12.4087 66.4376 8.24429 63.733 7.34349 59.4963L1.63607 32.645C0.735479 28.4081 3.43972 24.2427 7.67665 23.3421L17.2661 21.3038Z" fill="#FFC7EC"/><g opacity="0.6"><circle data-n="dot" cx="22.8123" cy="28.5433" r="1.37255" fill="#FF96DD"/><circle data-n="dot" cx="23.9201" cy="33.7605" r="1.37255" fill="#FF96DD"/><circle data-n="dot" cx="25.0295" cy="38.9761" r="1.37255" fill="#FF96DD"/><circle data-n="dot" cx="26.1373" cy="44.1933" r="1.37255" fill="#FF96DD"/><circle data-n="dot" cx="27.2482" cy="49.4105" r="1.37255" fill="#FF96DD"/><circle data-n="dot" cx="28.356" cy="54.6273" r="1.37255" fill="#FF96DD"/></g><g transform="rotate(-12 9.71484 32.9311)"><rect data-n="stub" x="9.71484" y="32.9311" width="5.88235" height="23.5294" rx="2.94118" fill="#FF96DD"/></g><g transform="rotate(-12 32.7258 28.0393)"><rect data-n="line1" x="32.7258" y="28.0393" width="27.451" height="5.88235" rx="2.94118" fill="#FF96DD"/></g><g transform="rotate(-12 34.7648 37.6279)"><rect data-n="line2" x="34.7648" y="37.6279" width="15.6863" height="5.88235" rx="2.94118" fill="#FF96DD"/></g><g clip-path="url(#__P__ticket)"><g data-n="shadeMove"><g data-n="shadeHop"><g data-n="shadeTurn"></g></g></g></g></g><g data-n="badge"><g data-n="spin"><g data-n="relief"></g></g></g></svg>`;
+
+// Options for other pages (owner, 2026-12-14 — Bills, the Plus card): paper swaps the ticket for the bill paper of animations/doc-verify
+// (its paper, print lines and folded corner as they rest at the end of its intro; the lines fill in where the ticket's print did and
+// the coin's shadow falls on the paper), glyph 'arrow' puts an up arrow on the coin in place of the ₱. Defaults: the coupon as it was.
+const PAPER_MARKUP = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%;display:block;overflow:visible;transform:translate3d(0,0,0)"><defs><clipPath id="__P__ticket"><path transform="matrix(0.7 0 0 0.7 -5.52 0.72)" d="M30.5206,15.6719 C31.6848,11.9633 35.5695,9.9259 39.4159,10.4864 C39.4159,10.4864 64.5827,13.8892 64.5827,13.8892 C66.4314,14.3451 67.8109,15.9006 69.4438,17.7781 C72.2886,21.0489 75.455,25.862 79.9994,31.5975 C81.5,33.5 84.09,36.25 83.6105,37.7781 C83.6105,37.7781 68.9886,84.2522 68.9886,84.2522 C68.8756,84.6116 68.741,84.965 68.5614,85.2962 C66.8372,88.4754 63.7629,90.4351 59.2075,89.4448 C59.2075,89.4448 19.3737,78.2776 19.3737,78.2776 C14.5547,77.0836 12.6674,72.5419 14.0004,68.2958 C14.0004,68.2958 30.5206,15.6719 30.5206,15.6719z"/></clipPath></defs><g data-n="coupon"><g transform="matrix(0.7 0 0 0.7 -5.52 0.72)"><path d="M30.5206,15.6719 C31.6848,11.9633 35.5695,9.9259 39.4159,10.4864 C39.4159,10.4864 64.5827,13.8892 64.5827,13.8892 C66.4314,14.3451 67.8109,15.9006 69.4438,17.7781 C72.2886,21.0489 75.455,25.862 79.9994,31.5975 C81.5,33.5 84.09,36.25 83.6105,37.7781 C83.6105,37.7781 68.9886,84.2522 68.9886,84.2522 C68.8756,84.6116 68.741,84.965 68.5614,85.2962 C66.8372,88.4754 63.7629,90.4351 59.2075,89.4448 C59.2075,89.4448 19.3737,78.2776 19.3737,78.2776 C14.5547,77.0836 12.6674,72.5419 14.0004,68.2958 C14.0004,68.2958 30.5206,15.6719 30.5206,15.6719z" fill="#FFCFEF"/><path data-n="line1" d="M36.1578,26.2514 C36.5945,24.345 38.629,23.2434 40.564,23.5275 C40.564,23.5275 55.6843,25.6283 55.6843,25.6283 C57.8171,25.9414 59.1752,27.7472 58.6906,30.055 C58.6906,30.055 57.9562,33.2736 57.9562,33.2736 C57.5539,35.2263 55.165,36.8953 53.1937,36.5972 C53.1937,36.5972 38.5403,33.9056 38.5403,33.9056 C36.383,33.5794 34.5153,32.3988 35.3255,29.3863 C35.3255,29.3863 36.1578,26.2514 36.1578,26.2514z" fill="#FF9DDE"/><path data-n="line2" d="M35.108,38.529 C35.108,38.529 62.469,44.088 62.469,44.088 C64.122,44.424 65.19,46.036 64.854,47.689 C64.854,47.689 64.854,47.689 64.854,47.689 C64.518,49.342 62.906,50.409 61.253,50.073 C61.253,50.073 33.892,44.514 33.892,44.514 C32.239,44.178 31.171,42.566 31.507,40.913 C31.507,40.913 31.507,40.913 31.507,40.913 C31.843,39.26 33.455,38.193 35.108,38.529z" fill="#FF9DDE"/><path data-n="line2" d="M31.362,50.047 C31.362,50.047 54.987,55.128 54.987,55.128 C56.636,55.483 57.686,57.107 57.331,58.756 C57.331,58.756 57.331,58.756 57.331,58.756 C56.976,60.405 55.352,61.454 53.703,61.099 C53.703,61.099 30.078,56.018 30.078,56.018 C28.429,55.663 27.38,54.04 27.735,52.391 C27.735,52.391 27.735,52.391 27.735,52.391 C28.09,50.742 29.713,49.692 31.362,50.047z" fill="#FF9DDE"/><path data-n="line2" d="M23.9039,64.8624 C24.3406,63.3658 25.8709,62.4714 27.3891,62.8255 C27.3891,62.8255 42.0979,66.2562 42.0979,66.2562 C43.824,66.6588 44.867,68.4184 44.3918,70.1259 C43.9364,71.762 42.2546,72.7321 40.6104,72.307 C40.6104,72.307 25.9875,68.5271 25.9875,68.5271 C24.3833,68.1124 23.4399,66.4531 23.9039,64.8624z" fill="#FF9DDE"/><path d="M64.583,13.889 C66.4317,14.3449 67.8111,15.9005 69.444,17.778 C72.2888,21.0488 75.4546,25.8625 79.999,31.598 C81.4996,33.5005 84.0905,36.2499 83.611,37.778 L83.587,34.072 C78.2,33.15 72.3,32.45 68.605,31.445 C65.1,30.4 63.85,27.9 63.85,25.5 C63.9,22.4 65.2,17.6 65.406,15.501 C65.42,14.9 65.0,14.35 64.583,13.889z" transform="translate(2.83 3.89)" fill="#D87BBE"/><path d="M64.583,13.889 C66.4317,14.3449 67.8111,15.9005 69.444,17.778 C72.2888,21.0488 75.4546,25.8625 79.999,31.598 C81.4996,33.5005 84.0905,36.2499 83.611,37.778 L83.587,34.072 C78.2,33.15 72.3,32.45 68.605,31.445 C65.1,30.4 63.85,27.9 63.85,25.5 C63.9,22.4 65.2,17.6 65.406,15.501 C65.42,14.9 65.0,14.35 64.583,13.889z" fill="#FF9DDE"/></g><g clip-path="url(#__P__ticket)"><g data-n="shadeMove"><g data-n="shadeHop"><g data-n="shadeTurn"></g></g></g></g></g><g data-n="badge"><g data-n="spin"><g data-n="relief"></g></g></g></svg>`;
+const ARROW_GLYPH = [{"c":[[-0.689, -7.875, -0.413, -8.107, -0.138, -8.223, 0.138, -8.223, 0.413, -8.107, 0.689, -7.875, 6.98, -1.252, 7.167, -1.018, 7.233, -0.835, 7.177, -0.704, 6.999, -0.626, 6.7, -0.6, 3.4, -0.6, 3.22, -0.58, 3.08, -0.52, 2.98, -0.42, 2.92, -0.28, 2.9, -0.1, 2.9, 7.4, 2.864, 7.724, 2.756, 7.976, 2.576, 8.156, 2.324, 8.264, 2.0, 8.3, -2.0, 8.3, -2.324, 8.264, -2.576, 8.156, -2.756, 7.976, -2.864, 7.724, -2.9, 7.4, -2.9, -0.1, -2.92, -0.28, -2.98, -0.42, -3.08, -0.52, -3.22, -0.58, -3.4, -0.6, -6.7, -0.6, -6.999, -0.626, -7.177, -0.704, -7.233, -0.835, -7.167, -1.018, -6.98, -1.252]],"sgn":1,"holes":[],"pc":[0,0]}];
 let count = 0;
 
 /**
  * Renders the animation into `container` and returns its controls.
  * @param {Element} container
- * @param {{ autoplay?: boolean }} [options]
+ * @param {{ autoplay?: boolean, paper?: boolean, glyph?: 'peso' | 'arrow' }} [options]
  */
-export function createCouponAmount(container, { autoplay = true } = {}) {
+export function createCouponAmount(container, { autoplay = true, paper = false, glyph = "peso" } = {}) {
   const prefix = "coupon-amount-" + ++count + "-";
-  container.insertAdjacentHTML("beforeend", MARKUP.replaceAll("__P__", prefix));
+  container.insertAdjacentHTML("beforeend", (paper ? PAPER_MARKUP : MARKUP).replaceAll("__P__", prefix));
+  const spec = glyph === "arrow" ? Object.assign({}, SPEC, { parts: ARROW_GLYPH, gc: [0, 0] }) : SPEC;
   const svg = container.lastElementChild;
   let tl;
 
@@ -293,7 +300,7 @@ export function createCouponAmount(container, { autoplay = true } = {}) {
     const q = gsap.utils.selector(svg);
     const $ = (id) => q(`[data-n="${id}"]`);
     tl = gsap.timeline({ paused: true });
-    const render = createRelief(svg, $("relief")[0], $("shadeTurn")[0], SPEC, prefix);
+    const render = createRelief(svg, $("relief")[0], $("shadeTurn")[0], spec, prefix);
 
     // ---- intro (0 → loop): the ticket lands, its print fills in, the badge pops on ----
     const C = $("coupon"), B = $("badge"), S = $("spin");
@@ -302,10 +309,12 @@ export function createCouponAmount(container, { autoplay = true } = {}) {
     tl.to(C, { scale: 1.04, rotation: 2, y: 0, duration: 0.38, ease: E.out }, 0);
     tl.to(C, { scale: 1, rotation: 0, duration: 0.26, ease: E.io }, 0.38);
     // stub, perforation and text lines fill in
-    gsap.set($("stub"), { transformOrigin: "50% 100%", scaleY: 0 });
-    tl.to($("stub"), { scaleY: 1, duration: 0.32, ease: E.out }, 0.22);
-    gsap.set($("dot"), { transformOrigin: "50% 50%", scale: 0 });
-    tl.to($("dot"), { scale: 1, duration: 0.24, ease: E.out, stagger: 0.035 }, 0.24);
+    if (!paper) { // the paper has no stub or perforation
+      gsap.set($("stub"), { transformOrigin: "50% 100%", scaleY: 0 });
+      tl.to($("stub"), { scaleY: 1, duration: 0.32, ease: E.out }, 0.22);
+      gsap.set($("dot"), { transformOrigin: "50% 50%", scale: 0 });
+      tl.to($("dot"), { scale: 1, duration: 0.24, ease: E.out, stagger: 0.035 }, 0.24);
+    }
     gsap.set([$("line1"), $("line2")], { transformOrigin: "0% 50%", scaleX: 0 });
     tl.to($("line1"), { scaleX: 1, duration: 0.36, ease: E.out }, 0.3);
     tl.to($("line2"), { scaleX: 1, duration: 0.36, ease: E.out }, 0.38);

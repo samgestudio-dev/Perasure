@@ -61,3 +61,9 @@ The hero picture moves; the design was reported to the owner and approved with a
   (2.4–3.4 s): 60 %↔100 % size, 40 %↔100 % opacity, ±12° turn, sine in-out.
 - **Glow** at the card's foot breathes: 4.8 s, in 2.2 s (70 %→100 % opacity, 4 % bigger from its foot), out 2.6 s, no hold. Only this card.
 - **Reduced motion:** the coupon's resting frame, no arrow, still sparkles and glow.
+
+## Motion, revised (owner, same day)
+- The coupon became the **bill paper** of `doc-verify` (its paper, print lines and folded corner at rest), and the coin carries an
+  **up arrow** instead of the ₱: both are options of the `coupon-amount` module (`paper: true`, `glyph: 'arrow'`); its default (the
+  coupon in "Keep your coupon?") is unchanged. The separate rising arrow is gone.
+- The glow breathes more: 35 %→100 % opacity, 90 %→115 % size, same 4.8 s beat.
