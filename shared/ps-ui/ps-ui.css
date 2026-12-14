@@ -1761,8 +1761,7 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
 .ps-ppitch__sub { opacity: var(--layer-opacity-secondary); text-wrap: pretty; }
 .ps-ppitch__art { flex: none; width: 7.5rem; height: auto; margin: calc(-1 * var(--spacing-padding-xs)) calc(-1 * var(--spacing-padding-xs)) 0 0; }
 .ps-ppitch__perks { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--spacing-gap-sm);
-  padding: var(--spacing-padding-sm) 0; border-radius: var(--radius-lg); background: var(--bg-glass-on-dark); }
-.ps-ppitch__laurel { flex: none; width: 1.5rem; height: 2.625rem; opacity: var(--layer-opacity-secondary); }
+  padding: var(--spacing-padding-sm) var(--spacing-padding-xs); border-radius: var(--radius-lg); background: var(--bg-glass-on-dark); }
 .ps-ppitch__perk { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--fg-on-emphasis); }
 .ps-ppitch__perk .ps-t-title-sm { color: var(--bg-success-emphasis); white-space: nowrap; }
 .ps-ppitch__rule { flex: none; align-self: stretch; width: var(--stroke-width-default); margin: var(--spacing-padding-xs) 0; background: var(--border-on-brand); }

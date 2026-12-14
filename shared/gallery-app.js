@@ -514,7 +514,7 @@
         states: [['In review', function () { return h(PS.ReviewSteps, { step: 'review' }); }], ['Done', function () { return h(PS.ReviewSteps, { step: 'done' }); }],
           ['Sent back', function () { return h(PS.ReviewSteps, { step: 'back', note: 'The due date wasn’t readable. Upload a clearer photo.' }); }],
           ['Own steps', function () { return h(PS.ReviewSteps, { step: 1, items: [{ title: 'Application sent' }, { title: 'Checking your bills', sub: 'Usually within 2–12 hours' }, { title: 'Your Plus limit' }] }); }]] },
-      { name: 'PlusPitch', desc: 'The Bills tab of an Express user who hasn’t added a bill: the case for moving up to Plus. A navy hero card with flat art, the two things Plus gives between laurels, With Plus beside Express, About Plus, and Upload a bill / Add one by hand. No amounts promised.',
+      { name: 'PlusPitch', desc: 'The Bills tab of an Express user who hasn’t added a bill: the case for moving up to Plus. A navy hero card with flat art, the two things Plus gives, With Plus beside Express, About Plus, and Upload a bill / Add one by hand. No amounts promised.',
         props: 'onUpload · onManual',
         states: [['Express, no bills', function () { return h(PS.PlusPitch, {}); }]] },
       { name: 'BillsPromo', desc: 'What the Bills tab shows an Express user who hasn’t added a bill: a blurred month as a preview, three things they get (one calendar, reminders, a way to Plus), Upload a bill and Add one by hand.',

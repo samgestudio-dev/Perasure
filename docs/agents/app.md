@@ -105,7 +105,7 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   (the bill tool, no loan: Home · Bills · Account). Express moves up by uploading a bill (Account, credit limit page, Home); Bills only by
   applying for a loan (the application ends with the Plus upload). Tune "Not chosen yet" opens on the choice page (a new account, no loan).
   Express hasn't added a bill: the sample bills are for Plus and Bills only, so Express's Bills tab is the case for Plus (`PlusPitch`:
-  hero card with flat art `art/plus-pitch.svg`, laurels, With Plus vs Express, About Plus; owner, 2026-12-14, spec
+  hero card with flat art `art/plus-pitch.svg`, two benefits, With Plus vs Express, About Plus; owner, 2026-12-14, spec
   `docs/superpowers/specs/2026-12-14-express-plus-pitch-design.md`) until it adds one. Plus with nothing added keeps `BillsPromo`.
   New art in that flat style is drawn in code (SVG, the GSAP illustrations' palette), not generated (owner).
 - **Defaults change nothing that was there before:** Tune's defaults are Express, no Plus check, sample bills and navigation A, so every

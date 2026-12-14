@@ -160,7 +160,7 @@
   /* PlusPitch: the Bills tab of an Express user who hasn't added a bill — the case for moving up to Plus (owner, 2026-12-14; spec
      docs/superpowers/specs/2026-12-14-express-plus-pitch-design.md; layout after the owner's reference, a "My Benefits" page). A navy hero
      card (the credit card's ground and glow) with the flat art (art/plus-pitch.svg, in the GSAP illustrations' palette), the two things
-     Plus gives between laurels and how long the check takes; With Plus (white, in front) beside Express (grey, behind); About Plus; the
+     Plus gives (no laurels: owner, 2026-12-14) and how long the check takes; With Plus (white, in front) beside Express (grey, behind); About Plus; the
      two ways in again at the end (not pinned: the tab bar is there). No amounts: nothing is promised (tone of voice). onUpload · onManual */
   var PITCH_ROWS = [['arrow-up', 'A higher limit', 'Our standard limit'], ['check-circle-filled', 'A better chance of approval', 'Standard review'],
     ['upload', 'One credit card or loan app bill', 'Nothing to upload'], ['calendar', 'Your bills on one calendar', 'Add bills yourself']];
@@ -188,11 +188,9 @@
             h('p', { className: 'ps-t-caption-sm ps-ppitch__sub' }, 'Add one credit card or loan app bill. We check it by hand, and your limit can go higher.')),
           h('img', { className: 'ps-ppitch__art', src: PS.asset('art/plus-pitch.svg'), alt: '' })),
         h('div', { className: 'ps-ppitch__perks' },
-          h('img', { className: 'ps-ppitch__laurel', src: PS.asset('art/laurel-left.png'), alt: '' }),
           h('div', { className: 'ps-ppitch__perk' }, h('span', { className: 'ps-t-title-sm' }, 'Higher limit'), h('span', { className: 'ps-t-caption-xs ps-ppitch__sub' }, 'Once it’s checked')),
           h('span', { className: 'ps-ppitch__rule', 'aria-hidden': true }),
-          h('div', { className: 'ps-ppitch__perk' }, h('span', { className: 'ps-t-title-sm' }, 'Better chance'), h('span', { className: 'ps-t-caption-xs ps-ppitch__sub' }, 'Of approval')),
-          h('img', { className: 'ps-ppitch__laurel', src: PS.asset('art/laurel-right.png'), alt: '' })),
+          h('div', { className: 'ps-ppitch__perk' }, h('span', { className: 'ps-t-title-sm' }, 'Better chance'), h('span', { className: 'ps-t-caption-xs ps-ppitch__sub' }, 'Of approval'))),
         h('p', { className: 'ps-ppitch__note ps-t-label-sm' }, sparkle(), 'Usually checked in 2⁠–⁠12 hours', sparkle()),
         h(PS.Button, { block: true, className: 'ps-ppitch__cta', onClick: p.onUpload }, 'Upload a bill')),
       h('div', { className: 'ps-ppitch__compare' }, col(true), col(false)),

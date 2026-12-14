@@ -12,7 +12,7 @@ section, a pinned action). It replaces the current intro page (`PS.BillsPromo`) 
 - Anti-goals: promising an amount or approval (tone of voice §5); anything that reads as a paid service; hard-sell copy.
 
 ## Approaches (owner picked A, then changed how the picture is made)
-- **A — one new hero picture, everything else from the library** (laurels `laurel-left/right.png`, sparkles, the card glow, tokens).
+- **A — one new hero picture, everything else from the library** (sparkles, the card glow, tokens).
   Chosen. The owner turned down the Figma-generated pictures (not PeraSure's style) and asked for it drawn in code, pure flat like
   the GSAP illustrations: `shared/ps-ui/assets/art/plus-pitch.svg` (a pink bill and a mint coin with an up arrow, sparkles).
 - B — design the whole page in Figma Make first, then code: an extra round, and Make's output doesn't use our components or variables.
@@ -30,7 +30,7 @@ section, a pinned action). It replaces the current intro page (`PS.BillsPromo`) 
 ## Page, top to bottom (copy follows perasure-tone-of-voice)
 1. **Hero card** (navy brand ground with the green glow, as Home's credit card), the picture on the right:
    "Move up to Plus" · "Add one credit card or loan app bill. We check it by hand, and your limit can go higher."
-2. **Two benefits between laurels:** "A higher limit" | "A better chance of approval"; under them, between sparkles,
+2. **Two benefits** (no laurels: owner took them out): "A higher limit" | "A better chance of approval"; under them, between sparkles,
    "Usually checked in 2–12 hours".
 3. **With Plus vs Express** (rows): Limit — "A higher limit" / "Our standard limit" · Approval — "A better chance of approval" /
    "Standard review" · What you add — "One credit card or loan app bill" / "Nothing to upload" · Your bills — "On one calendar, with
