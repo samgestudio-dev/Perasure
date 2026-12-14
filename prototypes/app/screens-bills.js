@@ -65,14 +65,14 @@
     var mn = R.useState(false), menu = mn[0], moreRef = R.useRef(null);
     /* a bill just typed in: show its first payment (S.billsFocus, set by bill-manual) */
     /* a bill just typed in opens the Calendar tab on its first payment (useCalendar reads S.billsFocus) */
-    /* the bar: ⋯ (Paid bills, Documents) on the left, Tune and + on the right — the title stays in the middle */
+    /* the bar: ⋯ (Your loans, Paid bills, Documents) on the left, Tune and + on the right — the title stays in the middle.
+       Your loans (every loan and card in one place) moved from the right into ⋯ (owner, 2026-12-14) */
+    var MENU = { 'Your loans': 'bills-loans', 'Paid bills': 'paid-bills', 'Documents': 'documents' };
     var head = { flat: true, title: 'Bills',
       left: [h('span', { key: 'more', ref: moreRef }, h(PS.Glass, { icon: 'more-horizontal', iconSize: 18, label: 'More', onClick: function () { mn[1](true); } })),
-        h(PS.Popover, { key: 'menu', open: menu, anchor: moreRef, options: ['Paid bills', 'Documents'], onClose: function () { mn[1](false); },
-          onPick: function (x) { mn[1](false); APP.go(x === 'Paid bills' ? 'paid-bills' : 'documents'); } })],
-      right: [APP.tune(), h(PS.HomeActions, { key: 'acts', actions: [   /* one frosted pill, as Home's Inbox · Contact us (owner, 2026-12-11) */
-        { icon: 'wallet', label: 'Your loans', onClick: function () { APP.go('bills-loans'); } },   /* every loan and card in one place */
-        { icon: 'add', label: 'Add a bill', onClick: add }] })] };
+        h(PS.Popover, { key: 'menu', open: menu, anchor: moreRef, options: Object.keys(MENU), onClose: function () { mn[1](false); },
+          onPick: function (x) { mn[1](false); APP.go(MENU[x]); } })],
+      right: [APP.tune(), h(PS.Glass, { key: 'add', icon: 'add', iconSize: 18, label: 'Add a bill', onClick: add })] };
     var col = { colBottom: 120, className: 'app-bills', top: head, scrollRef: billsScroll };
     /* version B: the loan is repaid here, at the top (APP.RepayList, the Payment tab's list); the pinned "next payment" row goes */
     var repayHere = !APP.hasTab('payment') && S.mode !== 'bills' && S.repay && AD.dues.length;
@@ -146,7 +146,11 @@
       day.map(dayItem));
     var body = r ? h(PS.Card, null, h(PS.BillsMonth, { month: { y: v.y, m: v.m }, days: days, selected: v.sel, today: BD.TODAY, min: r.min, max: r.max,
       onSelect: function (d) { var p = BD.parts(d); set({ sel: d, y: p.y, m: p.m }); }, onMonth: function (mo) { set({ y: mo.y, m: mo.m }); } })) : null;
-    return { body: body, sheet: sheet, room: Math.round(pk[0]) + 24 + 68 };   /* 68: the tab bar the sheet docks above */
+    /* the room under the calendar: the docked sheet's height as onPeek gives it (it already counts the tab bar and the home-indicator
+       space under it, so take off --sb, which an edge-to-edge page adds again) + 12 (gap-md) between the calendar and the sheet.
+       Was + 24 + 68, which counted the tab bar twice: a ~92 px gap (owner, 2026-12-14: too big) */
+    var de = document.documentElement, sb = de.classList.contains('ps-edge') ? parseFloat(getComputedStyle(de).getPropertyValue('--sb')) || 0 : 0;
+    return { body: body, sheet: sheet, room: Math.max(0, Math.round(pk[0]) - sb) + 12 };
   }
 
   /* ---- the Insights tab (owner, 2026-12-11; Monzo Trends "Balance"): the repayment pressure — what's left to repay over this month (a line,
