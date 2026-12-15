@@ -1811,7 +1811,7 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
     linear-gradient(var(--bg-default), var(--bg-default)) padding-box,
     linear-gradient(170deg, var(--border-success), var(--border-success-muted) 45%, var(--border-muted)) border-box; }
 .ps-ppitch__cbg--express { grid-column: 2; margin: var(--spacing-padding-md) 0 var(--spacing-padding-md) calc(-1 * var(--spacing-padding-lg));
-  background: var(--bg-neutral-alpha-subtle); }
+  background: var(--bg-neutral-alpha-subtle); border-top-left-radius: 0; border-bottom-left-radius: 0; }   /* square on the left, where it tucks under Plus (owner) */
 .ps-ppitch__c--plus { grid-column: 1; position: relative; z-index: 2; margin: 0 var(--spacing-padding-md); }
 .ps-ppitch__c--express { grid-column: 2; margin: 0 var(--spacing-padding-md); }
 .ps-ppitch__chead { grid-row: 1; position: relative; display: flex; flex-direction: column; gap: var(--spacing-gap-2xs);

@@ -95,6 +95,7 @@ The hero picture moves; the design was reported to the owner and approved with a
 - **Spacing in the comparison** (owner, 2026-12-15): the Plus card stays bigger than the grey tray (12 px more at top and bottom);
   both sides' content is centred top to bottom and level row by row: 12 px inside the tray, so 24 px inside the Plus card at top and
   bottom, 12 px at the sides; 12 px between each icon and its text; Express's icons stand bare (no round behind them).
+  The grey tray's left corners are square, where it tucks under the Plus card (owner).
 - **The sparkles behind the paper come in one by one, never at a fixed pace or count** (owner, 2026-12-15): ten of them pop on in a
   shuffled order at uneven gaps as the paper grows; then each twinkles for a while and now and then goes out and pops back on a
   little later (never fewer than four showing). Every pace is drawn at random (`runStars` in `bills.js`). Reduced motion: all shown, still.
