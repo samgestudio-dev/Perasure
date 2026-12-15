@@ -162,8 +162,10 @@
      card (the credit card's ground and glow) with the moving picture (PlusArt below) and a breathing glow, the two things
      Plus gives (no laurels: owner, 2026-12-14) and how long the check takes; With Plus (white, in front) beside Express (grey, behind); About Plus; the
      two ways in again at the end (not pinned: the tab bar is there). No amounts: nothing is promised (tone of voice). onUpload · onManual */
-  var PITCH_ROWS = [['arrow-up', 'A higher limit', 'Our standard limit'], ['check', 'A better chance of approval', 'Standard review'],
-    ['upload', 'One credit card or loan app bill', 'Nothing to upload'], ['calendar', 'Your bills on one calendar', 'Add bills yourself']];
+  /* the four icons are one set (owner 2026-12-15: a rising curve for the limit, meanings that fit, one size and weight): 24 grid,
+     2 px round strokes — trend-up, badge-check (approval), bill, calendar-days */
+  var PITCH_ROWS = [['trend-up', 'A higher limit', 'Our standard limit'], ['badge-check', 'A better chance of approval', 'Standard review'],
+    ['bill', 'One credit card or loan app bill', 'Nothing to upload'], ['calendar-days', 'Your bills on one calendar', 'Add bills yourself']];
   var PITCH_ABOUT = [['clock', 'How we check', 'We check your bill by hand, usually within 2⁠–⁠12 hours. You can keep borrowing on Express while you wait.'],
     ['receipt', 'What to upload', 'A recent credit card statement or loan app bill that shows its due date.'],
     ['info', 'If we can’t use it', 'We’ll tell you why. You can upload another bill, or stay on Express.']];
@@ -257,7 +259,7 @@
         [true, false].forEach(function (plus) {
           cells.push(h('div', { key: r[0] + plus, style: { gridRow: i + 2 },
             className: PS.cx('ps-ppitch__cell', plus ? 'ps-ppitch__c--plus' : 'ps-ppitch__c--express', i === PITCH_ROWS.length - 1 && 'is-last') },
-            h('span', { className: 'ps-ppitch__chip' }, h(PS.Icon, { name: r[0], size: 14, color: plus ? 'primary' : 'tertiary' })),
+            h('span', { className: 'ps-ppitch__chip' }, h(PS.Icon, { name: r[0], size: 16, color: plus ? 'primary' : 'tertiary' })),
             h('span', { className: plus ? 'ps-t-label-sm' : 'ps-t-caption-sm' }, plus ? r[1] : r[2])));
         });
       });
