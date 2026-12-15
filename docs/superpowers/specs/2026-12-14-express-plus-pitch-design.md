@@ -92,6 +92,8 @@ The hero picture moves; the design was reported to the owner and approved with a
 - **The comparison's four icons are one set** (owner, 2026-12-15): a curve rising to the upper right for the limit (`trend-up`), a
   seal with a tick for approval (`badge-check`), a receipt for the bill (`bill`) and a calendar (`calendar-days`), all drawn on a
   24 grid with 2 px round strokes, so they read the same size and weight (16 px in a 28 px round); new files in `shared/ps-ui/assets/icons/`.
+- **Spacing in the comparison** (owner, 2026-12-15): 12 px inside both sides (the grey tray is now the Plus card's height, so the
+  headings stay level), 12 px between each icon and its text, and Express's icons stand bare (no round behind them).
 - **The sparkles behind the paper come in one by one, never at a fixed pace or count** (owner, 2026-12-15): ten of them pop on in a
   shuffled order at uneven gaps as the paper grows; then each twinkles for a while and now and then goes out and pops back on a
   little later (never fewer than four showing). Every pace is drawn at random (`runStars` in `bills.js`). Reduced motion: all shown, still.
