@@ -197,135 +197,20 @@
      [left %, size px, seconds to rise, delay s, sideways drift px, green] — each loops on its own beat */
   var MOTES = [[8, 3, 6.2, 0.6, 6], [17, 2, 5.4, 2.8, -4, 1], [27, 3, 7.0, 1.4, 5], [36, 2, 5.8, 4.1, -6], [46, 4, 6.6, 0.9, 4, 1],
     [55, 2, 5.2, 3.3, -5], [64, 3, 6.8, 2.0, 6], [73, 2, 5.6, 4.8, -4, 1], [82, 3, 6.4, 1.1, 5], [91, 2, 5.9, 3.7, -6]];
-  /* SpecularEdge (owner, 2026-12-15: "the same as React Bits' SpecularButton, more visible", no pointer): wraps a card and lights its edge
-     with SpecularButton's own shader — a crisp lit band that widens at the light and fades along the edge, a fainter one opposite (0.45),
-     a glow on both sides of the edge and a soft pool of light inside, a grey hairline all round — on a WebGL2 canvas 24 px bigger than the
-     card on every side, so the glow spills out past the edge as theirs does. Written here (the shader maths ported; no React Bits code
-     loaded); the light's place on the edge is a Motion value that turns clockwise, at one speed along the edge's length. One change to their maths: the soft
-     pool of light inside is as big as on their button (a 24 px half-height), not scaled to the card, which greyed the whole card (owner).
-     lap (s per turn, default 12) · className. Reads the card's size and corner radius. Off screen it stops; reduced motion: it rests at the
-     top-left corner; no WebGL2: no light. */
-  var SPEC_PAD = 24;
-  var SPEC_VERT = '#version 300 es\nin vec2 aPosition;\nvoid main() { gl_Position = vec4(aPosition, 0.0, 1.0); }';
-  var SPEC_FRAG = ['#version 300 es', 'precision highp float;',
-    'uniform vec2 uCenter; uniform vec2 uHalf; uniform float uRadius; uniform float uPx; uniform float uSpot; uniform vec2 uEntry;',
-    'uniform vec3 uLineColor; uniform vec3 uBaseColor; uniform float uIntensity; uniform vec2 uWindow; uniform float uThickness; uniform float uGlow;',
-    'out vec4 outColor;',
-    'float roundedBox(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }',
-    'float loopPosition(vec2 p, vec2 b, float r) {',
-    '  vec2 inner = b - r; float arc = 1.5707963 * r; float quarter = inner.x + inner.y + arc; vec2 a = abs(p); vec2 q = a - inner;',
-    '  float s = q.x > 0.0 && q.y > 0.0 ? inner.y + atan(q.y, q.x) * r : (q.x > q.y ? min(a.y, inner.y) : inner.y + arc + inner.x - min(a.x, inner.x));',
-    '  if (p.x < 0.0) s = p.y >= 0.0 ? 2.0 * quarter - s : 2.0 * quarter + s; else if (p.y < 0.0) s = 4.0 * quarter - s;',
-    '  return s / max(4.0 * quarter, 0.0001); }',
-    'float lobe(float position, float center) { float gap = abs(fract(position - center + 0.5) - 0.5); return 1.0 - smoothstep(uWindow.x, uWindow.x + uWindow.y, gap); }',
-    'void main() {',
-    '  vec2 p = gl_FragCoord.xy - uCenter; float d = roundedBox(p, uHalf, uRadius); float position = loopPosition(p, uHalf, uRadius);',
-    '  float key = lobe(position, uSpot); float back = lobe(position, uSpot + 0.5); float streak = key + back * 0.45;',
-    '  float width = max(uThickness * uPx * mix(1.0, max(key, back), 0.6), 0.35);',
-    '  float band = smoothstep(-width - 0.6, -width + 0.6, d) * (1.0 - smoothstep(-0.6, 0.6, d));',
-    '  float hair = smoothstep(-uPx - 0.6, -uPx + 0.6, d) * (1.0 - smoothstep(-0.6, 0.6, d));',
-    '  float inside = 1.0 - smoothstep(-0.6, 0.6, d);',
-    '  vec2 pool = (p - uEntry) / (min(uHalf.y, 24.0 * uPx) * vec2(1.6, 1.1));',   /* the pool inside sized as on their button, not by the card's height (it greyed the whole card) */
-    '  float glow = streak * 0.2 * exp(-abs(d + width * 0.5) / (5.0 * uPx)) + inside * 0.08 * exp(-dot(pool, pool));',
-    '  float light = clamp((band * streak + glow * uGlow) * uIntensity, 0.0, 1.0);',
-    '  vec4 base = vec4(uBaseColor, 1.0) * hair * 0.6;',
-    '  outColor = vec4(uLineColor, 1.0) * light + base * (1.0 - light); }'].join('\n');
-  var SPEC_U = ['uCenter', 'uHalf', 'uRadius', 'uPx', 'uSpot', 'uEntry', 'uLineColor', 'uBaseColor', 'uIntensity', 'uWindow', 'uThickness', 'uGlow'];
-  /* their look, turned up (owner: more visible; theirs: shineSize 10°, shineFade 34°, thickness 1.2 px, glow 1, intensity 1): a longer,
-     wider, brighter light with more glow, so it reads on a big card against a light page as theirs does on a small button on black */
-  var SPEC_LOOK = { shine: 14, fade: 40, thick: 2, glow: 0.9, intensity: 1.8 };
-  function specWrap(v) { return v - Math.floor(v); }
-  function specLoop(x, y, hx, hy, r) {
-    var ix = hx - r, iy = hy - r, arc = (Math.PI / 2) * r, q = ix + iy + arc, ax = Math.abs(x), ay = Math.abs(y), qx = ax - ix, qy = ay - iy, s;
-    if (qx > 0 && qy > 0) s = iy + Math.atan2(qy, qx) * r; else if (qx > qy) s = Math.min(ay, iy); else s = iy + arc + ix - Math.min(ax, ix);
-    if (x < 0) s = y >= 0 ? 2 * q - s : 2 * q + s; else if (y < 0) s = 4 * q - s;
-    return specWrap(s / Math.max(4 * q, 0.0001));
-  }
-  function specRim(pos, hx, hy, r) {
-    var ix = hx - r, iy = hy - r, arc = (Math.PI / 2) * r, q = ix + iy + arc, s = specWrap(pos) * 4 * q, sx = 1, sy = 1;
-    if (s > 3 * q) { s = 4 * q - s; sy = -1; } else if (s > 2 * q) { s -= 2 * q; sx = -1; sy = -1; } else if (s > q) { s = 2 * q - s; sx = -1; }
-    var x = ix - (s - iy - arc), y = hy;
-    if (s <= iy) { x = hx; y = s; } else if (s <= iy + arc) { var a = (s - iy) / Math.max(r, 0.0001); x = ix + Math.cos(a) * r; y = iy + Math.sin(a) * r; }
-    return [x * sx, y * sy];
-  }
-  function specProgram(gl) {
-    function sh(type, src) { var x = gl.createShader(type); gl.shaderSource(x, src); gl.compileShader(x); if (gl.getShaderParameter(x, gl.COMPILE_STATUS)) return x; gl.deleteShader(x); return null; }
-    var v = sh(gl.VERTEX_SHADER, SPEC_VERT), f = sh(gl.FRAGMENT_SHADER, SPEC_FRAG), pr = gl.createProgram();
-    if (!v || !f || !pr) return null;
-    gl.attachShader(pr, v); gl.attachShader(pr, f); gl.bindAttribLocation(pr, 0, 'aPosition'); gl.linkProgram(pr); gl.deleteShader(v); gl.deleteShader(f);
-    if (gl.getProgramParameter(pr, gl.LINK_STATUS)) return pr;
-    gl.deleteProgram(pr); return null;
-  }
-  function specRgb(css) {   /* a colour (a token's resolved value) as 0–1 rgb */
-    var c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-    c.fillStyle = '#000'; c.fillStyle = css; c.fillRect(0, 0, 1, 1);
-    var d = c.getImageData(0, 0, 1, 1).data;
-    return [d[0] / 255, d[1] / 255, d[2] / 255];
-  }
+  /* SpecularEdge (owner, 2026-12-15: "use React Bits' SpecularButton as it is", no pointer, turning clockwise): wraps a card and lays
+     their SpecularButton (vendor/react-bits-specular-button, their code unchanged) over it, the card's size and corner radius, see-through
+     (tintOpacity 0, no shadow, no clicks): their edge light — a crisp lit band fading along the edge, a fainter one opposite, a glow that
+     spills past the edge, a soft pool inside, a grey hairline — on autoAnimate, with a negative speed so it turns clockwise. Their other
+     settings are their defaults. speed (default -0.5: about 12.5 s a turn) · className. Reduced motion: theirs (it rests at the top-left). */
   PS.SpecularEdge = function SpecularEdge(p) {
-    var box = R.useRef(null), cv = R.useRef(null), lap = p.lap || 12;
-    R.useEffect(function () {
-      var M = window.Motion, wrap = box.current, canvas = cv.current, card = wrap && wrap.firstElementChild;
-      var gl = canvas && canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false });
-      if (!card || !gl) return;
-      var pr = specProgram(gl);
-      if (!pr) return;
-      var u = {};
-      SPEC_U.forEach(function (n) { u[n] = gl.getUniformLocation(pr, n); });
-      var buf = gl.createBuffer(), vao = gl.createVertexArray();
-      gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
-      var cs = getComputedStyle(wrap), line = specRgb(cs.getPropertyValue('--ps-spec-line').trim() || '#fff'), base = specRgb(cs.getPropertyValue('--ps-spec-base').trim() || '#61627a');
-      var view = { w: 1, h: 1, r: 0, ratio: 1 };
-      var rest = function () { var r = view.r, inset = r * (1 - Math.SQRT1_2); return specLoop(inset - view.w / 2, view.h / 2 - inset, view.w / 2, view.h / 2, r); };
-      var spot = M.motionValue(0);
-      function draw() {
-        var W = view.w, H = view.h, sx = canvas.width / (W + SPEC_PAD * 2), sy = canvas.height / (H + SPEC_PAD * 2), r = view.r, s = spot.get();
-        var rim = specRim(s, W / 2, H / 2, r), len = Math.max(Math.hypot(rim[0], rim[1]), 0.0001), pull = 1 - Math.min(0.35 * (H / 2), len) / len;
-        gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.useProgram(pr);
-        gl.uniform2f(u.uCenter, (SPEC_PAD + W / 2) * sx, (SPEC_PAD + H / 2) * sy);
-        gl.uniform2f(u.uHalf, (W / 2) * sx, (H / 2) * sy);
-        gl.uniform1f(u.uRadius, r * sx);
-        gl.uniform1f(u.uPx, view.ratio);
-        gl.uniform1f(u.uSpot, s);
-        gl.uniform2f(u.uEntry, rim[0] * pull * sx, rim[1] * pull * sy);
-        gl.uniform3fv(u.uLineColor, line); gl.uniform3fv(u.uBaseColor, base);
-        gl.uniform1f(u.uIntensity, SPEC_LOOK.intensity);
-        gl.uniform2f(u.uWindow, SPEC_LOOK.shine / 360, SPEC_LOOK.fade / 360 + 0.0001);
-        gl.uniform1f(u.uThickness, SPEC_LOOK.thick); gl.uniform1f(u.uGlow, SPEC_LOOK.glow);
-        gl.bindVertexArray(vao); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null);
-      }
-      function measure() {
-        view.w = Math.max(1, card.offsetWidth); view.h = Math.max(1, card.offsetHeight);
-        view.r = Math.min(parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0, view.w / 2, view.h / 2);
-        view.ratio = Math.min(window.devicePixelRatio || 1, 3);
-        canvas.width = Math.max(1, Math.round((view.w + SPEC_PAD * 2) * view.ratio));
-        canvas.height = Math.max(1, Math.round((view.h + SPEC_PAD * 2) * view.ratio));
-        draw();
-      }
-      measure();
-      var start = rest();
-      spot.set(start);
-      var off = spot.on('change', draw), anim = null, io = null, seen = true;
-      var ro = window.ResizeObserver ? new ResizeObserver(measure) : null;
-      if (ro) ro.observe(card);
-      if (!PS.reduce) {   /* clockwise: the shader's edge position runs anticlockwise, so it counts down */
-        var t = M.motionValue(0);
-        t.on('change', function (v) { spot.set(specWrap(start - v)); });
-        anim = M.animate(t, [0, 1], { duration: lap, ease: 'linear', repeat: Infinity });
-        io = window.IntersectionObserver ? new IntersectionObserver(function (es) {
-          var now = es.some(function (e) { return e.isIntersecting; });
-          if (now !== seen) { seen = now; if (now) anim.play(); else anim.pause(); }
-        }) : null;
-        if (io) io.observe(card);
-      }
-      return function () {
-        off(); if (anim) anim.stop(); if (ro) ro.disconnect(); if (io) io.disconnect();
-        gl.deleteBuffer(buf); gl.deleteVertexArray(vao); gl.deleteProgram(pr);
-      };
-    }, [lap]);
-    return h('div', { ref: box, className: PS.cx('ps-spec', p.className) }, p.children, h('canvas', { ref: cv, className: 'ps-spec__light', 'aria-hidden': true }));
+    var box = R.useRef(null), rad = R.useState(24), SB = window.ReactBits && window.ReactBits.SpecularButton;
+    R.useLayoutEffect(function () {   /* their radius prop is in px: the card's own */
+      var card = box.current && box.current.firstElementChild;
+      if (card) rad[1](parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0);
+    }, []);
+    return h('div', { ref: box, className: PS.cx('ps-spec', p.className) }, p.children,
+      SB ? h(SB, { className: 'ps-spec__light', children: null, tabIndex: -1, 'aria-hidden': true, radius: rad[0], tintOpacity: 0,
+        followMouse: false, autoAnimate: true, speed: p.speed != null ? p.speed : -0.5 }) : null);
   };
   function sparkle() { return h('svg', { className: 'ps-ppitch__spark', viewBox: '0 0 12 12', 'aria-hidden': true }, h('path', { d: 'M6 0Q6 6 12 6Q6 6 6 12Q6 6 0 6Q6 6 6 0Z' })); }
   /* step 'apply' (an Express user who hasn't finished the application, owner 2026-12-14): the way in is Upgrade to Plus, which

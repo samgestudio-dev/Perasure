@@ -1803,9 +1803,9 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
 .ps-ppitch__mote--green { background: var(--bg-success-emphasis); }
 @keyframes ps-ppitch-mote { 0% { transform: translate(0, 0) scale(0.6); opacity: 0; } 20% { opacity: 0.55; }
   70% { opacity: 0.35; } 100% { transform: translate(var(--ps-mote-x, 0), -9rem) scale(1); opacity: 0; } }
-/* SpecularEdge (the Plus card's edge, SpecularButton's shader): the card inside, the light's canvas 24 px past it on every side, over it */
-.ps-spec { --ps-spec-line: var(--palette-base-white); --ps-spec-base: var(--palette-navy-500); position: relative; }
-.ps-spec__light { position: absolute; inset: -1.5rem; width: calc(100% + 3rem); height: calc(100% + 3rem); display: block; pointer-events: none; z-index: 1; }
+/* SpecularEdge: the card, and React Bits' SpecularButton laid over it as a see-through, unclickable frame (their styles otherwise) */
+.ps-spec { position: relative; }
+.ps-spec > .specular-button.ps-spec__light { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; box-shadow: none; pointer-events: none; }
 /* and the sparkles by the time note twinkle, out of step */
 .ps-ppitch__spark { transform-origin: 50% 50%; animation: ps-ppitch-twinkle 2.6s cubic-bezier(0.37, 0, 0.63, 1) infinite both; }
 .ps-ppitch__spark:last-child { animation-delay: 1.3s; }
