@@ -71,7 +71,7 @@ The hero picture moves; the design was reported to the owner and approved with a
   Border): a light top edge (no green glow under it, owner), and one beam of light running round its edge every 3.2 s. Reduced
   motion: no beam.
 - **The card keeps a little life** (owner: find more places for motion): a gleam crosses "Higher limit" and "Better chance" (1.2 s, every 5 s, first at 1.4 s); the sparkles by the
-  time note twinkle out of step. Reduced motion: all still.
+  time note twinkled out of step (now still, see below). Reduced motion: all still.
 - **"Usually checked in 2–12 hours" sits under the button** (owner).
 - **Specks rise from the card's foot and fade** (owner: not too strong): ten 2–4 px dots, white or green, up about 9 rem over
   5–7 s with a little drift, at most 55 % visible, behind the text and the button. Reduced motion: none.
@@ -96,7 +96,9 @@ The hero picture moves; the design was reported to the owner and approved with a
   both sides' content is centred top to bottom and level row by row: 12 px inside the tray, so 24 px inside the Plus card at top and
   bottom, 12 px at the sides; 12 px between each icon and its text; Express's icons stand bare (no round behind them).
   The grey tray's left corners are square, where it tucks under the Plus card (owner).
-- **The sparkles behind the paper come in one by one, never at a fixed pace or count** (owner, 2026-12-15): ten of them pop on in a
-  shuffled order at uneven gaps as the paper grows; then each twinkles for a while and now and then goes out and pops back on a
-  little later (never fewer than four showing). Every pace is drawn at random (`runStars` in `bills.js`). Reduced motion: all shown, still.
+- **The sparkles behind the paper come in one by one, never at a fixed pace or count** (owner, 2026-12-15): ten of them fade in, in a
+  shuffled order at uneven gaps, as the paper grows; then each shimmers for a while and now and then fades out and back in a
+  little later somewhere else (owner: no sudden pop, only slow fades) in the art's box, clear of the paper and the coin (never fewer than four showing). Every pace and place
+  is drawn at random (`runStars` in `bills.js`). Reduced motion: all shown, still.
+- **The sparkles by "Usually checked in 2–12 hours" stand still** (owner, 2026-12-15), as do the two by the comparison's Plus badge.
 - The jelly view tabs tried on Bills the same day were rolled back (owner); Bills keeps `PS.ViewTabs`.

@@ -1766,7 +1766,6 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
 .ps-ppitch__coupon { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* the sparkles behind the paper: they come in and twinkle from bills.js (runStars) */
 .ps-ppitch__star { transform-box: fill-box; transform-origin: center; opacity: 0; } /* hidden until PlusArt pops it on (bills.js runStars) */
-@keyframes ps-ppitch-twinkle { 0%, 100% { transform: scale(0.6) rotate(-12deg); opacity: 0.4; } 50% { transform: scale(1) rotate(12deg); opacity: 1; } }
 /* the card's glow breathes, clearly (owner: bigger, more visible): in 2.2 s (from 35 % to full, a quarter bigger from its foot), out 2.6 s, no hold */
 .ps-ppitch__glow { transform-origin: 50% 100%; animation: ps-ppitch-breathe 4.8s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
 @keyframes ps-ppitch-breathe { 0%, 100% { opacity: 0.35; transform: scale(0.9); } 46% { opacity: 1; transform: scale(1.15); } }
@@ -1792,10 +1791,8 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
 .ps-ppitch__mote--green { background: var(--bg-success-emphasis); }
 @keyframes ps-ppitch-mote { 0% { transform: translate(0, 0) scale(0.6); opacity: 0; } 20% { opacity: 0.55; }
   70% { opacity: 0.35; } 100% { transform: translate(var(--ps-mote-x, 0), -9rem) scale(1); opacity: 0; } }
-/* and the sparkles by the time note twinkle, out of step */
-.ps-ppitch__spark { transform-origin: 50% 50%; animation: ps-ppitch-twinkle 2.6s cubic-bezier(0.37, 0, 0.63, 1) infinite both; }
-.ps-ppitch__spark:last-child { animation-delay: 1.3s; }
-@media (prefers-reduced-motion: reduce) { .ps-ppitch__perk .ps-t-title-sm, .ps-ppitch__spark { animation: none; } .ps-ppitch__motes { display: none; } }
+/* the sparkles by the time note stand still (owner 2026-12-15) */
+@media (prefers-reduced-motion: reduce) { .ps-ppitch__perk .ps-t-title-sm { animation: none; } .ps-ppitch__motes { display: none; } }
 /* the hero button (owner: the halo and sweep looked cheap; no green glow under it; no motion on it, 2026-12-15): a light top edge */
 .ps-ppitch__cta { background-image: linear-gradient(180deg, var(--palette-alpha-white-20), var(--palette-alpha-white-0) 55%);
   box-shadow: inset 0 0.0625rem 0 var(--palette-alpha-white-60); }
@@ -1821,9 +1818,9 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
 .ps-ppitch__c--express.ps-ppitch__chead { color: var(--fg-muted); }
 .ps-ppitch__ctitle { display: flex; align-items: center; gap: var(--spacing-gap-xs); min-height: 1.75rem; }
 .ps-ppitch__csub { color: var(--fg-subtle); }
-/* two still sparkles by the badge */
+/* two sparkles by the badge (still, as every .ps-ppitch__spark) */
 .ps-ppitch__csparks { position: relative; align-self: stretch; width: 1.25rem; }
-.ps-ppitch__csparks .ps-ppitch__spark { position: absolute; left: 0; top: 0; animation: none; }   /* still (owner 2026-12-15) */
+.ps-ppitch__csparks .ps-ppitch__spark { position: absolute; left: 0; top: 0; }
 .ps-ppitch__csparks .ps-ppitch__spark:last-child { left: auto; right: 0; top: auto; bottom: 0; width: 0.5rem; height: 0.5rem; }
 .ps-ppitch__cell { display: flex; align-items: center; gap: var(--spacing-gap-md); padding: var(--spacing-padding-sm) 0; }
 .ps-ppitch__cell.is-last { padding-bottom: calc(var(--spacing-padding-md) * 2); }

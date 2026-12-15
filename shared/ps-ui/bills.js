@@ -172,9 +172,9 @@
   /* PlusArt: the hero's moving picture (owner, 2026-12-14): the coupon GSAP (animations/coupon-amount) with its options paper (the bill
      paper of doc-verify in place of the ticket) and glyph 'arrow' (an up arrow on the coin in place of the ₱) — the paper comes in as in
      doc-verify (grows from its foot, its corner folds down, its lines grow in; owner 2026-12-15), the coin pops on turning; then it floats and the coin turns with a hop — and sparkles behind it (owner 2026-12-15: they come in one by one,
-     never at a fixed pace or count): they pop on in a shuffled order at uneven gaps as the paper grows, then each twinkles for a while,
-     and now and then goes out and pops back on a little later, so how many show keeps changing (never fewer than four). Every pace is
-     drawn at random. Reduced motion: the resting frame, every sparkle shown, still. */
+     never at a fixed pace or count): they fade in, in a shuffled order at uneven gaps, as the paper grows; then each shimmers for a while
+     and now and then fades out and back in a little later, somewhere else (owner: more random places; never a sudden pop), so how many show and where
+     keeps changing (never fewer than four). Every pace and place is drawn at random. Reduced motion: the resting frame, every sparkle shown, still. */
   var STARS = [[14, 30, 9, '#C9B6FF'], [106, 18, 6, '#A6DFDB'], [12, 94, 6, '#AAFF00'], [116, 44, 4.5, '#FF9DDE'],
     [42, 10, 3, '#AAFF00', 1], [112, 66, 3, '#FF9DDE', 1], [62, 114, 2.5, '#C9B6FF', 1], [4, 62, 2.5, '#A6DFDB', 1],
     [76, 4, 2.5, '#C9B6FF', 1], [30, 116, 3, '#A6DFDB', 1]];
@@ -184,32 +184,48 @@
     if (PS.reduce || !stars.length || !stars[0].animate) { stars.forEach(function (el) { el.style.opacity = 1; }); return function () {}; }
     var rnd = function (a, b) { return a + Math.random() * (b - a); };
     var later = function (fn, ms) { timers.push(setTimeout(function () { if (!dead) fn(); }, ms)); };
-    var play = function (el, frames, o) { var a = el.animate(frames, Object.assign({ fill: 'forwards' }, o)); return a; };
-    function popIn(el) {
-      shown++;
-      var r = rnd(-50, -20);
-      play(el, [{ opacity: 0, transform: 'scale(0) rotate(' + r + 'deg)' }, { opacity: 1, transform: 'scale(' + rnd(1.1, 1.3) + ') rotate(8deg)', offset: 0.6 },
-        { opacity: 1, transform: 'scale(1) rotate(0deg)' }], { duration: rnd(360, 640), easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
-        .onfinish = function () { if (!dead) twinkle(el); };
+    /* where a star comes on: anywhere in the art's box, clear of the paper and the coin and a little apart from the stars showing
+       (owner 2026-12-15: more random places) — art units, the box is 120 */
+    var spots = stars.map(function () { return null; });
+    function place(el) {
+      var i = stars.indexOf(el), g = el.parentNode, r = +g.getAttribute('data-r'), best = null;
+      for (var n = 0; n < 40 && !best; n++) {
+        var x = rnd(r + 2, 118 - r), y = rnd(r + 2, 118 - r);
+        if (Math.pow((x - 56) / 36, 2) + Math.pow((y - 56) / 40, 2) < 1) continue;     /* the paper */
+        if (Math.hypot(x - 88, y - 80) < 30 + r) continue;                               /* the coin */
+        if (spots.some(function (p, j) { return p && j !== i && Math.hypot(p[0] - x, p[1] - y) < 16; })) continue;
+        best = [x, y];
+      }
+      if (!best) return;   /* no room this time: it comes back where it was */
+      spots[i] = best;
+      g.setAttribute('transform', 'translate(' + best[0].toFixed(1) + ' ' + best[1].toFixed(1) + ')');
     }
-    function twinkle(el) {   /* dims and turns a little, back and forth, an even number of times so it ends bright */
-      var lo = rnd(0.45, 0.75);
-      play(el, [{ opacity: 1, transform: 'scale(1) rotate(0deg)' }, { opacity: lo, transform: 'scale(' + rnd(0.6, 0.8) + ') rotate(' + rnd(-14, 14) + 'deg)' }],
-        { duration: rnd(900, 2000), iterations: 2 * Math.ceil(rnd(0, 2)), direction: 'alternate', easing: 'cubic-bezier(0.37, 0, 0.63, 1)' })
+    var play = function (el, frames, o) { var a = el.animate(frames, Object.assign({ fill: 'forwards' }, o)); return a; };
+    /* no popping (owner 2026-12-15): a star only ever fades — in slowly, a soft shimmer, out slowly, then in again elsewhere */
+    var soft = 'cubic-bezier(0.37, 0, 0.63, 1)';
+    function fadeIn(el) {
+      shown++;
+      place(el);
+      play(el, [{ opacity: 0, transform: 'scale(0.85)' }, { opacity: 1, transform: 'scale(1)' }], { duration: rnd(900, 1800), easing: soft })
+        .onfinish = function () { if (!dead) shimmer(el); };
+    }
+    function shimmer(el) {   /* dims a little and back, an even number of times so it ends bright */
+      play(el, [{ opacity: 1, transform: 'scale(1)' }, { opacity: rnd(0.5, 0.8), transform: 'scale(' + rnd(0.85, 0.95) + ')' }],
+        { duration: rnd(1200, 2400), iterations: 2, direction: 'alternate', easing: soft })
         .onfinish = function () {
           if (dead) return;
-          if (shown > 4 && Math.random() < 0.5) popOut(el); else twinkle(el);
+          if (shown > 4 && Math.random() < 0.55) fadeOut(el); else shimmer(el);
         };
     }
-    function popOut(el) {
+    function fadeOut(el) {
       shown--;
-      play(el, [{ opacity: 1, transform: 'scale(1) rotate(0deg)' }, { opacity: 0, transform: 'scale(0) rotate(' + rnd(20, 50) + 'deg)' }],
-        { duration: rnd(240, 420), easing: 'cubic-bezier(0.55, 0, 0.85, 0.35)' })
-        .onfinish = function () { later(function () { popIn(el); }, rnd(700, 3800)); };
+      spots[stars.indexOf(el)] = null;
+      play(el, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.85)' }], { duration: rnd(900, 1800), easing: soft })
+        .onfinish = function () { later(function () { fadeIn(el); }, rnd(300, 1800)); };
     }
     /* first entrance: shuffled order, uneven gaps, starting as the paper grows */
     var order = stars.slice().sort(function () { return Math.random() - 0.5; }), t = rnd(250, 400);
-    order.forEach(function (el) { later(function () { popIn(el); }, t); t += rnd(60, 300); });
+    order.forEach(function (el) { later(function () { fadeIn(el); }, t); t += rnd(120, 400); });
     return function () { dead = true; timers.forEach(clearTimeout); stars.forEach(function (el) { el.getAnimations().forEach(function (a) { a.cancel(); }); }); };
   }
   function PlusArt() {
@@ -225,10 +241,10 @@
     }, []);
     return h('span', { className: 'ps-ppitch__art', 'aria-hidden': true },
       h('svg', { className: 'ps-ppitch__stars', viewBox: '0 0 120 120', ref: sky }, STARS.map(function (x, i) {
-        return x[4] ? h('circle', { key: i, className: 'ps-ppitch__star', cx: x[0], cy: x[1], r: x[2], fill: x[3] })
-          : h('path', { key: i, className: 'ps-ppitch__star', fill: x[3],
-            d: 'M' + x[0] + ' ' + (x[1] - x[2]) + 'Q' + x[0] + ' ' + x[1] + ' ' + (x[0] + x[2]) + ' ' + x[1] + 'Q' + x[0] + ' ' + x[1] + ' ' + x[0] + ' ' + (x[1] + x[2])
-              + 'Q' + x[0] + ' ' + x[1] + ' ' + (x[0] - x[2]) + ' ' + x[1] + 'Q' + x[0] + ' ' + x[1] + ' ' + x[0] + ' ' + (x[1] - x[2]) + 'Z' });
+        var r = x[2];   /* each star is drawn at 0,0; its group carries where it is (runStars moves it each time it comes back) */
+        return h('g', { key: i, transform: 'translate(' + x[0] + ' ' + x[1] + ')', 'data-r': r },
+          x[4] ? h('circle', { className: 'ps-ppitch__star', r: r, fill: x[3] })
+            : h('path', { className: 'ps-ppitch__star', fill: x[3], d: 'M0 ' + -r + 'Q0 0 ' + r + ' 0Q0 0 0 ' + r + 'Q0 0 ' + -r + ' 0Q0 0 0 ' + -r + 'Z' }));
       })),
       h('span', { className: 'ps-ppitch__stage' }, h('span', { className: 'ps-ppitch__coupon', ref: mount })));
   }
