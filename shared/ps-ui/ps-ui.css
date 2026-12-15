@@ -1764,13 +1764,13 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
 .ps-ppitch__stars { width: 100%; height: 100%; overflow: visible; }
 .ps-ppitch__stage { inset: 8%; }
 .ps-ppitch__coupon { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-/* sparkles: each twinkles on its own beat (duration and delay set per star) */
-.ps-ppitch__star { transform-box: fill-box; transform-origin: center; animation: ps-ppitch-twinkle 3s cubic-bezier(0.37, 0, 0.63, 1) infinite both; }
+/* the sparkles behind the paper: they come in and twinkle from bills.js (runStars) */
+.ps-ppitch__star { transform-box: fill-box; transform-origin: center; opacity: 0; } /* hidden until PlusArt pops it on (bills.js runStars) */
 @keyframes ps-ppitch-twinkle { 0%, 100% { transform: scale(0.6) rotate(-12deg); opacity: 0.4; } 50% { transform: scale(1) rotate(12deg); opacity: 1; } }
 /* the card's glow breathes, clearly (owner: bigger, more visible): in 2.2 s (from 35 % to full, a quarter bigger from its foot), out 2.6 s, no hold */
 .ps-ppitch__glow { transform-origin: 50% 100%; animation: ps-ppitch-breathe 4.8s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
 @keyframes ps-ppitch-breathe { 0%, 100% { opacity: 0.35; transform: scale(0.9); } 46% { opacity: 1; transform: scale(1.15); } }
-@media (prefers-reduced-motion: reduce) { .ps-ppitch__glow, .ps-ppitch__star { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ps-ppitch__glow { animation: none; } .ps-ppitch__star { opacity: 1; } }
 .ps-ppitch__perks { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--spacing-gap-sm);
   padding: var(--spacing-padding-sm) var(--spacing-padding-xs); border-radius: var(--radius-lg); background: var(--bg-glass-on-dark); }
 .ps-ppitch__perk { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--fg-on-emphasis); }

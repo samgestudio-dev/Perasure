@@ -169,12 +169,50 @@
     ['info', 'If we can’t use it', 'We’ll tell you why. You can upload another bill, or stay on Express.']];
   /* PlusArt: the hero's moving picture (owner, 2026-12-14): the coupon GSAP (animations/coupon-amount) with its options paper (the bill
      paper of doc-verify in place of the ticket) and glyph 'arrow' (an up arrow on the coin in place of the ₱) — the paper comes in as in
-     doc-verify (grows from its foot, its corner folds down, its lines grow in; owner 2026-12-15), the coin pops on turning; then it floats and the coin turns with a hop — and sparkles behind it that twinkle, each on its own
-     beat. Reduced motion: the resting frame, still sparkles. */
-  var STARS = [[14, 30, 9, '#C9B6FF', 3.2, 0], [106, 18, 6, '#A6DFDB', 2.6, 0.5], [12, 94, 6, '#AAFF00', 2.9, 1.1],
-    [42, 10, 3, '#AAFF00', 2.4, 0.3, 1], [112, 66, 3, '#FF9DDE', 3.4, 0.8, 1], [62, 114, 2.5, '#C9B6FF', 2.8, 1.4, 1], [4, 62, 2.5, '#A6DFDB', 3.0, 0.2, 1]];
+     doc-verify (grows from its foot, its corner folds down, its lines grow in; owner 2026-12-15), the coin pops on turning; then it floats and the coin turns with a hop — and sparkles behind it (owner 2026-12-15: they come in one by one,
+     never at a fixed pace or count): they pop on in a shuffled order at uneven gaps as the paper grows, then each twinkles for a while,
+     and now and then goes out and pops back on a little later, so how many show keeps changing (never fewer than four). Every pace is
+     drawn at random. Reduced motion: the resting frame, every sparkle shown, still. */
+  var STARS = [[14, 30, 9, '#C9B6FF'], [106, 18, 6, '#A6DFDB'], [12, 94, 6, '#AAFF00'], [116, 44, 4.5, '#FF9DDE'],
+    [42, 10, 3, '#AAFF00', 1], [112, 66, 3, '#FF9DDE', 1], [62, 114, 2.5, '#C9B6FF', 1], [4, 62, 2.5, '#A6DFDB', 1],
+    [76, 4, 2.5, '#C9B6FF', 1], [30, 116, 3, '#A6DFDB', 1]];
+  /* the sparkles' life (Web Animations, a fresh random pace every time) */
+  function runStars(svg) {
+    var stars = [].slice.call(svg.querySelectorAll('.ps-ppitch__star')), timers = [], shown = 0, dead = false;
+    if (PS.reduce || !stars.length || !stars[0].animate) { stars.forEach(function (el) { el.style.opacity = 1; }); return function () {}; }
+    var rnd = function (a, b) { return a + Math.random() * (b - a); };
+    var later = function (fn, ms) { timers.push(setTimeout(function () { if (!dead) fn(); }, ms)); };
+    var play = function (el, frames, o) { var a = el.animate(frames, Object.assign({ fill: 'forwards' }, o)); return a; };
+    function popIn(el) {
+      shown++;
+      var r = rnd(-50, -20);
+      play(el, [{ opacity: 0, transform: 'scale(0) rotate(' + r + 'deg)' }, { opacity: 1, transform: 'scale(' + rnd(1.1, 1.3) + ') rotate(8deg)', offset: 0.6 },
+        { opacity: 1, transform: 'scale(1) rotate(0deg)' }], { duration: rnd(360, 640), easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
+        .onfinish = function () { if (!dead) twinkle(el); };
+    }
+    function twinkle(el) {   /* dims and turns a little, back and forth, an even number of times so it ends bright */
+      var lo = rnd(0.45, 0.75);
+      play(el, [{ opacity: 1, transform: 'scale(1) rotate(0deg)' }, { opacity: lo, transform: 'scale(' + rnd(0.6, 0.8) + ') rotate(' + rnd(-14, 14) + 'deg)' }],
+        { duration: rnd(900, 2000), iterations: 2 * Math.ceil(rnd(0, 2)), direction: 'alternate', easing: 'cubic-bezier(0.37, 0, 0.63, 1)' })
+        .onfinish = function () {
+          if (dead) return;
+          if (shown > 4 && Math.random() < 0.5) popOut(el); else twinkle(el);
+        };
+    }
+    function popOut(el) {
+      shown--;
+      play(el, [{ opacity: 1, transform: 'scale(1) rotate(0deg)' }, { opacity: 0, transform: 'scale(0) rotate(' + rnd(20, 50) + 'deg)' }],
+        { duration: rnd(240, 420), easing: 'cubic-bezier(0.55, 0, 0.85, 0.35)' })
+        .onfinish = function () { later(function () { popIn(el); }, rnd(700, 3800)); };
+    }
+    /* first entrance: shuffled order, uneven gaps, starting as the paper grows */
+    var order = stars.slice().sort(function () { return Math.random() - 0.5; }), t = rnd(250, 400);
+    order.forEach(function (el) { later(function () { popIn(el); }, t); t += rnd(60, 300); });
+    return function () { dead = true; timers.forEach(clearTimeout); stars.forEach(function (el) { el.getAnimations().forEach(function (a) { a.cancel(); }); }); };
+  }
   function PlusArt() {
-    var mount = R.useRef(null);
+    var mount = R.useRef(null), sky = R.useRef(null);
+    R.useEffect(function () { return sky.current ? runStars(sky.current) : undefined; }, []);
     R.useEffect(function () {
       var dead = false, api = null;
       PS.loadGsapModule(PS.root + 'animations/coupon-amount/gsap/coupon-amount.js').then(function (mod) {
@@ -184,10 +222,9 @@
       return function () { dead = true; if (api) api.destroy(); };
     }, []);
     return h('span', { className: 'ps-ppitch__art', 'aria-hidden': true },
-      h('svg', { className: 'ps-ppitch__stars', viewBox: '0 0 120 120' }, STARS.map(function (x, i) {
-        var st = { animationDuration: x[4] + 's', animationDelay: x[5] + 's' };
-        return x[6] ? h('circle', { key: i, className: 'ps-ppitch__star', cx: x[0], cy: x[1], r: x[2], fill: x[3], style: st })
-          : h('path', { key: i, className: 'ps-ppitch__star', fill: x[3], style: st,
+      h('svg', { className: 'ps-ppitch__stars', viewBox: '0 0 120 120', ref: sky }, STARS.map(function (x, i) {
+        return x[4] ? h('circle', { key: i, className: 'ps-ppitch__star', cx: x[0], cy: x[1], r: x[2], fill: x[3] })
+          : h('path', { key: i, className: 'ps-ppitch__star', fill: x[3],
             d: 'M' + x[0] + ' ' + (x[1] - x[2]) + 'Q' + x[0] + ' ' + x[1] + ' ' + (x[0] + x[2]) + ' ' + x[1] + 'Q' + x[0] + ' ' + x[1] + ' ' + x[0] + ' ' + (x[1] + x[2])
               + 'Q' + x[0] + ' ' + x[1] + ' ' + (x[0] - x[2]) + ' ' + x[1] + 'Q' + x[0] + ' ' + x[1] + ' ' + x[0] + ' ' + (x[1] - x[2]) + 'Z' });
       })),

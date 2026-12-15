@@ -84,4 +84,7 @@ The hero picture moves; the design was reported to the owner and approved with a
 - **The paper comes in the way it does in `doc-verify`** (owner, 2026-12-15: the folding-corner entrance): it grows from its foot
   with a slight turn, its corner stands up and then folds down over it, and its print lines grow in one after another; then the
   coin pops on as before. `coupon-amount`'s `paper: true` carries that entrance (the folded corner's shapes come from `doc-verify`).
+- **The sparkles behind the paper come in one by one, never at a fixed pace or count** (owner, 2026-12-15): ten of them pop on in a
+  shuffled order at uneven gaps as the paper grows; then each twinkles for a while and now and then goes out and pops back on a
+  little later (never fewer than four showing). Every pace is drawn at random (`runStars` in `bills.js`). Reduced motion: all shown, still.
 - The jelly view tabs tried on Bills the same day were rolled back (owner); Bills keeps `PS.ViewTabs`.
