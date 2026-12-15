@@ -162,7 +162,7 @@
      card (the credit card's ground and glow) with the moving picture (PlusArt below) and a breathing glow, the two things
      Plus gives (no laurels: owner, 2026-12-14) and how long the check takes; With Plus (white, in front) beside Express (grey, behind); About Plus; the
      two ways in again at the end (not pinned: the tab bar is there). No amounts: nothing is promised (tone of voice). onUpload · onManual */
-  var PITCH_ROWS = [['arrow-up', 'A higher limit', 'Our standard limit'], ['check-circle-filled', 'A better chance of approval', 'Standard review'],
+  var PITCH_ROWS = [['arrow-up', 'A higher limit', 'Our standard limit'], ['check', 'A better chance of approval', 'Standard review'],
     ['upload', 'One credit card or loan app bill', 'Nothing to upload'], ['calendar', 'Your bills on one calendar', 'Add bills yourself']];
   var PITCH_ABOUT = [['clock', 'How we check', 'We check your bill by hand, usually within 2⁠–⁠12 hours. You can keep borrowing on Express while you wait.'],
     ['receipt', 'What to upload', 'A recent credit card statement or loan app bill that shows its due date.'],
@@ -240,15 +240,26 @@
      onUpgrade (step 'apply') */
   PS.PlusPitch = function PlusPitch(p) {
     var apply = p.step === 'apply', go = apply ? p.onUpgrade : p.onUpload, cta = apply ? 'Upgrade to Plus' : 'Upload a bill';
-    function col(plus) {
-      return h('div', { className: PS.cx('ps-ppitch__col', plus ? 'ps-ppitch__col--plus' : 'ps-ppitch__col--express') },
-        h('p', { className: 'ps-ppitch__colhead' }, plus ? h(R.Fragment, null, h('span', { className: 'ps-t-label-md' }, 'With'), h(PS.PlusBadge, { size: 'md' }))
-          : h('span', { className: 'ps-t-label-md' }, 'Express')),
-        PITCH_ROWS.map(function (r) {
-          return h('div', { key: r[0], className: 'ps-ppitch__row' },
-            h('span', { className: 'ps-ppitch__ricon' }, h(PS.Icon, { name: r[0], size: plus ? 16 : 14, color: plus ? 'brand' : 'tertiary' })),
-            h('span', { className: plus ? 'ps-t-label-sm' : 'ps-t-caption-sm' }, plus ? r[1] : r[2]));
-        }));
+    /* With Plus vs Express (owner 2026-12-15: more refined): one grid, so each Plus line sits level with its Express line, hairlines
+       between the lines; Plus is a white card lifted out of a grey tray that Express sits on; every icon in the same small round */
+    function compare() {
+      var cells = [h('span', { key: 'bp', className: 'ps-ppitch__cbg ps-ppitch__cbg--plus', 'aria-hidden': true }),
+        h('span', { key: 'be', className: 'ps-ppitch__cbg ps-ppitch__cbg--express', 'aria-hidden': true }),
+        h('div', { key: 'hp', className: 'ps-ppitch__chead ps-ppitch__c--plus' },
+          h('span', { className: 'ps-ppitch__ctitle' }, h('span', { className: 'ps-t-label-md' }, 'With'), h(PS.PlusBadge, { size: 'md' })),
+          h('span', { className: 'ps-t-caption-xs ps-ppitch__csub' }, 'Once your bill’s checked')),
+        h('div', { key: 'he', className: 'ps-ppitch__chead ps-ppitch__c--express' },
+          h('span', { className: 'ps-ppitch__ctitle' }, h('span', { className: 'ps-t-label-md' }, 'Express')),
+          h('span', { className: 'ps-t-caption-xs ps-ppitch__csub' }, 'What you have now'))];
+      PITCH_ROWS.forEach(function (r, i) {
+        [true, false].forEach(function (plus) {
+          cells.push(h('div', { key: r[0] + plus, style: { gridRow: i + 2 },
+            className: PS.cx('ps-ppitch__cell', plus ? 'ps-ppitch__c--plus' : 'ps-ppitch__c--express', i === PITCH_ROWS.length - 1 && 'is-last') },
+            h('span', { className: 'ps-ppitch__chip' }, h(PS.Icon, { name: r[0], size: 14, color: plus ? 'brand' : 'tertiary' })),
+            h('span', { className: plus ? 'ps-t-label-sm' : 'ps-t-caption-sm' }, plus ? r[1] : r[2])));
+        });
+      });
+      return h('div', { className: 'ps-ppitch__compare' }, cells);
     }
     return h('div', { className: 'ps-ppitch' },
       h('div', { className: 'ps-credit ps-ppitch__hero' },
@@ -268,7 +279,7 @@
           h('div', { className: 'ps-ppitch__perk' }, h('span', { className: 'ps-t-title-sm' }, 'Better chance'), h('span', { className: 'ps-t-caption-xs ps-ppitch__sub' }, 'Of approval'))),
         h(PS.Button, { block: true, className: 'ps-ppitch__cta', onClick: go }, cta),   /* a beam of light runs round its edge */
         h('p', { className: 'ps-ppitch__note ps-t-label-sm' }, sparkle(), 'Usually checked in 2⁠–⁠12 hours', sparkle())),   /* under the button (owner) */
-      h('div', { className: 'ps-ppitch__compare' }, col(true), col(false)),
+      compare(),
       h('div', { className: 'ps-ppitch__about' },
         h(PS.SectionLabel, null, 'ABOUT PLUS'),
         h(PS.Card, { className: 'ps-ppitch__aboutcard' }, PITCH_ABOUT.map(function (a) {

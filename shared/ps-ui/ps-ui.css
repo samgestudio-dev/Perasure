@@ -1799,17 +1799,30 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
 /* the hero button (owner: the halo and sweep looked cheap; no green glow under it; no motion on it, 2026-12-15): a light top edge */
 .ps-ppitch__cta { background-image: linear-gradient(180deg, var(--palette-alpha-white-20), var(--palette-alpha-white-0) 55%);
   box-shadow: inset 0 0.0625rem 0 var(--palette-alpha-white-60); }
-.ps-ppitch__compare { display: flex; align-items: stretch; }
-.ps-ppitch__col { display: flex; flex-direction: column; gap: var(--spacing-gap-md); border-radius: var(--radius-xl); }
-.ps-ppitch__col--plus { position: relative; z-index: 1; flex: 1.25 1 0; min-width: 0; padding: var(--spacing-padding-lg) var(--spacing-padding-md);
-  background: var(--bg-default); box-shadow: var(--elevation-2); border: var(--stroke-width-default) solid var(--border-success); }
-.ps-ppitch__col--express { flex: 1 1 0; min-width: 0; margin: var(--spacing-padding-md) 0; margin-left: calc(-1 * var(--spacing-padding-md));
-  padding: var(--spacing-padding-sm) var(--spacing-padding-md) var(--spacing-padding-md) calc(var(--spacing-padding-md) * 2); background: var(--bg-neutral-alpha-subtle); color: var(--fg-muted); }   /* sits behind Plus: a navy tint on the page */
-.ps-ppitch__colhead { display: flex; align-items: center; gap: var(--spacing-gap-xs); min-height: 1.75rem; color: var(--fg-default); }
-.ps-ppitch__col--express .ps-ppitch__colhead { color: var(--fg-muted); }
-.ps-ppitch__row { display: flex; align-items: flex-start; gap: var(--spacing-gap-xs); min-height: 2.5rem; }
-.ps-ppitch__col--plus .ps-ppitch__row { color: var(--fg-default); }
-.ps-ppitch__ricon { flex: none; display: flex; padding-top: 0.125rem; }
+/* With Plus vs Express: one grid (a header row, then a row per line), so the two sides stay level; the Plus card (white, lifted, a
+   green hairline) spans its column, the grey tray behind Express starts under it and is a step shorter at top and bottom */
+.ps-ppitch__compare { display: grid; grid-template-columns: 1.2fr 1fr; grid-template-rows: repeat(5, auto); }
+.ps-ppitch__cbg { grid-row: 1 / -1; border-radius: var(--radius-xl); }
+.ps-ppitch__cbg--plus { grid-column: 1; position: relative; z-index: 1; background: var(--bg-default); box-shadow: var(--elevation-2);
+  border: var(--stroke-width-default) solid var(--border-success-muted); }
+.ps-ppitch__cbg--express { grid-column: 2; margin: var(--spacing-padding-md) 0 var(--spacing-padding-md) calc(-1 * var(--spacing-padding-lg));
+  background: var(--bg-neutral-alpha-subtle); }
+.ps-ppitch__c--plus { grid-column: 1; position: relative; z-index: 2; margin: 0 var(--spacing-padding-lg); }
+.ps-ppitch__c--express { grid-column: 2; margin: 0 var(--spacing-padding-md); }
+/* both sides start and end a step inside the tray, so their headings and last lines sit level */
+.ps-ppitch__chead { grid-row: 1; display: flex; flex-direction: column; gap: var(--spacing-gap-2xs);
+  padding: calc(var(--spacing-padding-md) + var(--spacing-padding-sm)) 0 var(--spacing-padding-sm); }
+.ps-ppitch__c--express.ps-ppitch__chead { color: var(--fg-muted); }
+.ps-ppitch__ctitle { display: flex; align-items: center; gap: var(--spacing-gap-xs); min-height: 1.75rem; }
+.ps-ppitch__csub { color: var(--fg-subtle); }
+.ps-ppitch__cell { display: flex; align-items: center; gap: var(--spacing-gap-sm); padding: var(--spacing-padding-sm) 0;
+  border-top: var(--stroke-width-default) solid var(--border-muted); }
+.ps-ppitch__cell.is-last { padding-bottom: calc(var(--spacing-padding-md) + var(--spacing-padding-sm)); }
+.ps-ppitch__c--plus.ps-ppitch__cell { color: var(--fg-default); }
+.ps-ppitch__c--express.ps-ppitch__cell { color: var(--fg-muted); }
+.ps-ppitch__chip { flex: none; width: 1.5rem; height: 1.5rem; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-full);
+  background: var(--bg-neutral-alpha-subtle); }
+.ps-ppitch__c--plus .ps-ppitch__chip { background: var(--bg-success-subtle); }
 .ps-ppitch__about { display: flex; flex-direction: column; gap: var(--spacing-gap-sm); }
 .ps-ppitch__aboutcard { display: flex; flex-direction: column; gap: var(--spacing-gap-lg); }
 .ps-ppitch__item { display: flex; align-items: flex-start; gap: var(--spacing-gap-md); }
