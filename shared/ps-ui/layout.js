@@ -219,6 +219,7 @@
      open · base: the page behind (always rendered, so it never reloads) · onClose · children: the page in the sheet (kept while it leaves) */
   PS.PageSheet = function PageSheet(p) {
     var keep = R.useRef(null); if (p.open) keep.current = p.children;
+    PS.useScrollLock(p.open);   /* the page behind doesn't scroll under the scrim */
     return h(R.Fragment, null,
       h('div', { className: 'ps-psheet__base', 'aria-hidden': p.open ? true : undefined }, p.base),   /* stays as it is: no shrink (owner, 2026-12-11) */
       h(AP, { initial: false }, p.open ? h(m.div, { key: 'scrim', className: 'ps-psheet__scrim', onClick: p.onClose,
@@ -268,12 +269,36 @@
       el.addEventListener('touchend', settle); el.addEventListener('touchcancel', settle);
       return function () { el.removeEventListener('touchstart', ts); el.removeEventListener('touchmove', tm); el.removeEventListener('touchend', settle); el.removeEventListener('touchcancel', settle); };
     }, []);
-    return h(m.section, Object.assign({ ref: box, className: 'ps-psheet__card', role: 'dialog', 'aria-modal': true,
+    return h(m.section, Object.assign({ ref: box, 'data-ps-own': '', className: 'ps-psheet__card', role: 'dialog', 'aria-modal': true,
       initial: { y: '100%' }, animate: { y: '0%', transition: PS.MT.SPRING_PCT }, exit: { y: '100%', transition: { duration: 0.3, ease: [0.4, 0, 1, 1] } },
       drag: 'y', dragListener: false, dragControls: controls, dragConstraints: { top: 0, bottom: 0 }, dragElastic: { top: 0, bottom: 0.6 },
       onDragEnd: function (e, i) { if (i.offset.y > 120 || i.velocity.y > 640) p.onClose(); } }, pull),
       h('div', { className: 'ps-psheet__body' }, p.children));
   }
+
+  /* useScrollLock: while a scrim shows, nothing behind it scrolls (owner, 2026-12-15 — the whole app): a slide that starts anywhere but on the
+     sheet itself (the scrim, the header or tab bar still showing over it) moves nothing — not the page under the scrim, not the whole
+     document (iOS Safari's edge mode lets it scroll). Only the sheet takes slides: mark its element data-ps-own (it handles them itself,
+     PS.useSheetPull). on: whether the scrim shows. Every scrim in ps-ui uses it (Sheet, PageSheet, BillsSheet); a new one must too. */
+  var locks = 0;
+  function holdScroll(e) {
+    var t = e.target; if (t && t.closest && t.closest('[data-ps-own]')) return;
+    if (e.cancelable) e.preventDefault();
+  }
+  PS.useScrollLock = function (on) {
+    R.useEffect(function () {
+      if (!on) return;
+      if (!locks++) {
+        document.addEventListener('touchmove', holdScroll, { passive: false, capture: true });
+        document.addEventListener('wheel', holdScroll, { passive: false, capture: true });
+      }
+      return function () {
+        if (--locks) return;
+        document.removeEventListener('touchmove', holdScroll, { capture: true });
+        document.removeEventListener('wheel', holdScroll, { capture: true });
+      };
+    }, [!!on]);
+  };
 
   /* useSheetPull: how every sheet with a handle bar takes a touch (owner, 2026-12-11). A vertical slide anywhere on the sheet is the sheet's,
      never the page's behind it (that doesn't scroll while a finger is on the sheet), unless it scrolls the sheet's own content: pulling down
@@ -375,15 +400,16 @@
      onClose · label (aria) · scrim (default: on; false = none) · children. Slides on the Smooth spring; the scrim fades in 0.2 s and
      out on LEAVE. Pull it down to close: from anywhere on it, or with its content at the top (PS.useSheetPull). While it closes it no longer blocks the page.
      A page sheet takes the Flat scrim (Overlay/Scrim, navy 40 %): only the header strip above it shows, where the Gradient one is still
-     clear (owner 2026-11-24: the coupon picker had no scrim). */
+     clear (owner 2026-11-24: the coupon picker had no scrim). While the scrim shows, nothing behind it scrolls (PS.useScrollLock). */
   function SheetBody(p) {
     var kind = p.kind || 'plain', controls = M.useDragControls(), scrim = p.scrim != null ? p.scrim : true, present = M.useIsPresent(), box = R.useRef(null);
     var pull = PS.useSheetPull(box, { grow: function () { return true; }, start: function (e) { controls.start(e); } });   /* up: the small stretch */
+    PS.useScrollLock(scrim && present);   /* a scrim shows: the page behind doesn't scroll (a clear one keeps today's behaviour) */
     R.useLayoutEffect(function () { PS.rise(box.current, { skip: 2, delay: 110, y: PS.MT.Y.text }); }, []);   /* what is in the sheet rises in piece by piece while it slides up */
     return h('div', { className: 'ps-layer', role: 'dialog', 'aria-modal': true, 'aria-label': p.label, style: present ? null : { pointerEvents: 'none' } },
       scrim ? h(m.div, { className: PS.cx('ps-scrim', kind === 'page' && 'ps-scrim--flat'), initial: { opacity: 0 }, animate: { opacity: 1, transition: { duration: 0.2 } }, exit: { opacity: 0, transition: PS.MT.LEAVE }, onClick: p.onClose })
             : h('div', { className: 'ps-scrim ps-scrim--clear', onClick: p.onClose }),
-      h(m.div, Object.assign({ ref: box, className: PS.cx('ps-sheet', 'ps-sheet--' + kind, p.className), initial: { y: '100%' }, animate: { y: '0%' }, exit: { y: '100%' }, transition: PS.MT.SPRING_PCT,
+      h(m.div, Object.assign({ ref: box, 'data-ps-own': '', className: PS.cx('ps-sheet', 'ps-sheet--' + kind, p.className), initial: { y: '100%' }, animate: { y: '0%' }, exit: { y: '100%' }, transition: PS.MT.SPRING_PCT,
         drag: 'y', dragListener: false, dragControls: controls, dragConstraints: { top: 0, bottom: 0 }, dragElastic: { top: 0.12, bottom: 0.6 },   /* a little stretch upward too (owner, 2026-12-11: it may be over-dragged) */
         dragTransition: { bounceStiffness: 240, bounceDamping: 30 },
         onDragEnd: function (e, i) { if (i.offset.y > 96 || i.velocity.y > 640) p.onClose(); } }, pull),

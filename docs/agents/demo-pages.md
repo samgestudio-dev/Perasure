@@ -72,6 +72,9 @@ bundle was unpacked onto the shared environment):
 - **Page sheets** (`PS.PageSheet`; in the app `APP.go(name, params, 'sheet')`): a whole page that rises over the one it came from, from a padding under
   the status bar (room for its shadow) to the bottom, the page behind as it is under the scrim (no shrink); its header is a veil in the page's glow colour fading down, not a solid band;
   it takes slides as the sheets below do, and pushed up past the end of its content the card stays put while its content over-scrolls and springs back.
+- **A scrim locks the page** (owner, 2026-12-15, the whole app): while a scrim shows (`PS.Sheet`, `PS.PageSheet`, the open `PS.BillsSheet`),
+  nothing behind it scrolls — a slide that starts on the scrim, the header or the tab bar moves neither the page nor the whole document
+  (iOS edge mode). Only the sheet takes slides. Any new scrim calls `PS.useScrollLock(shown)` and marks its sheet `data-ps-own`.
 - **Sheets with a handle bar** (`PS.Sheet`, `PS.BillsSheet`, any new one: owner 2026-12-11) take a touch through `PS.useSheetPull`: a vertical
   slide anywhere on the sheet is the sheet's — pulling down with its content at the top closes / docks it, a slide up with its content at the end grows a docked card or over-drags an open one (rubber band, springs back); the Bills card's scrim (Overlay/Scrim) deepens with how open it is and a tap on it docks the card,
   a slide that scrolls its content is the content's — and the page behind never scrolls while a finger is on the sheet. **One slide, no stop**

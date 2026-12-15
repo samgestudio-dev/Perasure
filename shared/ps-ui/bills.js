@@ -607,7 +607,7 @@
      Laid out as Monzo's dated list (owner, 2026-12-11): each day's date in capitals over its own white card of rows; open, the card's ground
      turns from a shade lighter than the page to the page's own colour (Bg/Page), following the drag.
      title · open (expanded) · onOpen(bool) · onPeek(px: the docked height) · children (BillItem) · more [{ title, items: BillItem[] }]
-     · the page behind darkens as it opens (Overlay/Scrim at full open; tap it to dock) · nav: on a tab page — it docks (and grows) above the app's tab bar · top (px): the header's height when it isn't 116 (tabs under it), so it
+     · the page behind darkens as it opens (Overlay/Scrim at full open; tap it to dock; open, nothing behind it scrolls: PS.useScrollLock) · nav: on a tab page — it docks (and grows) above the app's tab bar · top (px): the header's height when it isn't 116 (tabs under it), so it
      grows to just under them */
   PS.BillsSheet = function BillsSheet(p) {
     var kids = R.Children.toArray(p.children).filter(Boolean), open = !!p.open;
@@ -673,6 +673,7 @@
     /* the later days stay in place under the clip and come in with the drag (Apple Maps): 0 docked → 1 open, from the panel's own height, so they
        follow the finger and the spring, and closing plays the same thing backwards. Each card has its own step (owner, 2026-12-11): see LaterDay */
     var prog = M.useTransform(hv, function (v) { var s = sz.current, d = s.full - s.peek; return d > 1 ? Math.max(0, Math.min(1, (v - s.peek) / d)) : 0; });
+    PS.useScrollLock(open && kids.length > 0);   /* open, the scrim shows: nothing behind it scrolls (owner, 2026-12-15) */
     var rest = kids.slice(1);
     if (!kids.length) return null;   /* no bill at all: no sheet */
     return h('div', { className: PS.cx('ps-bsheet', p.nav && 'ps-bsheet--nav', open && 'is-open'), style: p.top ? { '--ps-top-h': PS.y(p.top) } : null },
@@ -680,7 +681,7 @@
       /* the scrim deepens as the card opens (owner, 2026-12-11): none docked, Overlay/Scrim open, following the drag; open, a tap on it docks the card */
       h(m.span, { className: 'ps-bsheet__scrim', style: { opacity: prog }, 'aria-hidden': true, onClick: function () { if (open) set(false); } }),
       h('span', { ref: room, className: 'ps-bsheet__room', 'aria-hidden': true }),
-      h(m.section, { ref: panel, className: PS.cx('ps-bsheet__panel', open && 'is-open'), style: { height: hv, y: oy, '--ps-bsheet-p': prog }, 'aria-label': p.title,
+      h(m.section, { ref: panel, 'data-ps-own': '', className: PS.cx('ps-bsheet__panel', open && 'is-open'), style: { height: hv, y: oy, '--ps-bsheet-p': prog }, 'aria-label': p.title,
           onPointerDown: down, onPointerMove: move, onPointerUp: up, onPointerCancel: cancel },
         h('div', { className: 'ps-bsheet__bar', role: 'button', tabIndex: 0, 'aria-expanded': open, 'aria-label': open ? 'Show the calendar' : 'Show the bills after this day',
           onKeyDown: key }, h('span', { className: 'ps-bsheet__grab' })),
