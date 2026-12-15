@@ -494,7 +494,7 @@ button.ps-ticket { display: block; width: 100%; text-align: left; }
 .ps-empty--page { margin-top: calc(var(--ph, 740px) / 2 - var(--spacing-padding-sm) - var(--ps-col-top, calc(40px + 4.75rem)) - var(--e, 0px)); translate: 0 -50%; }
 /* its buttons (children): a full-width main button, a text button right under it (owner 2026-12-15: not 56 px apart) */
 .ps-empty__acts { display: flex; flex-direction: column; align-items: center; gap: 0; width: 100%; }
-.ps-empty__acts > .ps-btn--text { height: 2.5rem; color: var(--fg-muted); }   /* a step quieter than the main button's label (owner 2026-12-15) */
+.ps-empty__acts > .ps-btn--text { height: 2.5rem; color: var(--fg-subtle); }   /* two steps quieter than the main button's label (owner 2026-12-15) */
 .ps-crow { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-padding-sm); width: 100%; text-align: left; }
 .ps-crow__main { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--spacing-gap-md); }
 .ps-crow__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-gap-xs); }
