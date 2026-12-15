@@ -84,10 +84,11 @@ The hero picture moves; the design was reported to the owner and approved with a
 - **The paper comes in the way it does in `doc-verify`** (owner, 2026-12-15: the folding-corner entrance): it grows from its foot
   with a slight turn, its corner stands up and then folds down over it, and its print lines grow in one after another; then the
   coin pops on as before. `coupon-amount`'s `paper: true` carries that entrance (the folded corner's shapes come from `doc-verify`).
-- **With Plus vs Express, refined** (owner, 2026-12-15: more polished): one grid, so each Plus line sits level with its Express
-  line, with a hairline between lines; Plus is a white card (green hairline edge, lifted) out of a grey tray Express sits on; each
-  side has a short line under its name ("Once your bill's checked" / "What you have now"); every icon sits in the same small round
-  (green tint for Plus, grey for Express); the approval icon is a plain check.
+- **With Plus vs Express, refined** (owner, 2026-12-15: more polished, then fewer lines and more ornament): one grid, so each Plus
+  line sits level with its Express line; the only rule is under each side's name and short line ("Once your bill's checked" /
+  "What you have now"), green and fading on Plus. Plus is a white card lifted out of a grey tray Express sits on, with a green wash
+  in its top corner, a green edge that fades down and two sparkles by its badge; its icons sit on green rounds with a light top
+  edge (as the hero button), Express's on white rounds; the approval icon is a plain check.
 - **The sparkles behind the paper come in one by one, never at a fixed pace or count** (owner, 2026-12-15): ten of them pop on in a
   shuffled order at uneven gaps as the paper grows; then each twinkles for a while and now and then goes out and pops back on a
   little later (never fewer than four showing). Every pace is drawn at random (`runStars` in `bills.js`). Reduced motion: all shown, still.

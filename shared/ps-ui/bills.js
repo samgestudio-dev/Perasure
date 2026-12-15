@@ -240,13 +240,15 @@
      onUpgrade (step 'apply') */
   PS.PlusPitch = function PlusPitch(p) {
     var apply = p.step === 'apply', go = apply ? p.onUpgrade : p.onUpload, cta = apply ? 'Upgrade to Plus' : 'Upload a bill';
-    /* With Plus vs Express (owner 2026-12-15: more refined): one grid, so each Plus line sits level with its Express line, hairlines
-       between the lines; Plus is a white card lifted out of a grey tray that Express sits on; every icon in the same small round */
+    /* With Plus vs Express (owner 2026-12-15: more refined, then fewer lines and more ornament): one grid, so each Plus line sits level
+       with its Express line; one rule under each side's name and line; Plus is a white card lifted out of a grey tray that Express sits
+       on, with a green wash in its top corner, a green edge fading down, two sparkles by its badge and its icons on green rounds */
     function compare() {
       var cells = [h('span', { key: 'bp', className: 'ps-ppitch__cbg ps-ppitch__cbg--plus', 'aria-hidden': true }),
         h('span', { key: 'be', className: 'ps-ppitch__cbg ps-ppitch__cbg--express', 'aria-hidden': true }),
         h('div', { key: 'hp', className: 'ps-ppitch__chead ps-ppitch__c--plus' },
-          h('span', { className: 'ps-ppitch__ctitle' }, h('span', { className: 'ps-t-label-md' }, 'With'), h(PS.PlusBadge, { size: 'md' })),
+          h('span', { className: 'ps-ppitch__ctitle' }, h('span', { className: 'ps-t-label-md' }, 'With'), h(PS.PlusBadge, { size: 'md' }),
+            h('span', { className: 'ps-ppitch__csparks', 'aria-hidden': true }, sparkle(), sparkle())),
           h('span', { className: 'ps-t-caption-xs ps-ppitch__csub' }, 'Once your bill’s checked')),
         h('div', { key: 'he', className: 'ps-ppitch__chead ps-ppitch__c--express' },
           h('span', { className: 'ps-ppitch__ctitle' }, h('span', { className: 'ps-t-label-md' }, 'Express')),
@@ -255,7 +257,7 @@
         [true, false].forEach(function (plus) {
           cells.push(h('div', { key: r[0] + plus, style: { gridRow: i + 2 },
             className: PS.cx('ps-ppitch__cell', plus ? 'ps-ppitch__c--plus' : 'ps-ppitch__c--express', i === PITCH_ROWS.length - 1 && 'is-last') },
-            h('span', { className: 'ps-ppitch__chip' }, h(PS.Icon, { name: r[0], size: 14, color: plus ? 'brand' : 'tertiary' })),
+            h('span', { className: 'ps-ppitch__chip' }, h(PS.Icon, { name: r[0], size: 14, color: plus ? 'primary' : 'tertiary' })),
             h('span', { className: plus ? 'ps-t-label-sm' : 'ps-t-caption-sm' }, plus ? r[1] : r[2])));
         });
       });
