@@ -291,7 +291,7 @@
         h('div', { className: 'ps-ppitch__top' },
           h('div', { className: 'ps-ppitch__intro' },
             h('p', { className: 'ps-t-title-md' }, 'Move up to Plus'),
-            h('p', { className: 'ps-t-caption-sm ps-ppitch__sub' }, apply ? 'Finish your application, then add one credit card or loan app bill. We check it by hand, and your limit can go higher.' : 'Add one credit card or loan app bill. We check it by hand, and your limit can go higher.')),
+            h('p', { className: 'ps-t-caption-sm ps-ppitch__sub' }, apply ? 'Finish applying, then add one card or loan app bill.' : 'Add one card or loan app bill, and your limit can go higher.')),   /* two lines at most, in both states (owner 2026-12-15): the perks, the time note and About Plus say the rest */
           h(PlusArt)),
         h('div', { className: 'ps-ppitch__perks' },
           h('div', { className: 'ps-ppitch__perk' }, h('span', { className: 'ps-t-title-sm' }, 'Higher limit'), h('span', { className: 'ps-t-caption-xs ps-ppitch__sub' }, 'Once it’s checked')),

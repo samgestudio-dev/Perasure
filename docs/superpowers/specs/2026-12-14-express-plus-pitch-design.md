@@ -29,7 +29,7 @@ section, a pinned action). It replaces the current intro page (`PS.BillsPromo`) 
 
 ## Page, top to bottom (copy follows perasure-tone-of-voice)
 1. **Hero card** (navy brand ground with the green glow, as Home's credit card), the picture on the right:
-   "Move up to Plus" · "Add one credit card or loan app bill. We check it by hand, and your limit can go higher."
+   "Move up to Plus" · "Add one card or loan app bill, and your limit can go higher." (shortened to two lines in both states, owner 2026-12-15; while applying: "Finish applying, then add one card or loan app bill.")
 2. **Two benefits** (no laurels: owner took them out): "A higher limit" | "A better chance of approval"; under them, between sparkles,
    "Usually checked in 2–12 hours".
 3. **With Plus vs Express** (rows): Limit — "A higher limit" / "Our standard limit" · Approval — "A better chance of approval" /
