@@ -168,8 +168,8 @@
     ['receipt', 'What to upload', 'A recent credit card statement or loan app bill that shows its due date.'],
     ['info', 'If we can’t use it', 'We’ll tell you why. You can upload another bill, or stay on Express.']];
   /* PlusArt: the hero's moving picture (owner, 2026-12-14): the coupon GSAP (animations/coupon-amount) with its options paper (the bill
-     paper of doc-verify in place of the ticket) and glyph 'arrow' (an up arrow on the coin in place of the ₱) — it lands, its lines fill
-     in, the coin pops on turning; then it floats and the coin turns with a hop — and sparkles behind it that twinkle, each on its own
+     paper of doc-verify in place of the ticket) and glyph 'arrow' (an up arrow on the coin in place of the ₱) — the paper comes in as in
+     doc-verify (grows from its foot, its corner folds down, its lines grow in; owner 2026-12-15), the coin pops on turning; then it floats and the coin turns with a hop — and sparkles behind it that twinkle, each on its own
      beat. Reduced motion: the resting frame, still sparkles. */
   var STARS = [[14, 30, 9, '#C9B6FF', 3.2, 0], [106, 18, 6, '#A6DFDB', 2.6, 0.5], [12, 94, 6, '#AAFF00', 2.9, 1.1],
     [42, 10, 3, '#AAFF00', 2.4, 0.3, 1], [112, 66, 3, '#FF9DDE', 3.4, 0.8, 1], [62, 114, 2.5, '#C9B6FF', 2.8, 1.4, 1], [4, 62, 2.5, '#A6DFDB', 3.0, 0.2, 1]];

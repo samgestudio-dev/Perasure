@@ -70,14 +70,18 @@ The hero picture moves; the design was reported to the owner and approved with a
 - **The hero button shines**, take two (owner: the halo and sweep looked cheap; after Magic UI's Border Beam / React Bits' Star
   Border): a light top edge (no green glow under it, owner), and one beam of light running round its edge every 3.2 s. Reduced
   motion: no beam.
-- **The card comes in, and keeps a little life** (owner: find more places for motion): the title, its line, the perks, the time note
-  and the button rise into place one after another (0.5 s each, 0.07–0.6 s in) while the paper lands; the rule between the perks
-  grows from its middle; a gleam crosses "Higher limit" and "Better chance" (1.2 s, every 5 s, first at 1.4 s); the sparkles by the
+- **The card keeps a little life** (owner: find more places for motion): a gleam crosses "Higher limit" and "Better chance" (1.2 s, every 5 s, first at 1.4 s); the sparkles by the
   time note twinkle out of step. Reduced motion: all still.
-- **"Usually checked in 2–12 hours" sits under the button** (owner), and it comes in last.
+- **"Usually checked in 2–12 hours" sits under the button** (owner).
 - **Specks rise from the card's foot and fade** (owner: not too strong): ten 2–4 px dots, white or green, up about 9 rem over
   5–7 s with a little drift, at most 55 % visible, behind the text and the button. Reduced motion: none.
 - **No light round the card's edge, no motion on the button** (owner, 2026-12-15): a light running round the card's edge (React Bits'
   SpecularButton, hand-made and then the library itself) and a beam round the button's edge were tried the same day and taken out.
-  The button keeps its light top edge and doesn't rise in with the card.
+  The button keeps its light top edge.
+- **No layered entrance on the card's content** (owner, 2026-12-15): the title, its line, the perks (and the rule between them), the
+  time note and the sparkles round the paper no longer rise or fade in one after another; they're there from the start. Only the
+  picture still comes in.
+- **The paper comes in the way it does in `doc-verify`** (owner, 2026-12-15: the folding-corner entrance): it grows from its foot
+  with a slight turn, its corner stands up and then folds down over it, and its print lines grow in one after another; then the
+  coin pops on as before. `coupon-amount`'s `paper: true` carries that entrance (the folded corner's shapes come from `doc-verify`).
 - The jelly view tabs tried on Bills the same day were rolled back (owner); Bills keeps `PS.ViewTabs`.
