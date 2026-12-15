@@ -93,7 +93,7 @@
     /* Bills only with no bill yet */
     if (S.mode === 'bills' && !occ.length && !S.pending.length) {
       return h(PS.Screen, col, h(PS.EmptyState, { page: true, title: 'No bills yet', body: 'Upload a bill or add one by hand. It shows up on your calendar with its due date.' },
-        h('div', { className: 'app-stack-8 app-bills__empty' }, h(PS.Button, { block: true, onClick: upload }, 'Upload a bill'), h(PS.Button, { block: true, variant: 'text', onClick: manual }, 'Add one by hand'))));
+        h(PS.Button, { block: true, onClick: upload }, 'Upload a bill'), h(PS.Button, { block: true, variant: 'text', onClick: manual }, 'Add one by hand')));
     }
 
     /* a tool with three views (owner, 2026-12-11; Monzo Trends): List · Calendar · Insights as small tabs (PS.ViewTabs) at the top of the
