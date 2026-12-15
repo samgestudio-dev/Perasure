@@ -144,9 +144,28 @@
   /* EmptyState: picture + title + one line · art (file in assets/art; the default, 'empty-box', plays the Empty box animation) · title · body
      · children: its buttons (a main button, and a text button right under it) — they sit in .ps-empty__acts
      page: it is all a page shows (first thing in the page's column) — the whole group, buttons too, is then centred a little above the middle
-     of the screen (owner, 2026-12-15: with buttons, centring only the picture left it low). Without it, place it yourself. */
+     of the screen (owner, 2026-12-15: with buttons, centring only the picture left it low). It may also come under other content in the
+     column (Help: a heading and the search): it measures what sits above it (--ps-above) so it still lands at the same height.
+     sheet: it is all a page sheet's body shows (a search with no match, an empty picker) — centred a little above the sheet's middle, the same
+     rule (owner, 2026-12-15: not stuck under the search). Without either, place it yourself. */
   PS.EmptyState = function EmptyState(p) {
-    return h('div', { className: PS.cx('ps-empty', p.page && 'ps-empty--page', p.className), style: p.style },
+    var ref = R.useRef(null);
+    R.useLayoutEffect(function () {
+      var el = ref.current;
+      if (!p.page || !el) return;
+      /* where it would start without its own margin, past the column's top padding: offsets added up to the column (a crossfade's
+         filter makes its wrapper an offset parent; offsets ignore the rise animation's transform) */
+      function place() {
+        var y = 0, n = el;
+        while (n && !(n.classList && n.classList.contains('ps-col'))) { y += n.offsetTop; n = n.offsetParent; }
+        if (!n) return;
+        var above = y - parseFloat(getComputedStyle(el).marginTop) - parseFloat(getComputedStyle(n).paddingTop);
+        el.style.setProperty('--ps-above', Math.max(0, Math.round(above)) + 'px');
+      }
+      place(); window.addEventListener('resize', place);
+      return function () { window.removeEventListener('resize', place); };
+    }, [p.page]);
+    return h('div', { ref: ref, className: PS.cx('ps-empty', p.page && 'ps-empty--page', p.sheet && 'ps-empty--sheet', p.className), style: p.style },
       !p.art || p.art === 'empty-box' ? h(PS.Anim, { name: 'empty-box', size: 80 }) : h(PS.Art, { name: p.art, size: 80 }),
       h('div', null, h('p', { className: 'ps-t-title-sm ps-c-tertiary' }, p.title), p.body ? h('p', { className: 'ps-t-body-md ps-c-placeholder' }, p.body) : null),
       p.children ? h('div', { className: 'ps-empty__acts' }, p.children) : null);

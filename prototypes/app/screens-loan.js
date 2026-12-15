@@ -183,7 +183,7 @@
         return h(PS.CouponOption, { key: c.id, value: c.value, label: c.label, rule: c.rule, expiresAt: c.expiresAt, best: ok && top === c,
           state: on ? 'selected' : 'default',
           onPick: function () { APP.set({ draft: { disc: draft.disc === c.id ? null : c.id } }); } });
-      }) : h(PS.EmptyState, { title: 'No coupons yet', body: 'When you get one, it shows up here.', style: { marginTop: '4.5rem' } }));
+      }) : h(PS.EmptyState, { title: 'No coupons yet', body: 'When you get one, it shows up here.', sheet: true }));
   } });
   /* Keep your coupon? — the coupon the change took off (PS.Decision). Keep sets the loan to what it needs; Don't use (or closing the
      sheet) leaves it off. The loan changes once, with one toast. */
@@ -267,7 +267,7 @@
     return h(PS.SearchSheet, { value: q, onChange: setQ, placeholder: 'Search bank name', onClose: APP.close },
       keys.length ? h(PS.BankList, { groups: keys.map(function (k) { return { title: k, items: groups[k].map(function (b) { return { id: b[0], name: b[1], logo: PS.asset('logos/pay-' + b[0] + '.png'), b: b }; }) }; }),
         q: q, onPick: function (it) { APP.set({ pickedBank: it.b, sheet: null }); } })
-        : h(PS.EmptyState, { title: 'No matching banks found', style: { marginTop: '4.5rem' } }));
+        : h(PS.EmptyState, { title: 'No matching banks found', sheet: true }));
   } });
 
   /* ---- coupon centre ---- */

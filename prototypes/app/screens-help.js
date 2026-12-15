@@ -67,7 +67,7 @@
       h(PS.Search, { value: q, onChange: setQ, placeholder: 'Search help articles' }),
       h(PS.Crossfade, { k: hits ? 'q' + (hits.length ? 1 : 0) : 'topics' }, hits
         ? (hits.length ? h(PS.LinkList, { tall: true, items: hits.map(function (a) { return { id: a.id, label: marked(a.q, k), onClick: function () { APP.go('faq', { id: a.id }); } }; }) })
-          : h(PS.EmptyState, { title: 'No matching articles', body: 'Try other words, or contact us and we’ll help.', style: { marginTop: '3rem' } }))
+          : h(PS.EmptyState, { title: 'No matching articles', body: 'Try other words, or contact us and we’ll help.', page: true }))
         : h(PS.LinkList, { tall: true, tone: 'link', title: 'Explore all topics', items: TOPICS.map(function (t) { return { id: t.id, label: t.title, onClick: function () { APP.go('faq-topic', { id: t.id }); } }; }) })));
   });
   /* a topic: its articles (DS 5453:4937) */

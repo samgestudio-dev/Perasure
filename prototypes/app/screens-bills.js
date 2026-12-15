@@ -224,7 +224,7 @@
   APP.screen('bill-detail', function BillDetail(p) {
     var S = APP.use(), o = APP.findOcc(p.params.occId), cs = R.useState(null), choose = cs[0], ot = R.useState(''), other = ot[0];
     var tone = PS.useBillTone(o && o.platform, o && (o.kind === 'perasure' ? 'brand' : o.dot));   /* the glow takes the logo's colour (owner, 2026-12-11) */
-    if (!o) return h(APP.Page, { title: '' }, h(PS.EmptyState, { title: 'This bill is gone', body: 'It was deleted. Go back to see your other bills.' }));
+    if (!o) return h(APP.Page, { title: '' }, h(PS.EmptyState, { page: true, title: 'This bill is gone', body: 'It was deleted. Go back to see your other bills.' }));
     var st = BD.status(o), card = o.kind === 'card', own = o.kind === 'perasure', paid = !!o.paid, rem = APP.reminders(o.seriesId);
     function remSet(k) { return function (on) { var r = Object.assign({}, S.reminders); r[o.seriesId] = Object.assign({}, rem); r[o.seriesId][k] = on; APP.set({ reminders: r }); }; }
     var all = APP.billOccs().filter(function (x) { return x.seriesId === o.seriesId; }), done = all.filter(function (x) { return x.paid; });

@@ -33,7 +33,7 @@
     var any = !k || CATS.some(function (x) { return x.groups.some(function (g) { return g.items.some(function (it) { return it.name.toLowerCase().indexOf(k) >= 0; }); }); });
     return h(PS.SearchSheet, { tone: 'white', value: p.v.q, onChange: function (q) { p.set({ q: q, c: p.v.c }); }, placeholder: 'Search payment method', onClose: p.close, bodyRef: body },
       any ? h(PS.MethodPicker, { cats: CATS, q: k, value: p.v.c, onCat: function (c) { p.set({ q: p.v.q, c: c }); }, scroller: body, onPick: p.close })
-        : h(PS.EmptyState, { title: 'No repayment method found', style: { marginTop: '4.5rem' } }));
+        : h(PS.EmptyState, { title: 'No repayment method found', sheet: true }));
   }
   /* Insights charts on the sample bills (BD.trend / BD.year, today Nov 12, 2026) */
   function trendBox(v, set, today, allPaid) {
@@ -353,7 +353,10 @@
         props: 'SearchSheet: placeholder · value · onChange · onClose · tone inset | white · bodyRef · children — BankList: groups [{ title, items: [{ id, name, logo }] }] · q (highlight) · onPick',
         states: [['Banks', function () { return h(InSheet, { kind: 'page', height: 620, render: function (close) { return h(Stateful, { first: '', render: function (q, setQ) {
             var g = bankGroups(q);
-            return h(PS.SearchSheet, { value: q, onChange: setQ, placeholder: 'Search bank name', onClose: close }, g.length ? h(PS.BankList, { groups: g, q: q, onPick: close }) : h(PS.EmptyState, { title: 'No matching banks found', style: { marginTop: '4.5rem' } })); } }); } }); }],
+            return h(PS.SearchSheet, { value: q, onChange: setQ, placeholder: 'Search bank name', onClose: close }, g.length ? h(PS.BankList, { groups: g, q: q, onPick: close }) : h(PS.EmptyState, { title: 'No matching banks found', sheet: true })); } }); } }); }],
+          ['Banks · no match', function () { return h(InSheet, { kind: 'page', height: 620, render: function (close) { return h(Stateful, { first: 'zzzz', render: function (q, setQ) {
+            var g = bankGroups(q);
+            return h(PS.SearchSheet, { value: q, onChange: setQ, placeholder: 'Search bank name', onClose: close }, g.length ? h(PS.BankList, { groups: g, q: q, onPick: close }) : h(PS.EmptyState, { title: 'No matching banks found', sheet: true })); } }); } }); }],
           ['White', function () { return h(InSheet, { kind: 'page', className: 'ps-sheet--white', height: 620, render: function (close) { return h(Stateful, { first: { q: '', c: 'qr' }, render: function (v, set) {
             return h(WhiteSheet, { v: v, set: set, close: close }); } }); } }); }]] },
       { name: 'PlacePicker', desc: 'The address sheet (DS 5975:10755 · 5975:10704 · 5975:11304): Region → Province → City, the line under the step; or search, with cities, provinces and regions in groups and the typed part in brand blue. The app gives it the Philippines\' real list (PSA PSGC); here a short sample.',

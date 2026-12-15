@@ -143,7 +143,7 @@
     return h(PS.SearchSheet, { tone: 'white', value: q, onChange: s[1], placeholder: 'Search payment method', onClose: APP.close, bodyRef: body },
       any ? h(PS.MethodPicker, { cats: CATS, q: k, value: c[0], onCat: c[1], scroller: body,
         onPick: function (it) { APP.close(); APP.run(function () { APP.go('pay', { total: p.params.total, method: it }); }); } })
-        : h(PS.EmptyState, { title: 'No repayment method found', style: { marginTop: '4.5rem' } }));
+        : h(PS.EmptyState, { title: 'No repayment method found', sheet: true }));
   } });
 
   /* The pay page: the amount, then the way to pay it (app, reference number, or QR code) */

@@ -73,7 +73,8 @@ often instant; actions wait 0.25–1 s and show the loader only when it's long e
   held and the tick has finished playing.
 - **Where loading, Order submit and empty states sit** (owner): the loader is in the very middle of the screen; Order submit's coin
   (72 px, the same size as the loader's) and text sit a little above the middle (`.ps-stage`); a page that only has an empty state
-  (`PS.EmptyState{page}`) is centred as a whole group (picture, text, buttons) a little above the middle (owner 2026-12-15); the fallback and the signed-out Payment page put their picture / text at Order submit's height.
+  (`PS.EmptyState{page}`) is centred as a whole group (picture, text, buttons) a little above the middle, under a heading and search too (Help); in a page sheet
+  (a search with no match, an empty picker) `PS.EmptyState{sheet}` sits a little above the sheet's middle (owner 2026-12-15); the fallback and the signed-out Payment page put their picture / text at Order submit's height.
 - **The Credit limit increase closes into the home card as in the Withdraw demo**: home's credit card is the demo's own card
   (`APP.WdHero`: the sheet draws it into the page), and the exit is the demo's
   `introExit` — both credit states (see CLAUDE.md → "Withdraw: the two credit states"): Tune → Loan "No loan" gives *credit unused*

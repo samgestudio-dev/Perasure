@@ -241,7 +241,7 @@
       var single = groups.length === 1;
       body = groups.length ? groups.map(function (g) {
         return h('div', { key: g[0], className: 'ps-places__group' }, single ? null : h('p', { className: 'ps-ff__label' }, g[0]), h('div', { className: 'ps-card ps-places__list' }, g[1]));
-      }) : h(PS.EmptyState, { title: 'No matching places', body: 'Check the spelling or try another name.', style: { marginTop: '4.5rem' } });
+      }) : h(PS.EmptyState, { title: 'No matching places', body: 'Check the spelling or try another name.', sheet: true });
     } else {
       var R0 = s.region, P0 = s.prov, rows;
       if (tab[0] === 'region') rows = X.regions.map(function (r) { return row(r.name, r.name, null, function () { pickRegion(r); }, true); });

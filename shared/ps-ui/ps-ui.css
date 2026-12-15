@@ -354,7 +354,7 @@ html.ps-edge .ps-layer { top: calc(-1 * var(--e)); height: calc(100% + var(--e))
 html.ps-edge .ps-sheet--page { top: calc(40px + 4.75rem + var(--e)); }
 .ps-sheet--page .ps-sheet__head { position: absolute; left: 0; right: 0; top: 0; z-index: 2; padding: var(--spacing-padding-2xl) var(--spacing-padding-lg) var(--spacing-gap-sm);
   background: linear-gradient(180deg, var(--ps-inset-80) 0%, var(--ps-inset-0) 100%); display: flex; align-items: center; gap: var(--spacing-gap-md); }
-.ps-sheet--page .ps-sheet__body { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding: 5rem var(--spacing-page-x-sm) 15rem; }
+.ps-sheet--page .ps-sheet__body { --ps-body-top: 5rem; position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding: var(--ps-body-top) var(--spacing-page-x-sm) 15rem; }
 html.ps-edge .ps-sheet--page .ps-sheet__body { padding-bottom: calc(15rem + var(--sb)); }
 .ps-sheet--page .ps-sheet__body::-webkit-scrollbar { width: 0; }
 .ps-sheet--page .ps-sheet__foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: var(--spacing-padding-2xl) var(--spacing-padding-sm) var(--spacing-padding-lg);
@@ -490,8 +490,13 @@ button.ps-ticket { display: block; width: 100%; text-align: left; }
 .ps-empty > div:not(.ps-empty__acts) { display: flex; flex-direction: column; gap: var(--spacing-gap-sm); }
 /* a page that only has an empty state (owner 2026-12-15): the whole group — picture, text and any buttons — is centred a little above
    the frame's middle, however tall it is: its top goes there and it moves up by half its own height (`translate`, so a page's rise
-   animation on `transform` still works) */
-.ps-empty--page { margin-top: calc(var(--ph, 740px) / 2 - var(--spacing-padding-sm) - var(--ps-col-top, calc(40px + 4.75rem)) - var(--e, 0px)); translate: 0 -50%; }
+   animation on `transform` still works). Under other content (Help's heading and search), --ps-above (set by PS.EmptyState) takes that height off */
+.ps-empty--page { margin-top: calc(var(--ph, 740px) / 2 - var(--spacing-padding-sm) - var(--ps-col-top, calc(40px + 4.75rem)) - var(--e, 0px) - var(--ps-above, 0px)); translate: 0 -50%; }
+/* all a page sheet's body shows (a search with no match, a picker with nothing in it; owner 2026-12-15: not stuck under the search) — the
+   same rule measured on the sheet: the group is centred a little above the sheet's middle. The sheet is the size container only while
+   such a state shows (`:has`), so nothing else in a sheet changes; it is the body's first content (the body's top padding is --ps-body-top) */
+.ps-sheet--page:has(.ps-empty--sheet) { container-type: size; }
+.ps-empty--sheet { margin-top: calc(50cqh - var(--spacing-padding-sm) - var(--ps-body-top, 5rem)); translate: 0 -50%; }
 /* its buttons (children): a full-width main button, a text button right under it (owner 2026-12-15: not 56 px apart) */
 .ps-empty__acts { display: flex; flex-direction: column; align-items: center; gap: 0; width: 100%; }
 .ps-empty__acts > .ps-btn--text { height: 2.5rem; color: var(--fg-subtle); }   /* two steps quieter than the main button's label (owner 2026-12-15) */
@@ -1274,13 +1279,13 @@ html.ps-edge .ps-face__top { padding-top: calc(40px + 1rem + var(--e)); }
    the status bar, radius 32, the over-shadow; its 88 px head on the sheet's own veil ---- */
 .ps-ssheet__head { position: absolute; left: 0; right: 0; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--spacing-gap-md); padding: var(--spacing-padding-3xl) var(--spacing-padding-lg) var(--spacing-gap-sm);
   background: linear-gradient(180deg, var(--ps-inset-80) 0%, var(--ps-inset-0) 100%); }   /* the coupon picker's top veil: what scrolls up fades under the search */
-.ps-ssheet__body { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: var(--spacing-gap-lg); padding: 5.5rem var(--spacing-padding-md) 3rem; }
+.ps-ssheet__body { --ps-body-top: 5.5rem; position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: var(--spacing-gap-lg); padding: var(--ps-body-top) var(--spacing-padding-md) 3rem; }
 .ps-sheet--page.ps-sheet--white { top: calc(40px + 0.5rem); background: var(--bg-default); border-radius: var(--radius-xxl) var(--radius-xxl) 0 0; box-shadow: var(--elevation-2); }
 html.ps-edge .ps-sheet--page.ps-sheet--white { top: calc(40px + 0.5rem + var(--e)); }
 .ps-ssheet__head--white { height: 5.5rem; padding-bottom: var(--spacing-padding-lg); border-radius: var(--radius-xxl) var(--radius-xxl) 0 0;
   background: linear-gradient(180deg, color-mix(in srgb, var(--bg-default) 80%, transparent) 0%, color-mix(in srgb, var(--bg-default) 0%, transparent) 100%); }   /* the same veil in this sheet's white */
 .ps-ssheet__head--white .ps-search { flex: 1 1 auto; }
-.ps-ssheet__body--white { display: block; padding: 5.5rem 0 3rem; }
+.ps-ssheet__body--white { display: block; padding: var(--ps-body-top) 0 3rem; }
 .ps-ssheet__body--white::-webkit-scrollbar { width: 0; }
 html.ps-edge .ps-ssheet__body--white { padding-bottom: calc(3rem + var(--sb)); }
 .ps-banks { gap: var(--spacing-gap-lg); padding: var(--spacing-padding-lg); }   /* rows 52 apart (Figma 52:8428) */

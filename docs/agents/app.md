@@ -31,7 +31,8 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   bottom bar, no tab bar), never just the content area; Order submit likewise. A failed load shows the fallback page under the header. What
   was waited for then rises in piece by piece (`PS.Rise`).
 - **Where things sit** (owner): the loader (a 72 px coin + dots) is in the very middle of the screen; Order submit's coin (72 px, the same) and text sit a little above the middle (`.ps-stage`);
-  full-page empty states (`PS.EmptyState{page}`) centre their whole group (picture, text, buttons) a little above the middle (owner 2026-12-15); the fallback puts its picture at Order submit's height.
+  full-page empty states (`PS.EmptyState{page}`) centre their whole group (picture, text, buttons) a little above the middle, at the same height under a heading and search too (Help);
+  in a page sheet (a search with no match, an empty picker) `PS.EmptyState{sheet}` centres it a little above the sheet's middle (owner 2026-12-15); the fallback puts its picture at Order submit's height.
 - **Toasts sit at the top** (owner): under the header bar, like an iPhone notification (`PS.Toasts`). Every tap shows a new one at once (never
   queued or merged); the new one covers the old, which moves down a little, shrinks and fades (a stack of 3, not a list); a swipe left closes one.
 - **Secondary pages** (owner): every page except the Home / Payment / Account tabs has a solid header in the page colour (`PS.Screen{secondary}`)
