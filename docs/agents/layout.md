@@ -44,7 +44,6 @@ tools/tests/               node --test tools/tests/*.test.mjs — data-model tes
 vendor/<lib>@<version>/    pinned libraries: lottie-web, gsap (+ plugins; esm/ = ES modules), react, react-dom, mui-material,
                            motion (motion-react.js = React API, motion.js = vanilla; both set window.Motion), matter-js,
                            react-wheel-picker (the package's dist/index.js unchanged in a small wrapper → window.WheelPicker; + style.css)
-                           react-bits-specular-button (React Bits' SpecularButton, JSX → createElement → window.ReactBits; + CSS)
 README.md                  human-facing summary + demo / animation tables
 .claude/skills/            PeraSure skills: perasure-components (components first), perasure-tone-of-voice (all copy), perasure-card-morph (morph motion: short SKILL.md,
                            references/ read per branch, engine.js, example.html) — see "PeraSure skills" in AGENTS.md

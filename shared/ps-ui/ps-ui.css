@@ -1771,7 +1771,7 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
 /* the card's glow breathes, clearly (owner: bigger, more visible): in 2.2 s (from 35 % to full, a quarter bigger from its foot), out 2.6 s, no hold */
 .ps-ppitch__glow { transform-origin: 50% 100%; animation: ps-ppitch-breathe 4.8s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
 @keyframes ps-ppitch-breathe { 0%, 100% { opacity: 0.35; transform: scale(0.9); } 46% { opacity: 1; transform: scale(1.15); } }
-@media (prefers-reduced-motion: reduce) { .ps-ppitch__glow, .ps-ppitch__star, .ps-ppitch__stars, .ps-ppitch__cta::after { animation: none; } .ps-ppitch__cta::after { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ps-ppitch__glow, .ps-ppitch__star, .ps-ppitch__stars { animation: none; } }
 .ps-ppitch__perks { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--spacing-gap-sm);
   padding: var(--spacing-padding-sm) var(--spacing-padding-xs); border-radius: var(--radius-lg); background: var(--bg-glass-on-dark); }
 .ps-ppitch__perk { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--fg-on-emphasis); }
@@ -1779,14 +1779,14 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
 .ps-ppitch__rule { flex: none; align-self: stretch; width: var(--stroke-width-default); margin: var(--spacing-padding-xs) 0; background: var(--border-on-brand); }
 .ps-ppitch__note { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--spacing-gap-xs); color: var(--fg-on-emphasis); }
 .ps-ppitch__spark { width: 0.625rem; height: 0.625rem; fill: var(--bg-success-emphasis); }
-/* the card comes in (owner 2026-12-14: more life on the card), alongside the paper landing on the right: the title, its line, the perks, the
-   button and the time note under it rise into place one after another (0.5 s each, 0.07–0.6 s in); the rule between the perks grows from its middle */
+/* the card comes in (owner 2026-12-14: more life on the card), alongside the paper landing on the right: the title, its line, the perks
+   and the time note under it rise into place one after another (0.5 s each, 0.07–0.6 s in; the button
+   itself stays still, owner 2026-12-15); the rule between the perks grows from its middle */
 @keyframes ps-ppitch-rise { from { opacity: 0; transform: translateY(0.5rem); } to { opacity: 1; transform: none; } }
-.ps-ppitch__intro > *, .ps-ppitch__perks, .ps-ppitch__note, .ps-ppitch__hero > .ps-ppitch__cta { animation: ps-ppitch-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ps-ppitch__intro > *, .ps-ppitch__perks, .ps-ppitch__note { animation: ps-ppitch-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .ps-ppitch__intro > :nth-child(1) { animation-delay: 0.07s; }
 .ps-ppitch__intro > :nth-child(2) { animation-delay: 0.14s; }
 .ps-ppitch__perks { animation-delay: 0.3s; }
-.ps-ppitch__hero > .ps-ppitch__cta { animation-delay: 0.45s; }
 .ps-ppitch__note { animation-delay: 0.6s; }
 .ps-ppitch__rule { transform-origin: 50% 50%; animation: ps-ppitch-grow 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both; }
 @keyframes ps-ppitch-grow { from { transform: scaleY(0); } }
@@ -1803,25 +1803,14 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
 .ps-ppitch__mote--green { background: var(--bg-success-emphasis); }
 @keyframes ps-ppitch-mote { 0% { transform: translate(0, 0) scale(0.6); opacity: 0; } 20% { opacity: 0.55; }
   70% { opacity: 0.35; } 100% { transform: translate(var(--ps-mote-x, 0), -9rem) scale(1); opacity: 0; } }
-/* SpecularEdge: the card, and React Bits' SpecularButton laid over it as a see-through, unclickable frame (their styles otherwise) */
-.ps-spec { position: relative; }
-.ps-spec > .specular-button.ps-spec__light { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; box-shadow: none; pointer-events: none; }
 /* and the sparkles by the time note twinkle, out of step */
 .ps-ppitch__spark { transform-origin: 50% 50%; animation: ps-ppitch-twinkle 2.6s cubic-bezier(0.37, 0, 0.63, 1) infinite both; }
 .ps-ppitch__spark:last-child { animation-delay: 1.3s; }
-@media (prefers-reduced-motion: reduce) { .ps-ppitch__intro > *, .ps-ppitch__perks, .ps-ppitch__note, .ps-ppitch__hero > .ps-ppitch__cta, .ps-ppitch__rule,
+@media (prefers-reduced-motion: reduce) { .ps-ppitch__intro > *, .ps-ppitch__perks, .ps-ppitch__note, .ps-ppitch__rule,
   .ps-ppitch__perk .ps-t-title-sm, .ps-ppitch__spark { animation: none; } .ps-ppitch__motes { display: none; } }
-/* the hero button (owner: the halo and sweep looked cheap; after Magic UI's Border Beam / React Bits' Star Border; no green glow under it,
-   owner): a light top edge, and one beam of light that runs round its edge every 3.2 s */
-@property --ps-ppitch-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-.ps-ppitch__cta { position: relative; overflow: hidden;
-  background-image: linear-gradient(180deg, var(--palette-alpha-white-20), var(--palette-alpha-white-0) 55%);
+/* the hero button (owner: the halo and sweep looked cheap; no green glow under it; no motion on it, 2026-12-15): a light top edge */
+.ps-ppitch__cta { background-image: linear-gradient(180deg, var(--palette-alpha-white-20), var(--palette-alpha-white-0) 55%);
   box-shadow: inset 0 0.0625rem 0 var(--palette-alpha-white-60); }
-.ps-ppitch__cta::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 0.125rem; pointer-events: none;
-  background: conic-gradient(from var(--ps-ppitch-a), var(--palette-alpha-white-0) 0deg 250deg, var(--palette-alpha-white-60) 320deg, var(--palette-alpha-white-80) 352deg, var(--palette-alpha-white-0) 360deg);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
-  animation: ps-ppitch-beam 3.2s linear infinite; display: none; }   /* the beam is off for now (owner, 2026-12-15) */
-@keyframes ps-ppitch-beam { to { --ps-ppitch-a: 360deg; } }
 .ps-ppitch__compare { display: flex; align-items: stretch; }
 .ps-ppitch__col { display: flex; flex-direction: column; gap: var(--spacing-gap-md); border-radius: var(--radius-xl); }
 .ps-ppitch__col--plus { position: relative; z-index: 1; flex: 1.25 1 0; min-width: 0; padding: var(--spacing-padding-lg) var(--spacing-padding-md);

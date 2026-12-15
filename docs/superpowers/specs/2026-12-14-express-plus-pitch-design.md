@@ -77,10 +77,7 @@ The hero picture moves; the design was reported to the owner and approved with a
 - **"Usually checked in 2–12 hours" sits under the button** (owner), and it comes in last.
 - **Specks rise from the card's foot and fade** (owner: not too strong): ten 2–4 px dots, white or green, up about 9 rem over
   5–7 s with a little drift, at most 55 % visible, behind the text and the button. Reduced motion: none.
-- **A light runs round the card's edge** (owner: "the same as React Bits' SpecularButton", no pointer, clockwise; after two hand-made
-  versions looked different, the owner allowed the library): `PS.SpecularEdge` wraps the card and lays React Bits' own SpecularButton
-  (`vendor/react-bits-specular-button@2026.12.15`, their code, only made to load without a build step) over it, the card's size and
-  radius, see-through and unclickable, on their autoAnimate with speed −0.5 (clockwise, about 12.5 s a turn). Every look setting is
-  theirs. Off screen it stops; reduced motion: it rests top-left (their behaviour).
-- **The button's edge beam is off for now** (owner, 2026-12-15); its light top edge stays.
+- **No light round the card's edge, no motion on the button** (owner, 2026-12-15): a light running round the card's edge (React Bits'
+  SpecularButton, hand-made and then the library itself) and a beam round the button's edge were tried the same day and taken out.
+  The button keeps its light top edge and doesn't rise in with the card.
 - The jelly view tabs tried on Bills the same day were rolled back (owner); Bills keeps `PS.ViewTabs`.
