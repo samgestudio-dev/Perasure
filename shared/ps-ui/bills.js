@@ -201,7 +201,8 @@
      with SpecularButton's own shader — a crisp lit band that widens at the light and fades along the edge, a fainter one opposite (0.45),
      a glow on both sides of the edge and a soft pool of light inside, a grey hairline all round — on a WebGL2 canvas 24 px bigger than the
      card on every side, so the glow spills out past the edge as theirs does. Written here (the shader maths ported; no React Bits code
-     loaded); the light's place on the edge is a Motion value that turns clockwise, at one speed along the edge's length.
+     loaded); the light's place on the edge is a Motion value that turns clockwise, at one speed along the edge's length. One change to their maths: the soft
+     pool of light inside is as big as on their button (a 24 px half-height), not scaled to the card, which greyed the whole card (owner).
      lap (s per turn, default 12) · className. Reads the card's size and corner radius. Off screen it stops; reduced motion: it rests at the
      top-left corner; no WebGL2: no light. */
   var SPEC_PAD = 24;
@@ -224,7 +225,7 @@
     '  float band = smoothstep(-width - 0.6, -width + 0.6, d) * (1.0 - smoothstep(-0.6, 0.6, d));',
     '  float hair = smoothstep(-uPx - 0.6, -uPx + 0.6, d) * (1.0 - smoothstep(-0.6, 0.6, d));',
     '  float inside = 1.0 - smoothstep(-0.6, 0.6, d);',
-    '  vec2 pool = (p - uEntry) / (uHalf.y * vec2(1.6, 1.1));',
+    '  vec2 pool = (p - uEntry) / (min(uHalf.y, 24.0 * uPx) * vec2(1.6, 1.1));',   /* the pool inside sized as on their button, not by the card's height (it greyed the whole card) */
     '  float glow = streak * 0.2 * exp(-abs(d + width * 0.5) / (5.0 * uPx)) + inside * 0.08 * exp(-dot(pool, pool));',
     '  float light = clamp((band * streak + glow * uGlow) * uIntensity, 0.0, 1.0);',
     '  vec4 base = vec4(uBaseColor, 1.0) * hair * 0.6;',
@@ -232,7 +233,7 @@
   var SPEC_U = ['uCenter', 'uHalf', 'uRadius', 'uPx', 'uSpot', 'uEntry', 'uLineColor', 'uBaseColor', 'uIntensity', 'uWindow', 'uThickness', 'uGlow'];
   /* their look, turned up (owner: more visible; theirs: shineSize 10°, shineFade 34°, thickness 1.2 px, glow 1, intensity 1): a longer,
      wider, brighter light with more glow, so it reads on a big card against a light page as theirs does on a small button on black */
-  var SPEC_LOOK = { shine: 14, fade: 40, thick: 2, glow: 1.3, intensity: 1.8 };
+  var SPEC_LOOK = { shine: 14, fade: 40, thick: 2, glow: 0.9, intensity: 1.8 };
   function specWrap(v) { return v - Math.floor(v); }
   function specLoop(x, y, hx, hy, r) {
     var ix = hx - r, iy = hy - r, arc = (Math.PI / 2) * r, q = ix + iy + arc, ax = Math.abs(x), ay = Math.abs(y), qx = ax - ix, qy = ay - iy, s;

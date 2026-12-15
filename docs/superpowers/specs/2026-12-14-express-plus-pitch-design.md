@@ -80,6 +80,7 @@ The hero picture moves; the design was reported to the owner and approved with a
 - **A light runs round the card's edge** (owner: "the same as React Bits' SpecularButton", no pointer, clockwise): `PS.SpecularEdge`
   wraps the card and draws with SpecularButton's own shader, ported (WebGL2 canvas 24 px past the card, so the glow spills out), its
   place on the edge a Motion value turning clockwise, 12 s a turn. Turned up to read on a big card on a light page: shine 14°, fade
-  40°, line 2 px, glow 1.3, brightness 1.8 (theirs 10°, 34°, 1.2 px, 1, 1). Off screen it stops; reduced motion: it rests top-left.
+  40°, line 2 px, glow 0.9, brightness 1.8 (theirs 10°, 34°, 1.2 px, 1, 1); the soft pool inside kept the size it has on their
+  button (24 px half-height) instead of growing with the card, which greyed the whole card (owner). Off screen it stops; reduced motion: it rests top-left.
 - **The button's edge beam is off for now** (owner, 2026-12-15); its light top edge stays.
 - The jelly view tabs tried on Bills the same day were rolled back (owner); Bills keeps `PS.ViewTabs`.
