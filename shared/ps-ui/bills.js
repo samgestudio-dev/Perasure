@@ -244,7 +244,7 @@
     var apply = p.step === 'apply', go = apply ? p.onUpgrade : p.onUpload, cta = apply ? 'Upgrade to Plus' : 'Upload a bill';
     /* With Plus vs Express (owner 2026-12-15: more refined, then fewer lines and more ornament): one grid, so each Plus line sits level
        with its Express line; one rule under each side's name and line; Plus is a white card lifted out of a grey tray that Express sits
-       on, with a green wash in its top corner, a green edge fading down, two sparkles by its badge and its icons on green rounds */
+       on, with a green wash in its top corner, a green edge fading down, two still sparkles by its badge and its icons on green rounds */
     function compare() {
       var cells = [h('span', { key: 'bp', className: 'ps-ppitch__cbg ps-ppitch__cbg--plus', 'aria-hidden': true }),
         h('span', { key: 'be', className: 'ps-ppitch__cbg ps-ppitch__cbg--express', 'aria-hidden': true }),

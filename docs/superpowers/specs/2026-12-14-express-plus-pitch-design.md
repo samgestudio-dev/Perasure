@@ -87,7 +87,7 @@ The hero picture moves; the design was reported to the owner and approved with a
 - **With Plus vs Express, refined** (owner, 2026-12-15: more polished, then fewer lines and more ornament): one grid, so each Plus
   line sits level with its Express line; the only rule is under each side's name and short line ("Once your bill's checked" /
   "What you have now"), green and fading on Plus. Plus is a white card lifted out of a grey tray Express sits on, with a green wash
-  in its top corner, a green edge that fades down and two sparkles by its badge; its icons sit on green rounds with a light top
+  in its top corner, a green edge that fades down and two still sparkles by its badge (no motion, owner); its icons sit on green rounds with a light top
   edge (as the hero button), Express's on white rounds.
 - **The comparison's four icons are one set** (owner, 2026-12-15): a curve rising to the upper right for the limit (`trend-up`), a
   seal with a tick for approval (`badge-check`), a receipt for the bill (`bill`) and the design system's calendar (`calendar`) redrawn at the same weight (`calendar-line`, owner), all drawn on a

@@ -1821,9 +1821,9 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
 .ps-ppitch__c--express.ps-ppitch__chead { color: var(--fg-muted); }
 .ps-ppitch__ctitle { display: flex; align-items: center; gap: var(--spacing-gap-xs); min-height: 1.75rem; }
 .ps-ppitch__csub { color: var(--fg-subtle); }
-/* two sparkles by the badge, twinkling out of step (as by the hero's time note) */
+/* two still sparkles by the badge */
 .ps-ppitch__csparks { position: relative; align-self: stretch; width: 1.25rem; }
-.ps-ppitch__csparks .ps-ppitch__spark { position: absolute; left: 0; top: 0; }
+.ps-ppitch__csparks .ps-ppitch__spark { position: absolute; left: 0; top: 0; animation: none; }   /* still (owner 2026-12-15) */
 .ps-ppitch__csparks .ps-ppitch__spark:last-child { left: auto; right: 0; top: auto; bottom: 0; width: 0.5rem; height: 0.5rem; }
 .ps-ppitch__cell { display: flex; align-items: center; gap: var(--spacing-gap-md); padding: var(--spacing-padding-sm) 0; }
 .ps-ppitch__cell.is-last { padding-bottom: calc(var(--spacing-padding-md) * 2); }
