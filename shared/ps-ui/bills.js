@@ -197,6 +197,65 @@
      [left %, size px, seconds to rise, delay s, sideways drift px, green] — each loops on its own beat */
   var MOTES = [[8, 3, 6.2, 0.6, 6], [17, 2, 5.4, 2.8, -4, 1], [27, 3, 7.0, 1.4, 5], [36, 2, 5.8, 4.1, -6], [46, 4, 6.6, 0.9, 4, 1],
     [55, 2, 5.2, 3.3, -5], [64, 3, 6.8, 2.0, 6], [73, 2, 5.6, 4.8, -4, 1], [82, 3, 6.4, 1.1, 5], [91, 2, 5.9, 3.7, -6]];
+  /* SpecularEdge: a light that runs clockwise round the edge of the card it sits in (owner, 2026-12-14: the Plus card's edge), after React
+     Bits' SpecularButton — its look kept (a crisp lit line that fades along the edge, a fainter one opposite, a soft glow round the lit part,
+     a thin hairline all round), written with React and the vendored Motion, no pointer: it only circles. The light moves along the edge's
+     length, so it keeps one speed on the long sides and round the corners. Put it last inside a positioned card; it reads the card's size and
+     corner radius. lap (s per turn, default 8). Off screen it stops; reduced motion: it rests at the top-left corner. */
+  var EDGE_FADE = [0.012, 0.03, 0.05, 0.075, 0.1];   /* the lit part, as fractions of the edge on each side of the light: stacked, they fade out */
+  var EDGE_ITEMS = EDGE_FADE.map(function (f) { return { f: f, c: 0, cls: 'ps-spec__key' }; })
+    .concat(EDGE_FADE.map(function (f) { return { f: f, c: 0.5, cls: 'ps-spec__back' }; }))
+    .concat([{ f: 0.06, c: 0, cls: 'ps-spec__glow' }, { f: 0.06, c: 0.5, cls: 'ps-spec__glow ps-spec__glow--back' }]);
+  PS.SpecularEdge = function SpecularEdge(p) {
+    var svg = R.useRef(null), base = R.useRef(null), rects = R.useRef([]), fid = 'ps-spec-' + R.useId().replace(/[^a-zA-Z0-9]/g, '');
+    var lap = p.lap || 8;
+    R.useEffect(function () {
+      var M = window.Motion, el = svg.current, card = el && el.parentNode, spot = M.motionValue(0), per = 0, anim = null, seen = true;
+      if (!card) return;
+      function size() {   /* the card's box, the line drawn 1 px inside it */
+        var w = card.offsetWidth, ht = card.offsetHeight, r = parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0;
+        var rw = Math.max(w - 2, 0), rh = Math.max(ht - 2, 0), rr = Math.max(Math.min(r - 1, rw / 2, rh / 2), 0);
+        per = 2 * (rw - 2 * rr) + 2 * (rh - 2 * rr) + 2 * Math.PI * rr;
+        [base.current].concat(rects.current).forEach(function (x) {
+          if (!x) return;
+          x.setAttribute('x', 1); x.setAttribute('y', 1); x.setAttribute('width', rw); x.setAttribute('height', rh); x.setAttribute('rx', rr); x.setAttribute('ry', rr);
+        });
+        draw();
+      }
+      function draw() {   /* a rect's line starts at the top-left, after the corner, and runs clockwise: each piece is one dash, centred on the light */
+        var s = spot.get();
+        EDGE_ITEMS.forEach(function (it, i) {
+          var x = rects.current[i], len = 2 * it.f * per;
+          if (!x || !per) return;
+          x.setAttribute('stroke-dasharray', len + ' ' + (per - len));
+          x.setAttribute('stroke-dashoffset', len / 2 - ((s + it.c) % 1) * per);
+        });
+      }
+      var off = spot.on('change', draw);
+      size();
+      var ro = window.ResizeObserver ? new ResizeObserver(size) : null;
+      if (ro) ro.observe(card);
+      var io = null;
+      if (!PS.reduce) {
+        anim = M.animate(spot, [0, 1], { duration: lap, ease: 'linear', repeat: Infinity });
+        io = window.IntersectionObserver ? new IntersectionObserver(function (es) {
+          var now = es.some(function (e) { return e.isIntersecting; });
+          if (now !== seen) { seen = now; if (now) anim.play(); else anim.pause(); }
+        }) : null;
+        if (io) io.observe(card);
+      }
+      return function () { off(); if (anim) anim.stop(); if (ro) ro.disconnect(); if (io) io.disconnect(); spot.destroy(); };
+    }, [lap]);
+    return h('svg', { ref: svg, className: 'ps-spec', 'aria-hidden': true },
+      h('defs', null, h('filter', { id: fid, x: '-10%', y: '-10%', width: '120%', height: '120%' }, h('feGaussianBlur', { stdDeviation: 3 }))),
+      h('rect', { ref: base, className: 'ps-spec__base' }),
+      h('g', { filter: 'url(#' + fid + ')' }, EDGE_ITEMS.map(function (it, i) {
+        return it.cls.indexOf('glow') < 0 ? null : h('rect', { key: i, ref: function (x) { rects.current[i] = x; }, className: it.cls });
+      })),
+      EDGE_ITEMS.map(function (it, i) {
+        return it.cls.indexOf('glow') >= 0 ? null : h('rect', { key: i, ref: function (x) { rects.current[i] = x; }, className: it.cls });
+      }));
+  };
   function sparkle() { return h('svg', { className: 'ps-ppitch__spark', viewBox: '0 0 12 12', 'aria-hidden': true }, h('path', { d: 'M6 0Q6 6 12 6Q6 6 6 12Q6 6 0 6Q6 6 6 0Z' })); }
   /* step 'apply' (an Express user who hasn't finished the application, owner 2026-12-14): the way in is Upgrade to Plus, which
      carries on with the application and asks for the bill at its end; no Add one by hand. Default 'upload' (application done).
@@ -230,7 +289,8 @@
           h('span', { className: 'ps-ppitch__rule', 'aria-hidden': true }),
           h('div', { className: 'ps-ppitch__perk' }, h('span', { className: 'ps-t-title-sm' }, 'Better chance'), h('span', { className: 'ps-t-caption-xs ps-ppitch__sub' }, 'Of approval'))),
         h(PS.Button, { block: true, className: 'ps-ppitch__cta', onClick: go }, cta),   /* a beam of light runs round its edge */
-        h('p', { className: 'ps-ppitch__note ps-t-label-sm' }, sparkle(), 'Usually checked in 2⁠–⁠12 hours', sparkle())),   /* under the button (owner) */
+        h('p', { className: 'ps-ppitch__note ps-t-label-sm' }, sparkle(), 'Usually checked in 2⁠–⁠12 hours', sparkle()),   /* under the button (owner) */
+        h(PS.SpecularEdge, { lap: 8 })),   /* a light runs round the card's edge */
       h('div', { className: 'ps-ppitch__compare' }, col(true), col(false)),
       h('div', { className: 'ps-ppitch__about' },
         h(PS.SectionLabel, null, 'ABOUT PLUS'),

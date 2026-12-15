@@ -1803,6 +1803,15 @@ html.ps-edge .ps-bsheet--nav { --ps-bsheet-lift: calc(3.5rem + var(--spacing-pad
 .ps-ppitch__mote--green { background: var(--bg-success-emphasis); }
 @keyframes ps-ppitch-mote { 0% { transform: translate(0, 0) scale(0.6); opacity: 0; } 20% { opacity: 0.55; }
   70% { opacity: 0.35; } 100% { transform: translate(var(--ps-mote-x, 0), -9rem) scale(1); opacity: 0; } }
+/* SpecularEdge (the Plus card's edge, after React Bits' SpecularButton): a white line that fades along the edge (stacked dashes, each a
+   third visible), a fainter one opposite (0.45 of it), a blurred glow round both, a hairline all round. Drawn 1 px inside the card */
+.ps-spec { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.ps-spec rect { fill: none; }
+.ps-spec__base { stroke: var(--palette-alpha-white-10); stroke-width: var(--stroke-width-default); }
+.ps-spec__key, .ps-spec__back { stroke: var(--palette-base-white); stroke-width: calc(var(--stroke-width-default) * 1.25); stroke-linecap: round; opacity: 0.32; }
+.ps-spec__back { opacity: 0.14; }
+.ps-spec__glow { stroke: var(--palette-base-white); stroke-width: 0.375rem; opacity: 0.3; }
+.ps-spec__glow--back { opacity: 0.12; }
 /* and the sparkles by the time note twinkle, out of step */
 .ps-ppitch__spark { transform-origin: 50% 50%; animation: ps-ppitch-twinkle 2.6s cubic-bezier(0.37, 0, 0.63, 1) infinite both; }
 .ps-ppitch__spark:last-child { animation-delay: 1.3s; }

@@ -77,4 +77,7 @@ The hero picture moves; the design was reported to the owner and approved with a
 - **"Usually checked in 2–12 hours" sits under the button** (owner), and it comes in last.
 - **Specks rise from the card's foot and fade** (owner: not too strong): ten 2–4 px dots, white or green, up about 9 rem over
   5–7 s with a little drift, at most 55 % visible, behind the text and the button. Reduced motion: none.
+- **A light runs round the card's edge** (owner, after React Bits' SpecularButton, no pointer): `PS.SpecularEdge`, written with
+  React and Motion — a crisp white line that fades along the edge, a fainter one opposite, a soft glow round them and a hairline all
+  round; clockwise, 8 s a turn, one speed on the sides and round the corners. Off screen it stops; reduced motion: it rests.
 - The jelly view tabs tried on Bills the same day were rolled back (owner); Bills keeps `PS.ViewTabs`.
