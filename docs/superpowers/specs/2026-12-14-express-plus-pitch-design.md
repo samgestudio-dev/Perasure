@@ -90,7 +90,7 @@ The hero picture moves; the design was reported to the owner and approved with a
   in its top corner, a green edge that fades down and two sparkles by its badge; its icons sit on green rounds with a light top
   edge (as the hero button), Express's on white rounds.
 - **The comparison's four icons are one set** (owner, 2026-12-15): a curve rising to the upper right for the limit (`trend-up`), a
-  seal with a tick for approval (`badge-check`), a receipt for the bill (`bill`) and a calendar (`calendar-days`), all drawn on a
+  seal with a tick for approval (`badge-check`), a receipt for the bill (`bill`) and the design system's calendar (`calendar`) redrawn at the same weight (`calendar-line`, owner), all drawn on a
   24 grid with 2 px round strokes, so they read the same size and weight (16 px in a 28 px round); new files in `shared/ps-ui/assets/icons/`.
 - **Spacing in the comparison** (owner, 2026-12-15): the Plus card stays bigger than the grey tray (12 px more at top and bottom);
   both sides' content is centred top to bottom and level row by row: 12 px inside the tray, so 24 px inside the Plus card at top and
