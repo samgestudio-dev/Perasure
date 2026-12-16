@@ -53,10 +53,10 @@ window.DM_PAGES = (function () {
       { id: 'order', name: '借款申请状态', en: 'Loan application', q: 'user=approved&loan=reviewing', page: 'order', states: [
         { name: '审核中', en: 'In review', q: 'user=approved&loan=reviewing' }, { name: '放款失败', en: 'Transfer failed', q: 'user=approved&loan=failed' }] },
       { id: 'coupons', name: '优惠券中心', en: 'Coupon centre', q: A, page: 'coupons', states: [{ name: '3 张', en: 'Three', q: A + '&coupons=all' }, { name: '1 张', en: 'One', q: A + '&coupons=1' }, { name: '没有', en: 'None', q: A + '&coupons=0' }] },
-      { id: 'picker', name: '选择优惠券', en: 'Choose coupons', kind: 'sheet', q: A + '&loan=none', tab: 'home', js: 'APP.borrow()', note: '在借款页点优惠券的 See all 打开', noteEn: 'Opened from “See all” in the loan page’s coupons' },
+      { id: 'picker', name: '选择优惠券', en: 'Choose coupons', kind: 'sheet', q: A + '&loan=none', page: 'loan', js: "APP.set({ draft: null }); APP.open('picker')", note: '在借款页点优惠券的 See all 打开', noteEn: 'Opened from “See all” in the loan page’s coupons' },
       { id: 'keep', name: '保留优惠券？', en: 'Keep your coupon?', kind: 'sheet', q: A, page: 'loan', js: "APP.loanCheck({ amount: 3000, term: 6, disc: 'd20' })",
         note: '借款页把金额改成 ₱3,000 后打开（券不再满足条件）', noteEn: 'Opens after the loan page’s amount changes to ₱3,000 (the coupon no longer fits)' },
-      { id: 'plan', name: '还款计划', en: 'Repayment plan', kind: 'sheet', q: A, page: 'loan', js: "(function t() { if (APP.S.L) APP.open('plan'); else setTimeout(t, 50); })()", note: '借款页的数据就绪后打开（要用到这笔借款的金额和期数）', noteEn: 'Opens once the loan page has its loan (it needs the amount and the terms)' },
+      { id: 'plan', name: '还款计划', en: 'Repayment plan', kind: 'sheet', q: A, page: 'loan', js: sheet('plan'), note: '借款页点 View payment schedule 打开（没有正在下的单时用借款页显示的那笔）', noteEn: 'Opens from View payment schedule on the loan page (with no order under way, the loan the page shows)' },
       { id: 'banks', name: '选择银行', en: 'Choose your bank', kind: 'sheet', q: A, page: 'method', js: sheet('banks') },
       { id: 'rebind', name: '换绑卡成功', en: 'New card linked', q: A, page: 'method', js: "APP.set({ rebinding: { then: function () { APP.back(); } } })",
         note: '收款方式选 Online bank → Continue 后播放：三行文字（各约 2 秒）→ 对勾，然后回到借款页', noteEn: 'Plays after Online bank → Continue: three lines (about 2 s each) → the tick, then back to the loan page' },
@@ -148,8 +148,11 @@ window.DM_PAGES = (function () {
       { id: 'documents', name: '文件', en: 'Documents', q: A, page: 'documents' },
       { id: 'plus-upload', name: 'Plus：上传账单', en: 'Plus: add your bills', q: A, page: 'plus-upload', states: [
         { name: '首次上传', en: 'First time', q: A + '&mode=express' },
-        { name: '被退回后重传', en: 'After bills were sent back', q: A + '&mode=express&plus=rejected' }] },
-      { id: 'plus-skip', name: '跳过 Plus？', en: 'Skip Plus for now?', kind: 'sheet', q: 'user=new&mode=express', page: 'plus-upload', js: sheet('plus-skip'),
+        { name: '被退回后重传', en: 'After bills were sent back', q: A + '&mode=express&plus=rejected' },
+        /* the application's last step (Plus path / Bills only): Skip at the top; the Not approved home's Add a bill: titled Add a bill, no upgrade */
+        { name: '申请的最后一步（有 Skip）', en: 'From the application', q: 'user=new&mode=express', js: "APP.swap('plus-upload', { from: 'apply' })" },
+        { name: '申请未通过后加账单', en: 'From Not approved', q: 'user=declined', js: "APP.swap('plus-upload', { from: 'declined' })" }] },
+      { id: 'plus-skip', name: '跳过 Plus？', en: 'Skip Plus for now?', kind: 'sheet', q: 'user=new&mode=express', page: 'plus-upload', js: "APP.swap('plus-upload', { from: 'apply' }); APP.open('plus-skip')",
         note: '申请最后一步（Plus 上传账单）点 Skip 时打开', noteEn: 'Opens from Skip on the application’s last step (the Plus bills page)' }] },
     { id: 'other', name: '其他', en: 'Other', pages: [
       { id: 'missing', name: '未上线页面', en: 'Not built yet', q: A, page: 'missing' }] }];
