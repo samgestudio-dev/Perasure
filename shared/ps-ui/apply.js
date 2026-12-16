@@ -180,36 +180,32 @@
           onPick: function (o) { ms[1](false); p.onAdd(o); } })),
       p.note ? h(PS.FileNote, null, p.note) : null);
   };
-  /* KindUpload: one group of documents added by kind (the Plus bills page, owner 2026-12-16) — so the page opens on one row per group, not an
-     empty box per kind. A card for each kind that has files (PS.DocCard: its files, a chevron to fold them, Add files), then a dashed "+ Add …"
-     row: it asks what kind first (a popover of the kinds not added yet; with one left it skips the question and says that kind), then Take a
-     photo / Choose from photos / Choose from files. A kind whose last file is removed goes back into the question; with every kind added the row goes.
-     label (over the group) · kinds [{ id, title, add ('Add a payslip') }] · files { kindId: [{ name, size, pic }] } · addLabel (nothing added yet) ·
-     moreLabel (some added, more than one kind left) · hint (a grey line under the row while nothing is added) · ask (the question's name, 'What kind of bill') · max (3 a kind) · onAdd(kindId, option) ·
+  /* KindUpload: one group of documents added by kind (the Plus bills page, owner 2026-12-16) — so the page opens on one short row of choices per
+     group, not an empty box per kind, and only one menu is ever opened (owner: never two popovers in a row). A card for each kind that has files
+     (PS.DocCard: its files, a chevron to fold them, Add files), then a dashed pill for each kind not added yet ("+ Payslip"): tapping one opens
+     Take a photo / Choose from photos / Choose from files. A kind whose last file is removed gets its pill back; with every kind added the pills go.
+     label (over the group) · kinds [{ id, title }] · files { kindId: [{ name, size, pic }] } · max (3 a kind) · onAdd(kindId, option) ·
      onRemove(kindId, index) · onFull(kindId) (Add files on a kind that has max) */
   var SOURCES = ['Take a photo', 'Choose from photos', 'Choose from files'];
   PS.KindUpload = function KindUpload(p) {
-    var files = p.files || {}, max = p.max || 3, row = R.useRef(null), anchor = R.useRef(null), ms = R.useState(null), menu = ms[0], os = R.useState({}), open = os[0];
+    var files = p.files || {}, max = p.max || 3, anchor = R.useRef(null), ms = R.useState(null), menu = ms[0], os = R.useState({}), open = os[0];
     function of(k) { return files[k.id] || []; }
     var has = p.kinds.filter(function (k) { return of(k).length; }), left = p.kinds.filter(function (k) { return !of(k).length; });
-    function ask() { anchor.current = row.current; ms[1](left.length === 1 ? { kind: left[0].id } : 'kind'); }
-    function pickKind(t) { var k = p.kinds.filter(function (x) { return x.title === t; })[0]; ms[1](k ? { kind: k.id } : null); }
-    function more(k, el) { if (of(k).length >= max) { if (p.onFull) p.onFull(k.id); return; } anchor.current = el; ms[1]({ kind: k.id }); }
-    var label = left.length === 1 ? left[0].add || 'Add ' + left[0].title : has.length ? p.moreLabel || 'Add another' : p.addLabel;
+    function source(k, el) { if (of(k).length >= max) { if (p.onFull) p.onFull(k.id); return; } anchor.current = el; ms[1](k.id); }
     return h('div', { className: PS.cx('ps-kup', p.className) },
       p.label ? h(PS.SectionLabel, null, p.label) : null,
       h(AP, { initial: false }, has.map(function (k) {
         return h(m.div, { key: k.id, initial: { opacity: 0, y: PS.px(8) }, animate: { opacity: 1, y: 0, transition: MT.ENTER }, exit: { opacity: 0, transition: MT.LEAVE } },
           h(PS.DocCard, { title: k.title, open: open[k.id] !== false, onToggle: function () { var n = Object.assign({}, open); n[k.id] = open[k.id] === false; os[1](n); },
-            onAdd: function (el) { more(k, el); },
+            onAdd: function (el) { source(k, el); },
             files: of(k).map(function (f, i) { return { id: f.name + i, name: f.name, size: f.size, pic: f.pic, state: 'done', onRemove: function () { p.onRemove(k.id, i); } }; }) }));
       })),
-      left.length ? h(m.button, Object.assign({ type: 'button', ref: row, className: 'ps-kup__add', onClick: ask }, PS.press()),
-        h('span', { className: 'ps-kup__label ps-c-brand' }, h(PS.Icon, { name: 'add', size: 16, color: 'brand' }), h('span', null, label)),
-        p.hint && !has.length && left.length > 1 ? h('span', { className: 'ps-t-caption-xs ps-c-placeholder' }, p.hint) : null) : null,
-      h(PS.Popover, { open: menu === 'kind', anchor: anchor, label: p.ask || 'What kind of bill', options: left.map(function (k) { return k.title; }), onPick: pickKind, onClose: function () { ms[1](null); } }),
-      h(PS.Popover, { open: !!(menu && menu.kind), anchor: anchor, label: 'Add a file', options: SOURCES, onClose: function () { ms[1](null); },
-        onPick: function (o) { var id = menu.kind; ms[1](null); var n = Object.assign({}, open); n[id] = true; os[1](n); p.onAdd(id, o); } }));
+      left.length ? h('div', { className: 'ps-kup__kinds' }, left.map(function (k) {
+        return h(m.button, Object.assign({ key: k.id, type: 'button', className: 'ps-kup__kind ps-c-brand', onClick: function (e) { source(k, e.currentTarget); } }, PS.press()),
+          h(PS.Icon, { name: 'add', size: 16, color: 'brand' }), h('span', null, k.title));
+      })) : null,
+      h(PS.Popover, { open: !!menu, anchor: anchor, label: 'Add a file', options: SOURCES, onClose: function () { ms[1](null); },
+        onPick: function (o) { var id = menu; ms[1](null); var n = Object.assign({}, open); n[id] = true; os[1](n); p.onAdd(id, o); } }));
   };
   /* FileNote: the small grey line under uploads ("Supports JPG, JPEG, PNG and PDF") with its 12 px mark */
   PS.FileNote = function FileNote(p) {

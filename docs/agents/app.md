@@ -112,9 +112,10 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   Express that hasn't finished the application (user new) sees it with **Upgrade to Plus** (step 'apply'): it carries on with the
   application (path 'plus'), whose last step asks for the bill (`plus-upload`, from 'apply'); that step has **Skip**, which asks
   first (`PlusSkip` sheet `plus-skip`: what they'd miss) and then sends the application with Express (owner, 2026-12-14).
-  The bills page (`plus-upload`) opens on two `PS.KindUpload` rows, Required (credit card / loan app) and Optional (payslip, bank
-  statement, utility bill): tapping one asks what kind, then the photo or file, and each kind added becomes a card (owner, 2026-12-16:
-  no empty box per kind up front).
+  The bills page (`plus-upload`) opens on two `PS.KindUpload` groups, Required (credit card / loan app) and Optional (payslip, bank
+  statement, utility bill), each a row of dashed pills, one per kind: tapping one opens the photo / file menu, and each kind added becomes
+  a card (owner, 2026-12-16: no empty box per kind up front, and never two menus in a row).
+  After a bill is sent, `bill-sent` is a whole-screen `PS.CoinResult`: the coin turns once, lands on the tick, then the text and Done.
   New art in that flat style comes from the existing GSAP animations or is drawn in code, never generated (owner).
 - **Defaults change nothing that was there before:** Tune's defaults are Express, no Plus check, sample bills and navigation A, so every
   older page and demo (first-application included) looks and behaves as before; the Bills tab is the only addition (for Express, the

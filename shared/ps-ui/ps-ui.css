@@ -676,6 +676,10 @@ html.ps-edge .ps-loader--fill, html.ps-edge .ps-stage { padding-bottom: var(--sb
 .ps-result { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-gap-lg); padding: 0 var(--spacing-padding-lg); text-align: center; }
 .ps-result__text { display: flex; flex-direction: column; gap: var(--spacing-gap-sm); }
 .ps-result__acts { display: flex; flex-direction: column; align-items: stretch; gap: var(--spacing-gap-sm); width: 100%; margin-top: var(--spacing-gap-sm); }
+/* CoinResult: a whole-screen "done" — the coin and the text in the middle of the screen, its BottomBar at the foot */
+.ps-cresult { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg-page); }
+.ps-cresult__mid { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spacing-gap-xl); padding: 0 var(--spacing-padding-3xl); text-align: center; }
+.ps-cresult__text { display: flex; flex-direction: column; gap: var(--spacing-gap-sm); }
 .ps-overlay { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: var(--bg-page); }
 .ps-overlay--glass { background: color-mix(in srgb, var(--bg-page) 72%, transparent); -webkit-backdrop-filter: blur(var(--blur-backdrop-bg)); backdrop-filter: blur(var(--blur-backdrop-bg)); }
 .ps-btn--md { height: 2.75rem; padding: var(--spacing-gap-md) var(--spacing-padding-xl); }
@@ -1275,11 +1279,12 @@ html.ps-edge .ps-face__top { padding-top: calc(40px + 1rem + var(--e)); }
 .ps-files__btn.has-files { padding-left: var(--spacing-padding-lg); padding-right: var(--spacing-padding-lg); }
 .ps-files__btn > span:first-child { display: inline-flex; align-items: center; gap: var(--spacing-gap-sm); font: var(--font-weight-medium) var(--font-size-label-md)/var(--font-line-height-label-md) var(--font-family-label); }
 .ps-files__note { display: flex; align-items: center; gap: var(--spacing-gap-xs); padding: 0 var(--spacing-padding-sm); }
-/* KindUpload: documents added by kind (the Plus bills page) — the kinds' cards, then one dashed "+ Add …" row as tall as a card's head */
+/* KindUpload: documents added by kind (the Plus bills page) — the kinds' cards, then a dashed pill for each kind not added yet */
 .ps-kup { position: relative; display: flex; flex-direction: column; gap: var(--spacing-gap-md); }
-.ps-kup__add { width: 100%; min-height: 4rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spacing-gap-2xs); padding: var(--spacing-padding-md) var(--spacing-padding-lg);
-  border-radius: var(--radius-xl); border: var(--stroke-width-strong) dashed var(--border-muted); background: var(--bg-default); text-align: center; touch-action: manipulation; }
-.ps-kup__label { display: inline-flex; align-items: center; gap: var(--spacing-gap-sm); font: var(--font-weight-medium) var(--font-size-label-md)/var(--font-line-height-label-md) var(--font-family-label); }
+.ps-kup__kinds { display: flex; flex-wrap: wrap; gap: var(--spacing-gap-sm); }
+.ps-kup__kind { height: 2.75rem; display: inline-flex; align-items: center; gap: var(--spacing-gap-sm); padding: 0 var(--spacing-padding-lg); border-radius: var(--radius-full);
+  border: var(--stroke-width-strong) dashed var(--border-muted); background: var(--bg-default); touch-action: manipulation;
+  font: var(--font-weight-medium) var(--font-size-label-md)/var(--font-line-height-label-md) var(--font-family-label); }
 /* ---- SearchSheet · BankList (Figma 52:7763: search 276 at 16, 32; close 12 after it) — the white one: DS 7792:15391, the sheet 8 px under
    the status bar, radius 32, the over-shadow; its 88 px head on the sheet's own veil ---- */
 .ps-ssheet__head { position: absolute; left: 0; right: 0; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--spacing-gap-md); padding: var(--spacing-padding-3xl) var(--spacing-padding-lg) var(--spacing-gap-sm);

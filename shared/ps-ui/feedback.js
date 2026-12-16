@@ -5,7 +5,7 @@
   var R = window.React, PS = window.PS, h = R.createElement, m = PS.m, AP = PS.AP;
   var COINS = PS.root + 'rebrand/animations/coins-loading/';   /* the rebrand coin (dark green, owner 2026-11-24); root animations/ keeps the legacy blue */
 
-  /* Coin: the PeraSure coin · state loading (spins) | success (finishes the turn, lands on the tick, once) · onDone
+  /* Coin: the PeraSure coin · state loading (spins) | success (finishes the turn, lands on the tick, once) · onLand (the tick part starts) · onDone
      size: how big the coin is drawn (50) · inset: how much of it hangs outside its box on each side (the Loading page: 7 on a 50 px coin) */
   PS.Coin = function Coin(p) {
     var size = p.size || 50, inset = p.inset || 0, box = size - inset * 2, ok = p.state === 'success', s = R.useState(false), swapped = s[0], setSwapped = s[1], api = R.useRef(null);
@@ -17,10 +17,28 @@
       var start = a.playCount || 0, t = setInterval(function () { if (!a.isLoaded || (a.playCount || 0) > start) done(); }, 120);   /* a turn's end the event missed */
       return function () { clearInterval(t); off(); };   /* the item may already be destroyed */
     }, [ok]);
+    var land = R.useRef(p.onLand); land.current = p.onLand;
+    R.useEffect(function () { if (swapped && land.current) land.current(); }, [swapped]);
     var st = { width: PS.rem(size), height: PS.rem(size), margin: PS.rem(-inset) };
     return h('span', { className: 'ps-coin', style: { width: PS.rem(box), height: PS.rem(box) } },
       swapped ? h(PS.Lottie, { key: 's', src: COINS + 'success-coin.json', width: size, once: true, onDone: p.onDone, style: st })
               : h(PS.Lottie, { key: 'l', src: COINS + 'loading-coin.json', width: size, api: api, style: st }));
+  };
+  /* CoinResult: a whole-screen "done" (owner, 2026-12-16: We've got your bill) — the PeraSure coin, large in the middle of the screen, turns once
+     and lands on the tick (PS.Coin), then the title and the text under it rise in, and the bottom bar (a PS.BottomBar, at the screen's foot) with them.
+     The text's room is kept from the start, so the coin never moves. Reduced motion: the tick, the text and the buttons at once.
+     title · body · size (the coin, 120) · bottom (a PS.BottomBar) · onLand. Use it as a PS.Screen's overlay: it covers the whole screen. */
+  PS.CoinResult = function CoinResult(p) {
+    var calm = PS.reduce, ls = R.useState(!!calm), land = ls[0], ss = R.useState(!!calm), ok = ss[0];
+    /* the coin starts spinning, then is told to finish: it ends the turn it is on and lands (a coin still loading after 0.6 s lands at once) */
+    R.useEffect(function () { if (calm) return; var t = setTimeout(function () { ss[1](true); }, 600); return function () { clearTimeout(t); }; }, []);
+    var show = { opacity: 1, y: 0, transition: PS.MT.ENTER }, hide = { opacity: 0, y: PS.px(12) };
+    return h('div', { className: 'ps-cresult', role: 'status', 'aria-live': 'polite' },
+      h('div', { className: 'ps-cresult__mid' },
+        h(PS.Coin, { size: p.size || 120, state: ok ? 'success' : 'loading', onLand: function () { ls[1](true); if (p.onLand) p.onLand(); } }),
+        h(m.div, { className: 'ps-cresult__text', initial: calm ? false : hide, animate: land ? show : hide, 'aria-hidden': !land },
+          h('p', { className: 'ps-t-title-md' }, p.title), p.body ? h('p', { className: 'ps-t-body-md ps-c-tertiary' }, p.body) : null)),
+      p.bottom ? h(m.div, { initial: calm ? false : { opacity: 0 }, animate: land ? { opacity: 1, transition: PS.MT.ENTER } : { opacity: 0 } }, p.bottom) : null);
   };
   /* Dots: the three loading dots (Loading page: 84 × 22) · width */
   PS.Dots = function Dots(p) {
