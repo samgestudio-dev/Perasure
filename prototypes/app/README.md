@@ -209,7 +209,7 @@ Every piece of the app's look is a shared component in `shared/ps-ui`, shown wit
 shared pieces (stacks, gaps, the Withdraw demo's layer); nothing in it restyles a component. Moved out of the app, each checked pixel for
 pixel against the screen it came from: `apply.js` (`PageHead`, `PageHero`, `IdCamera`, `IdSideCard`, `Selfie`, `FaceCamera`, `IdResult`,
 `FileList`, `KindUpload`, `SearchSheet`, `BankList`, `PlacePicker`, `EstimateCard`, `Article`, `Feedback`, `RelatedLinks`), `layout.js` (`SheetHead`,
-`ButtonRow`, `Confirm`, `BottomBar` `note` / `consent`), `feedback.js` (`Splash`, `SendingCard`, `Fallback`, `CoinResult`), `form.js` (`OtpForm`,
+`ButtonRow`, `Confirm`, `BottomBar` `note` / `consent`), `feedback.js` (`Splash`, `SendingCard`, `Fallback`), `fx.js` (`CoinResult`), `form.js` (`OtpForm`,
 `ReasonList`), `loan.js` (`OrderHead`, `OrderStatus`, `PlanRows`, `AmountEntry`), `pay.js` (`PenaltyInfo`, `ScamTips`, `GuestPay`,
 `PayDock`, `Accordion` `icon`, `RepayCouponSheet`, `Installment` `coupon`), `account.js` (`GuestProfile`, `AboutHead`, `FooterMark`, `RegCard`, `Message`, `Rating`), `list.js`
 (`Bullets`, `LinkList` `tall`), `core.js` (`TextLink`, `InfoButton`, `SectionLabel`, `Glass` `size: 'lg'`), `coupon.js` (`Tabs`

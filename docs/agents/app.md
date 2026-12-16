@@ -119,7 +119,7 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   The bills page (`plus-upload`) opens on two `PS.KindUpload` groups, Required (credit card / loan app) and Optional (payslip, bank
   statement, utility bill), each a row of dashed pills, one per kind: tapping one opens the photo / file menu, and each kind added becomes
   a card (owner, 2026-12-16: no empty box per kind up front, and never two menus in a row).
-  After a bill is sent, `bill-sent` is a whole-screen `PS.CoinResult`: the coin turns once, lands on the tick, then the text and Done.
+  After a bill is sent, `bill-sent` is a whole-screen `PS.CoinResult` laid out as the loan's Order submit (owner, 2026-12-16): the 72 coin and "Sending your bill…" letter by letter, then "We’ve got your bill." as it lands on the tick, the text and Done.
   New art in that flat style comes from the existing GSAP animations or is drawn in code, never generated (owner).
 - **Defaults change nothing that was there before:** Tune's defaults are Express, no Plus check, sample bills and navigation A, so every
   older page and demo (first-application included) looks and behaves as before; the Bills tab is the only addition (for Express, the

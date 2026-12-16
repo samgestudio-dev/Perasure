@@ -434,9 +434,10 @@
         h(PS.Popover, { open: pick, anchor: anchor, options: PICK, label: 'Add a file', onPick: addFile, onClose: function () { pk[1](false); } }),
         h(PS.FileNote, null, 'Supports JPG, JPEG, PNG and PDF · up to 5 files')));
   });
-  /* the whole screen is the coin (owner, 2026-12-16): it turns once and lands on the tick, then the text and Done come in */
+  /* the whole page as Order submit (owner, 2026-12-16): the coin turns while "Sending your bill…" shows, lands on the tick with the title,
+     then the text and Done come in */
   APP.screen('bill-sent', function BillSent() {
-    return h(PS.Screen, { secondary: true, overlay: h(PS.CoinResult, { title: 'We’ve got your bill', body: 'We’ll check it, usually within 2–12 hours. We’ll let you know in the app and by SMS.',
+    return h(PS.Screen, { secondary: true, overlay: h(PS.CoinResult, { busy: 'Sending your bill…', title: 'We’ve got your bill.', body: 'We’ll check it, usually within 2–12 hours. We’ll let you know in the app and by SMS.',
       bottom: h(PS.BottomBar, null, h(PS.Button, { block: true, onClick: function () { APP.home('bills'); } }, 'Done')) }) });
   });
 

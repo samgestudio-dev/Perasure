@@ -2,8 +2,8 @@
    When you change an app page, put it at the top here in the same commit (and drop what falls past 5).
    page: an id from devmode/data/pages.js · state: the en name of one of its states (optional) · date: 'YYYY-MM-DD' · note: a few words on what changed */
 window.APP_LATEST = [
+  { page: 'bill-sent', date: '2026-12-16', note: 'Laid out as Loan submit: small coin, one line' },
   { page: 'plus-upload', date: '2026-12-16', note: 'Pick a kind, then one menu' },
-  { page: 'bill-sent', date: '2026-12-16', note: 'Whole-screen coin, then the tick' },
   { page: 'bills', state: 'Bills only · empty', date: '2026-12-15', note: 'Empty state centred, “Add one by hand” quieter' },
   { page: 'bills', state: 'Express · Plus pitch (no bills yet)', date: '2026-12-15', note: 'Plus pitch: stars, comparison, shorter text' },
   { page: 'banks', date: '2026-12-15', note: 'Search with no match: the empty state sits lower' }

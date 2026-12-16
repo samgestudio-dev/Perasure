@@ -24,22 +24,6 @@
       swapped ? h(PS.Lottie, { key: 's', src: COINS + 'success-coin.json', width: size, once: true, onDone: p.onDone, style: st })
               : h(PS.Lottie, { key: 'l', src: COINS + 'loading-coin.json', width: size, api: api, style: st }));
   };
-  /* CoinResult: a whole-screen "done" (owner, 2026-12-16: We've got your bill) — the PeraSure coin, large in the middle of the screen, turns once
-     and lands on the tick (PS.Coin), then the title and the text under it rise in, and the bottom bar (a PS.BottomBar, at the screen's foot) with them.
-     The text's room is kept from the start, so the coin never moves. Reduced motion: the tick, the text and the buttons at once.
-     title · body · size (the coin, 120) · bottom (a PS.BottomBar) · onLand. Use it as a PS.Screen's overlay: it covers the whole screen. */
-  PS.CoinResult = function CoinResult(p) {
-    var calm = PS.reduce, ls = R.useState(!!calm), land = ls[0], ss = R.useState(!!calm), ok = ss[0];
-    /* the coin starts spinning, then is told to finish: it ends the turn it is on and lands (a coin still loading after 0.6 s lands at once) */
-    R.useEffect(function () { if (calm) return; var t = setTimeout(function () { ss[1](true); }, 600); return function () { clearTimeout(t); }; }, []);
-    var show = { opacity: 1, y: 0, transition: PS.MT.ENTER }, hide = { opacity: 0, y: PS.px(12) };
-    return h('div', { className: 'ps-cresult', role: 'status', 'aria-live': 'polite' },
-      h('div', { className: 'ps-cresult__mid' },
-        h(PS.Coin, { size: p.size || 120, state: ok ? 'success' : 'loading', onLand: function () { ls[1](true); if (p.onLand) p.onLand(); } }),
-        h(m.div, { className: 'ps-cresult__text', initial: calm ? false : hide, animate: land ? show : hide, 'aria-hidden': !land },
-          h('p', { className: 'ps-t-title-md' }, p.title), p.body ? h('p', { className: 'ps-t-body-md ps-c-tertiary' }, p.body) : null)),
-      p.bottom ? h(m.div, { initial: calm ? false : { opacity: 0 }, animate: land ? { opacity: 1, transition: PS.MT.ENTER } : { opacity: 0 } }, p.bottom) : null);
-  };
   /* Dots: the three loading dots (Loading page: 84 × 22) · width */
   PS.Dots = function Dots(p) {
     var w = p.width || 84;

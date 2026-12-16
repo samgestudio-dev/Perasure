@@ -44,6 +44,14 @@
         { duration: dir === 'in' ? IN_MS : OUT_MS, easing: dir === 'in' ? IN : OUT, fill: 'both', delay: +el.getAttribute('data-i') * STAGGER });
     });
   }
+  /* the "…" of a line as three dots that keep counting */
+  function countDots(root) {
+    if (PS.reduce || !root) return;
+    [0.25, 0.5, 0.75].forEach(function (on, i) {
+      var el = root.querySelector('[data-dot="' + (i + 1) + '"]'); if (!el || !el.animate) return;
+      el.animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: on }, { opacity: 1, offset: on + 0.0001 }, { opacity: 1, offset: 1 }], { duration: 2000, iterations: Infinity, easing: 'linear' });
+    });
+  }
   PS.OrderSubmit = function OrderSubmit(p) {
     var lines = p.lines || ['Submitting your loan request…', 'Confirming your loan details…', 'Your loan request has been submitted.'];
     var s = R.useState(0), step = s[0], ok = R.useState(false), ref = R.useRef(null), done = R.useRef(p.onDone), fin = R.useRef({ text: false, coin: false, sent: false });
@@ -52,13 +60,7 @@
     function tail(i) { return STAGGER * Math.max(0, text(i).replace(/ /g, '').length - 1); }
     function finish() { var f = fin.current; if (f.text && f.coin && !f.sent) { f.sent = true; if (done.current) done.current(); } }
     function animate(dir) { riseLetters(ref.current, dir); }
-    function loopDots() {
-      if (PS.reduce || !ref.current) return;
-      [0.25, 0.5, 0.75].forEach(function (on, i) {
-        var el = ref.current.querySelector('[data-dot="' + (i + 1) + '"]'); if (!el || !el.animate) return;
-        el.animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: on }, { opacity: 1, offset: on + 0.0001 }, { opacity: 1, offset: 1 }], { duration: 2000, iterations: Infinity, easing: 'linear' });
-      });
-    }
+    function loopDots() { countDots(ref.current); }
     R.useLayoutEffect(function () { animate('in'); }, [step]);
     R.useEffect(function () {
       var hold = p.holdMs == null ? 1500 : p.holdMs, sub = p.submitMs == null ? 3000 : p.submitMs, ts = [], at = 0;
@@ -76,6 +78,35 @@
     return h('div', { className: 'ps-stage ps-osub', role: 'status', 'aria-live': 'polite', 'aria-label': lines[step] },
       h('span', { className: 'ps-stage__icon' }, h(PS.Coin, { size: 72, state: ok[0] ? 'success' : 'loading', onDone: function () { fin.current.coin = true; finish(); } })),
       h('div', { className: 'ps-stage__text' }, h('p', { key: step, ref: ref, className: 'ps-osub__line', 'aria-hidden': true }, words)));
+  };
+
+  /* CoinResult: a whole-screen "done" after sending something (Bill sent; owner 2026-12-16: the whole page as Order submit) — Order submit's stage
+     and numbers: the 72 coin turning, "Sending your bill…" rising in letter by letter with its counting dots; it holds, rises out, and the
+     title rises in — halfway through, the coin is told to finish: it ends its turn and lands on the tick. Then the text under the title and
+     the bottom bar fade in; the page stays until Done. Reduced motion: the title, the tick, the text and the bar at once.
+     busy ('Sending…') · title · body · holdMs (how long the busy line holds, 700) · bottom (a PS.BottomBar) · onLand. Fills its screen:
+     use it as a PS.Screen's overlay. */
+  PS.CoinResult = function CoinResult(p) {
+    var calm = PS.reduce, lines = [p.busy || 'Sending…', p.title], s = R.useState(calm ? 1 : 0), step = s[0], ok = R.useState(!!calm), ls = R.useState(!!calm), land = ls[0], ref = R.useRef(null);
+    function text(i) { return i === 0 ? lines[0].replace(/(…|\.\.\.)$/, '...') : lines[1]; }
+    function tail(i) { return STAGGER * Math.max(0, text(i).replace(/ /g, '').length - 1); }
+    R.useLayoutEffect(function () { riseLetters(ref.current, 'in'); }, [step]);
+    R.useEffect(function () {
+      if (calm) return;
+      var ts = [], at = 0; function later(fn, ms) { ts.push(setTimeout(fn, ms)); }
+      later(function () { countDots(ref.current); }, IN_MS + tail(0) + 40);
+      at = IN_MS + tail(0) + (p.holdMs == null ? 700 : p.holdMs); later(function () { riseLetters(ref.current, 'out'); }, at);
+      at += OUT_MS + tail(0) + GAP; later(function () { s[1](1); }, at);
+      later(function () { ok[1](true); }, at + (IN_MS + tail(1)) / 2);
+      return function () { ts.forEach(clearTimeout); };
+    }, []);
+    var show = { opacity: 1, transition: MT.ENTER }, hide = { opacity: 0 };
+    return h('div', { className: 'ps-stage ps-osub ps-cresult', role: 'status', 'aria-live': 'polite', 'aria-label': lines[step] },
+      h('span', { className: 'ps-stage__icon' }, h(PS.Coin, { size: 72, state: ok[0] ? 'success' : 'loading', onLand: function () { ls[1](true); if (p.onLand) p.onLand(); } })),
+      h('div', { className: 'ps-stage__text' },
+        h('p', { key: step, ref: ref, className: 'ps-osub__line', 'aria-hidden': true }, letterWords(text(step), step === 0)),
+        p.body ? h(m.p, { className: 'ps-cresult__body ps-t-body-md ps-c-tertiary', initial: calm ? false : hide, animate: land ? show : hide }, p.body) : null),
+      p.bottom ? h(m.div, { className: 'ps-cresult__bot', initial: calm ? false : hide, animate: land ? show : hide }, p.bottom) : null);
   };
 
   /* CardRebind: Change bank card, after the selfie (Figma 11203:17057) — Order submit exactly (the coin, three lines letter by letter, the tick),

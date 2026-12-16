@@ -676,10 +676,6 @@ html.ps-edge .ps-loader--fill, html.ps-edge .ps-stage { padding-bottom: var(--sb
 .ps-result { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-gap-lg); padding: 0 var(--spacing-padding-lg); text-align: center; }
 .ps-result__text { display: flex; flex-direction: column; gap: var(--spacing-gap-sm); }
 .ps-result__acts { display: flex; flex-direction: column; align-items: stretch; gap: var(--spacing-gap-sm); width: 100%; margin-top: var(--spacing-gap-sm); }
-/* CoinResult: a whole-screen "done" — the coin and the text in the middle of the screen, its BottomBar at the foot */
-.ps-cresult { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg-page); }
-.ps-cresult__mid { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spacing-gap-xl); padding: 0 var(--spacing-padding-3xl); text-align: center; }
-.ps-cresult__text { display: flex; flex-direction: column; gap: var(--spacing-gap-sm); }
 .ps-overlay { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: var(--bg-page); }
 .ps-overlay--glass { background: color-mix(in srgb, var(--bg-page) 72%, transparent); -webkit-backdrop-filter: blur(var(--blur-backdrop-bg)); backdrop-filter: blur(var(--blur-backdrop-bg)); }
 .ps-btn--md { height: 2.75rem; padding: var(--spacing-gap-md) var(--spacing-padding-xl); }
@@ -795,6 +791,11 @@ html.ps-edge .ps-osub { padding-bottom: calc(var(--sb) + 3rem); }
   font: var(--font-weight-medium) var(--font-size-title-md)/var(--font-line-height-title-md) var(--font-family-title); }
 .ps-osub__w { display: inline-block; white-space: nowrap; }
 .ps-osub__l { display: inline-block; white-space: pre; will-change: transform, filter, opacity; }
+/* CoinResult (Bill sent): Order submit's stage — the 72 coin, the line under it — with a line of text under the line (it hangs below the
+   two-line room, so the coin and the line sit exactly where Order submit has them) and its BottomBar at the screen's foot */
+.ps-cresult .ps-stage__text { flex-direction: column; align-items: center; gap: var(--spacing-gap-sm); }
+.ps-cresult__body { max-width: 18.5rem; text-align: center; text-wrap: pretty; }
+.ps-cresult__bot { position: absolute; left: 0; right: 0; bottom: 0; }
 /* OTP sheet (app file 52:8916 / 52:9579): card 344 wide, 16 px padding and gaps; phone row 48, code boxes 60, status box 44 */
 .ps-otps { gap: var(--spacing-gap-lg) !important; }
 .ps-otps__top { display: flex; flex-direction: column; gap: var(--spacing-gap-sm); }
