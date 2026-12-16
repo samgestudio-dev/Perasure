@@ -36,8 +36,8 @@ window.DM_PAGES = (function () {
         { name: '只管账单', en: 'Bills only', q: 'user=new&mode=bills' }],
         handoff: {   /* owner, 2026-12-16 */
           rules: [
-            ['Plus · 账单被退回 / Plus · bills sent back', { zh: '额度主卡照常显示、可以借款；主卡下方一张通知卡 “We couldn’t use your bills for Plus”，点击进入 Bills 首页（Express 用户在这里看到升级 Plus 的页面）。',
-              en: 'The credit card shows as usual and they can borrow; under it a strip, “We couldn’t use your bills for Plus”, opens the Bills tab (for Express, the page about moving up to Plus).' }],
+            ['Plus · 账单被退回 / Plus · bills sent back', { zh: '额度主卡照常显示、可以借款；主卡下方一张通知卡 “We couldn’t use your bills for Plus”，点击进入 Bills 首页（Express 用户在这里看到升级 Plus 的页面）；那里的 “Upload a bill” 直接打开 Plus 上传账单页（Add your bills for Plus），不是 Bills 记账用的单张上传页。',
+              en: 'The credit card shows as usual and they can borrow; under it a strip, “We couldn’t use your bills for Plus”, opens the Bills tab (for Express, the page about moving up to Plus); its “Upload a bill” opens the Plus bills page (Add your bills for Plus), not the bill tool’s single upload.' }],
             { zh: '退回通知卡只出现到第一次点击为止：点过一次就不再显示（按账号记住，例如后端记一个已读标记）。再次提交账单后按新的审核结果显示。',
               en: 'The sent-back strip shows until it is tapped once, then never again (remember it per account, e.g. a seen flag on the server). New bills sent: show by the new result.' }],
           deviation: [{ zh: 'Next payment 和优惠券卡片按业务逻辑来：用户有待还款 / 有券就照常显示。demo 的 “账单被退回” 状态里把它们隐藏了，只是为了让画面聚焦在退回通知上，不是规则。',

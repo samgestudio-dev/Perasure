@@ -3,7 +3,7 @@
  "source": {
   "figmaFile": "Document",
   "fileKey": "kYyNV2MgxvH1w9bJ46A3yx",
-  "exportedAt": "2026-11-23T08:21:19.445Z",
+  "exportedAt": "2026-12-16T06:10:15.081Z",
   "exportedBy": null,
   "via": "mcp"
  },
@@ -4943,6 +4943,22 @@
      }
     },
     {
+     "id": "VariableID:15567:15",
+     "name": "Spacing/Padding/2xl-plus",
+     "type": "FLOAT",
+     "value": {
+      "alias": "Spacing/28",
+      "collection": "Primitive"
+     },
+     "scopes": [
+      "GAP"
+     ],
+     "codeSyntax": {
+      "WEB": "var(--spacing-padding-2xl-plus)"
+     },
+     "description": "28 px, between Padding/2xl (24) and Padding/3xl (32). On the 4 px grid (owner 2026-12-16)."
+    },
+    {
      "id": "VariableID:11000:119",
      "name": "Spacing/Padding/2xs",
      "type": "FLOAT",
@@ -5376,6 +5392,22 @@
      "codeSyntax": {
       "WEB": "var(--spacing-section-xl)"
      }
+    },
+    {
+     "id": "VariableID:15567:16",
+     "name": "Spacing/Section/xl-plus",
+     "type": "FLOAT",
+     "value": {
+      "alias": "Spacing/36",
+      "collection": "Primitive"
+     },
+     "scopes": [
+      "GAP"
+     ],
+     "codeSyntax": {
+      "WEB": "var(--spacing-section-xl-plus)"
+     },
+     "description": "36 px, between Section/xl (32) and Section/2xl (40). On the 4 px grid (owner 2026-12-16)."
     },
     {
      "id": "VariableID:11000:129",

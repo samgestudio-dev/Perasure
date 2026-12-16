@@ -52,7 +52,7 @@ the PeraSure design tokens. Copy follows the `perasure-tone-of-voice` skill; car
 
 - **Spacing (owner, 2026-12-16)**: every padding, margin and gap is a spacing token on the 4 px grid (`--spacing-gap-*`,
   `--spacing-padding-*`, `--spacing-section-*`, `--spacing-page-*`; Figma `Spacing/Gap/*`, `Spacing/Padding/*`). No typed numbers, no
-  primitives. The only exception: the 2 px tokens (Gap/2xs, Padding/2xs). No token fits → the nearest 4 px token, or ask. In the
+  primitives. The only exception: the 2 px tokens (Gap/2xs, Padding/2xs). No token fits → a 4 px value (28, 36) gets a new `-plus` token (`--spacing-padding-2xl-plus`, `--spacing-section-xl-plus`); an off-grid one the nearest 4 px token, or ask. In the
   Playground, `python3 tools/check-spacing.py` enforces it (rules: `docs/agents/components.md` → "Spacing").
 - **Number font**: Hanken Grotesk like all text since the rebrand (token Font/Family/Number). Emphasised amounts use an amount style
   (`.ps-t-number-*`, `PS.Amount{num}`); notes beside an amount use their own body / label style; a title's ₱ goes through `PS.Peso`.

@@ -1,13 +1,13 @@
 {
- "version": "2026.11.23",
- "exportedAt": "2026-11-23 16:21 (UTC+8)",
+ "version": "2026.12.16",
+ "exportedAt": "2026-12-16 14:10 (UTC+8)",
  "exportedBy": "Claude (Figma MCP)",
  "via": "mcp",
  "figmaFile": "PeraSure design system",
  "url": "https://www.figma.com/design/kYyNV2MgxvH1w9bJ46A3yx",
  "counts": {
   "Component": 87,
-  "Semantic": 264,
+  "Semantic": 266,
   "Primitive": 176,
   "styles": 46
  },

@@ -34,7 +34,8 @@ component, never patched from a page — page CSS only places shared pieces, and
 
 Every padding, margin and gap (components, pages, Tune; code and Figma) is a spacing token on the 4 px grid: `--spacing-gap-*`,
 `--spacing-padding-*`, `--spacing-section-*`, `--spacing-page-*`. Never a typed number, never a primitive (`--spacing-12`). The one
-exception is the 2 px tokens (Gap/2xs, Padding/2xs). No token fits: the nearest 4 px token, or ask the owner.
+exception is the 2 px tokens (Gap/2xs, Padding/2xs). No token fits: a value on the 4 px grid (28, 36…) gets a new in-between token (`-plus`, made in Figma and synced, e.g.
+`--spacing-padding-2xl-plus` 28, `--spacing-section-xl-plus` 36); an off-grid value takes the nearest 4 px token, or ask the owner.
 `python3 tools/check-spacing.py` must pass before every push. Details: [docs/agents/components.md](docs/agents/components.md) → "Spacing".
 
 ## PeraSure skills (use them on every PeraSure task)

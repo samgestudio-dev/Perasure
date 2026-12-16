@@ -86,7 +86,9 @@
       /* not finished applying yet (new): Upgrade to Plus carries on with the application, the bill comes at its end (owner, 2026-12-14) */
       var notApplied = S.user === 'new' || S.user === 'guest';
       var upgrade = function () { APP.set({ path: 'plus' }); if (!APP.signedIn()) APP.go('login'); else APP.apply(); };
-      var promo = S.mode === 'express' ? h(PS.PlusPitch, { key: 'promo', step: notApplied ? 'apply' : 'upload', onUpgrade: upgrade, onUpload: upload, onManual: manual })
+      /* bills sent back (Plus rejected): Upload a bill goes straight to the Plus bills page, not the bill tool's upload (owner, 2026-12-16) */
+      var plusAgain = function () { APP.go('plus-upload', { from: 'upgrade' }); };
+      var promo = S.mode === 'express' ? h(PS.PlusPitch, { key: 'promo', step: notApplied ? 'apply' : 'upload', onUpgrade: upgrade, onUpload: S.plus === 'rejected' ? plusAgain : upload, onManual: manual })
         : h(PS.BillsPromo, { key: 'promo', preview: { month: { y: t.y, m: t.m }, marks: BD.marks(sample, t.y, t.m), selected: BD.TODAY, today: BD.TODAY }, onUpload: upload, onManual: manual });
       return h(PS.Screen, col, repay ? h('div', { className: 'app-stack-12' }, repay, promo) : promo);   /* version B: Bills is the only place to repay, so the loan stays on top */
     }

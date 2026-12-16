@@ -23,7 +23,9 @@ Nothing you add or change in Figma keeps a hard-coded value. Before a Figma chan
   variable by name: take its id from a component that already uses the same token (`Tag`, `.InstCoupon`, `PaymentCard`), or
   pick the one in the same collection as that component's variables.
 - `clone()` keeps bindings; `figma.createFrame()` / `createComponent()` / `createText()` start with none. Bind them yourself.
-- **No token fits:** don't type the number. Use the nearest token and say so, or ask the owner; note it in the component's description.
+- **No token fits:** don't type the number. A value on the 4 px grid (28, 36…) gets a new in-between variable in the Semantic
+  collection (`Spacing/Padding/2xl-plus` = 28, `Spacing/Section/xl-plus` = 36: alias the primitive, scope `GAP`, WEB code syntax);
+  an off-grid value takes the nearest token (say so) or ask the owner; note it in the component's description.
 - Icons keep their fixed 12/16/20/24 size; their vector fills still bind to a colour variable.
 
 **Check before you finish.** Run a read-only audit on what you touched and report the result. It must come back empty:

@@ -51,6 +51,9 @@ Every padding, margin and gap in a component, a page or Tune is a spacing token,
   `--ps-col-top`, `--ps-col-bottom`, `--ps-kb-room`, `--sb`, `--e`, `--ph`…). They live in the layout block at the top of
   `ps-ui.css`; the checker's `LAYOUT` list is the only place a new one is allowed, with a reason.
 - Centring an absolute piece: `translate: -50% 0` (or `-50% -50%`), never a negative margin of half its size.
-- No token fits (a design says 10 or 27): use the nearest 4 px token and say so, or ask the owner. Never type the number.
+- No token fits a value **on** the 4 px grid (a design says 28 or 36): keep the value and add an in-between token in Figma, named
+  `<step>-plus` (`Spacing/Padding/2xl-plus` = 28, `Spacing/Section/xl-plus` = 36; owner 2026-12-16), then sync the tokens
+  (`docs/agents/tokens.md`). The checker accepts `-plus` names.
+- An **off-grid** value (a design says 10 or 27): use the nearest 4 px token and say so, or ask the owner. Never type the number.
 - Visual spacing is what counts: a text line has its own line-height box (`display: block` on a caption under a title), so
   an inline span doesn't add a hidden strut above it.

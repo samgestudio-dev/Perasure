@@ -1,5 +1,5 @@
 {
- "version": "2026.11.23",
+ "version": "2026.12.16",
  "labels": {
   "collections": "Collections",
   "s:text": "Text styles",
@@ -21,9 +21,9 @@
    "b": "e6eda7,0c2ed3,3103ef,7edbc9,31b4f5,2d098c,1959fc,acddc8,15b4f6,b951f3,e6338b,e31ead,0ce90c,,70d65d,5de766,c997f8,e75cde,6bc429,6b83b1,521dd6,f9faf1,6afe73,23914b,84414a,07ac29,6ca9b6,5cb58d,e1bc65,cc2b97,2626ec,9c1bbb"
   },
   "v:VariableCollectionId:10999:16": {
-   "n": 264,
-   "h": "c907751e",
-   "b": "64e783,0fcb54,88fc93,84afae,9a9394,63987e,dee14e,6b5825,79ce88,dccb7b,0a0000,8b1ac5,0a73b3,f23f13,f234ed,58e1f3,154e5f,9e290c,8697c9,1b58a5,e46d23,da6b10,c35eb2,9e9c7a,382f8e,4eafec,723c7e,7a870f,dd14c5,d4b4a9,7b76dc,ea9102"
+   "n": 266,
+   "h": "0c419ece",
+   "b": "64e783,0fcb54,88fc93,84afae,b3ed83,63987e,dee14e,6b5825,79ce88,dccb7b,0a0000,8b1ac5,0a73b3,f23f13,f234ed,58e1f3,154e5f,9e290c,8697c9,1b58a5,e46d23,da6b10,c35eb2,9e9c7a,382f8e,4eafec,723c7e,7a870f,dd14c5,e4d2ef,7b76dc,ea9102"
   },
   "v:VariableCollectionId:10999:15": {
    "n": 176,

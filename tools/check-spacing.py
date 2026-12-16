@@ -37,7 +37,7 @@ LAYOUT = {
 }
 PROP = re.compile(r'(?<![\w-])((?:padding|margin)(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?|gap|row-gap|column-gap)\s*:\s*([^;}]+)')
 JSKEY = re.compile(r'(?<![\w$])(padding|margin|gap|rowGap|columnGap|(?:padding|margin)(?:Top|Right|Bottom|Left|Inline|Block))\s*:\s*(\'[^\']*\'|"[^"]*"|-?[\d.]+)')
-SPACE_TOKEN = re.compile(r'--spacing-(?:gap|padding|section|page-x|page-top|page-bottom)-[a-z0-9]+$')
+SPACE_TOKEN = re.compile(r'--spacing-(?:gap|padding|section|page-x|page-top|page-bottom)-[a-z0-9]+(?:-plus)?$')  # -plus: an in-between step (Padding/2xl-plus 28, Section/xl-plus 36; owner 2026-12-16)
 
 
 def token_values():
@@ -45,7 +45,7 @@ def token_values():
     src = open(os.path.join(ROOT, 'tokens/tokens.css')).read()
     prim = {m.group(1): float(m.group(2)) for m in re.finditer(r'--spacing-(\d+):\s*([\d.]+)(?:px)?;', src)}
     bad = []
-    for m in re.finditer(r'(--spacing-(?:gap|padding|section|page-[a-z]+)-[a-z0-9]+):\s*var\(--spacing-(\d+)\)', src):
+    for m in re.finditer(r'(--spacing-(?:gap|padding|section|page-[a-z]+)-[a-z0-9]+(?:-plus)?):\s*var\(--spacing-(\d+)\)', src):
         v = prim.get(m.group(2))
         if v is None or (v % 4 and not m.group(1).endswith('-2xs')):
             bad.append('tokens/tokens.css: %s = %spx is not on the 4 px grid' % (m.group(1), v))
