@@ -23,6 +23,8 @@ window.DM_SCENARIOS = (function () {
 
   /* notes used on more than one step */
   var N = {
+    opening: dev('这一帧显示的是首页：启动页约 1 秒后自动进入首页，预览画出来时已经过去了。',
+      'This frame shows Home: the opening screen hands over to Home after about a second, before the preview is drawn.'),
     borrowStart: dev('所有借款入口都从输入金额开始（负责人规则）：首页额度卡和额度中心的 Withdraw、优惠券的 Use、消息里的 Go to borrow，都调用 APP.borrow()。',
       'Every way into ordering starts at the amount entry (owner’s rule): Withdraw on the home card and in the credit limit hub, a coupon’s Use, Go to borrow in a message — all APP.borrow().'),
     agree: dev('没勾协议时 Confirm 仍可点，点了弹出 Notice 请用户先同意协议（正式规则 PHL-1699）。',
@@ -66,7 +68,7 @@ window.DM_SCENARIOS = (function () {
       who: t('还没登录的人', 'Someone who isn’t logged in'),
       goal: t('用手机号登录，进入首页', 'Log in with a phone number and reach home'),
       steps: [
-        { id: 'open', page: 'opening' },
+        { id: 'open', page: 'opening', notes: [N.opening] },
         { id: 'home', page: 'home', state: 'Logged out', action: t('自动：启动页约 1 秒后进入首页', 'Automatic: home after about a second') },
         { id: 'login', page: 'login', action: tap('Check your limit') },
         { id: 'old', page: 'phone-old', from: 'login', action: tap('No longer have access to old number?') },
@@ -193,7 +195,7 @@ window.DM_SCENARIOS = (function () {
       who: t('刚加了临时额度的用户', 'A user who has just been given temporary credit'),
       goal: t('知道额度提升了多少、到什么时候', 'See how much credit was added and until when'),
       steps: [
-        { id: 'open', page: 'opening' },
+        { id: 'open', page: 'opening', notes: [N.opening] },
         { id: 'intro', page: 'home', state: 'Credit limit increase', action: t('自动：打开 App 时播放', 'Automatic: plays as the app opens'),
           notes: [dev('演示：Tune 打开 Credit limit increase 时才在启动时播放；没有临时额度时没有可宣布的，不播放。',
             'Demo: plays on open when Tune turns it on; with no temporary credit there is nothing to announce, so no intro.')] },
@@ -397,8 +399,8 @@ window.DM_SCENARIOS = (function () {
       goal: t('看清退回的原因，换一份账单再交', 'See why the bills were sent back and send others'),
       steps: [
         { id: 'home', page: 'home', state: 'Plus · bills sent back',
-          notes: [ask('演示里账单被退回时首页隐藏了 Next payment 和优惠券卡片。pages.js 的 handoff 写的是“只是演示、不是规则”，正式 App 按业务逻辑照常显示。请确认是这样。',
-            'The demo hides Next payment and the coupons card on Home when bills are sent back. The pages.js handoff says this is demo only, not a rule: the real app shows them by the business logic. Please confirm.')] },
+          notes: [dev('演示里账单被退回时首页隐藏了 Next payment 和优惠券卡片。这只是演示、不是规则（pages.js 的 handoff）：正式 App 按业务逻辑照常显示。',
+            'The demo hides Next payment and the coupons card on Home when bills are sent back. That’s demo only, not a rule (the pages.js handoff): the real app shows them by the business logic.')] },
         { id: 'inbox', page: 'inbox', state: 'Unread · bills sent back', action: t('点右上角 "Inbox"', 'Tap "Inbox" at the top'), notes: [N.reminder] },
         { id: 'msg', page: 'message', state: 'Bills sent back', action: tap('We couldn’t use your bills') },
         { id: 'upload', page: 'plus-upload', state: 'After bills were sent back', action: tap('Upload other bills'),

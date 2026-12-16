@@ -16,5 +16,6 @@ window.DM_APP = {
   css: 'shared/ps-ui/ps-ui.css', assets: 'shared/ps-ui/assets/', player: 'animations/player.html', motionFile: 'shared/ps-ui/core.js',
   textClass: 'ps-t-', srcVar: '--ps-src',      /* text-style classes and the icon variable the inspector reads */
   zmax: 1.15,                                  /* phone-fit.js: PS_FIT.max (capped zoom) */
-  skill: 'perasure-iteration-log', exComp: 'CouponOption'
+  skill: 'perasure-iteration-log', exComp: 'CouponOption',
+  scenarios: true                              /* the platform loads devmode/data/scenarios.js (the Scenarios tab) only when this is set */
 };

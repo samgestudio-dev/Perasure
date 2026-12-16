@@ -53,7 +53,7 @@ local MCP). The descriptions below still say what each part does; the platform's
 
 | | |
 |---|---|
-| `app.js` | `window.DM_APP`: what the platform needs to know about PeraSure (the platform reads it first) |
+| `app.js` | `window.DM_APP`: what the platform needs to know about PeraSure (the platform reads it first). `scenarios: true` makes it load `data/scenarios.js` |
 | `data/pages.js` | how each app page and state is opened (Tune settings, `?page=`, a script) — add new screens here |
 | `data/index.js` | made by `tools/devmode-index.py` from the code (stamp.py runs it): components, pages, lines, CSS, tokens, Figma |
 | `data/scenarios.js` | every way into every page as UX scenarios (Dev Mode → Scenarios); checked by `../tools/check-scenarios.mjs` (must pass before every push) |
