@@ -7,6 +7,7 @@ window.DM_PAGES = (function () {
   var A = 'user=approved&loan=active';
   var P = A + '&mode=plus&plus=approved';   /* the bill tool with the sample bills: Plus (Express hasn't added a bill, so its Bills tab is the intro page) */
   function sheet(name, params) { return "APP.open('" + name + "'" + (params ? ', ' + params : '') + ')'; }
+  function bill(occId) { return "APP.go('bill-detail', { occId: " + occId + " }, 'sheet')"; }
   var SECTIONS = [
     { id: 'start', name: '启动与登录', en: 'Start & log in', pages: [
       { id: 'login', name: '登录', en: 'Log in', q: 'user=guest', page: 'login' },
@@ -94,14 +95,22 @@ window.DM_PAGES = (function () {
       { id: 'docs', name: '补充收入证明', en: 'Proof of income', q: 'user=docs', page: 'docs' },
       { id: 'id-inuse', name: '证件已被使用', en: 'ID already in use', kind: 'sheet', q: 'user=new', page: 'kyc-id', js: sheet('id-inuse') },
       { id: 'id-failed', name: '证件识别失败', en: 'ID check failed', kind: 'sheet', q: 'user=new', page: 'kyc-id', js: sheet('id-failed') },
-      { id: 'date', name: '选择日期', en: 'Select date', kind: 'sheet', q: 'user=new', page: 'kyc-check', js: sheet('date', '{ value: { y: 1995, m: 0, d: 1 }, min: { y: 1940, m: 0, d: 1 }, max: { y: 2008, m: 10, d: 12 } }') },
+      { id: 'date', name: '选择日期', en: 'Select date', kind: 'sheet', q: 'user=new', page: 'kyc-check', js: sheet('date', '{ value: { y: 1995, m: 0, d: 1 }, min: { y: 1940, m: 0, d: 1 }, max: { y: 2008, m: 10, d: 12 } }'), states: [
+        { name: '申请里的日期', en: 'In the application', q: 'user=new' },
+        /* the same sheet over Add a bill by hand (its Due date field) */
+        { name: '账单到期日', en: 'Bill due date', q: A, js: "APP.swap('bill-manual', {}); " + sheet('date', '{ value: { y: 2026, m: 10, d: 12 }, min: { y: 2026, m: 0, d: 1 }, max: { y: 2028, m: 11, d: 31 } }') }] },
       { id: 'city', name: '选择城市', en: 'Select city', kind: 'sheet', q: 'user=new', page: 'kyc-check', js: sheet('city', '{}') }] },
     { id: 'account', name: '账户', en: 'Account', pages: [
       { id: 'account', name: '我的', en: 'Account', q: A, tab: 'account', states: [{ name: '已登录', en: 'Logged in', q: A }, { name: '未登录', en: 'Logged out', q: 'user=guest' }, { name: 'Plus', en: 'Plus', q: A + '&mode=plus&plus=approved' }, { name: '只管账单', en: 'Bills only', q: 'user=new&mode=bills' }] },
       { id: 'hub', name: '额度中心', en: 'Credit limit hub', q: A, page: 'hub' },
       { id: 'credit', name: '额度记录', en: 'Credit history', q: A, page: 'credit' },
       { id: 'inbox', name: '消息中心', en: 'Inbox', q: A, page: 'inbox', states: [{ name: '有未读', en: 'Unread', q: A + '&inbox=unread' }, { name: '全部已读', en: 'All read', q: A + '&inbox=read' }, { name: '没有消息', en: 'Empty', q: A + '&inbox=empty' }] },
-      { id: 'message', name: '消息详情', en: 'Message', q: A, js: "APP.go('message', { msg: { kind: 'Reminder', time: '5d ago', title: 'You have a new coupon', body: '25% off first-payment interest on your next loan. Use it before Nov 13, 2026.' } })" },
+      { id: 'message', name: '消息详情', en: 'Message', q: A, js: "APP.go('message', { msg: { kind: 'Reminder', time: '5d ago', title: 'You have a new coupon', body: '25% off first-payment interest on your next loan. Use it before Nov 13, 2026.' } })", states: [
+        { name: '新优惠券', en: 'New coupon', q: A },
+        /* the inbox's own messages (screens-account.js INBOX), each with its button: Go to borrow · See your bills · Upload other bills */
+        { name: '额度已就绪（Go to borrow）', en: 'Credit limit ready', q: A, js: "APP.go('message', { msg: { kind: 'Reminder', time: '49d ago', title: 'Your credit limit is ready', body: 'You’ve been approved for a revolving credit limit of ' + PS.money(CS.credit.limit, 0) + '. You can choose how much to borrow based on your available credit. As you repay on time, your available credit goes up.', cta: 'Go to borrow' } })" },
+        { name: '账单审核通过（See your bills）', en: 'Bills checked', q: P, js: "APP.go('message', { msg: { kind: 'Reminder', time: '1h ago', title: 'Your bills are checked', body: 'You’re on Plus now. Your bills are on your calendar, and we’ll remind you before each due date.', cta: 'See your bills', go: 'bills' } })" },
+        { name: '账单被退回（Upload other bills）', en: 'Bills sent back', q: A + '&mode=express&plus=rejected', js: "APP.go('message', { msg: { kind: 'Reminder', time: '1h ago', title: 'We couldn’t use your bills', body: 'We couldn’t read the due date on your credit card bill. Upload other bills to move to Plus, or keep borrowing with Express.', cta: 'Upload other bills', go: 'plus-upload' } })" }] },
       { id: 'history', name: '借款记录', en: 'Loan history', q: A, page: 'history' },
       { id: 'loan-record', name: '借款详情', en: 'Loan record', q: A, js: "APP.go('loan-record', { item: { id: 'h0', date: 'JULY 5, 2026', amount: 2000, state: 'none' } })" },
       { id: 'cancel', name: '取消借款', en: 'Cancel a loan', q: A, page: 'cancel' },
@@ -127,24 +136,34 @@ window.DM_PAGES = (function () {
     { id: 'bills', name: '账单', en: 'Bills', pages: [
       { id: 'choose', name: '选择产品（注册后）', en: 'Choose a product (after sign-up)', q: 'user=new&mode=choose', page: 'choose', note: '只出现一次：验证码和权限之后', noteEn: 'Shows once, after the code and permissions' },
       { id: 'bills', name: '账单', en: 'Bills', q: P, tab: 'bills', states: [
-        { name: '日历（样例账单）', en: 'Calendar (sample bills)', q: P },
-        { name: '列表', en: 'List', q: P, js: "(function t() { var b = [].slice.call(document.querySelectorAll('[role=tab], button')).filter(function (x) { return x.textContent === 'List'; })[0]; if (b) b.click(); else setTimeout(t, 50); })()" },
+        /* the tab opens on List (S.billsView || 'list'); Calendar and Insights are its other two view tabs */
+        { name: '列表（样例账单）', en: 'List', q: P },
+        { name: '日历', en: 'Calendar', q: P, js: "APP.set({ billsView: 'calendar' })" },
+        { name: '分析', en: 'Insights', q: P, js: "APP.set({ billsView: 'insights' })" },
         { name: '审核中', en: 'Bills in review', q: P + '&bills=review' },
         { name: 'Express · Plus 介绍页（还没有账单）', en: 'Express · Plus pitch (no bills yet)', q: A },
         { name: 'Express · Plus 介绍页（没填完资料：Upgrade to Plus）', en: 'Express · Plus pitch (application not finished)', q: 'mode=express&user=new&loan=none' },
         { name: '只管账单 · 空', en: 'Bills only · empty', q: 'user=new&mode=bills&bills=none' },
         { name: '版本 B · 在账单里还款', en: 'Version B · repay in Bills', q: P + '&nav=b&repayCoupons=3' }] },
-      { id: 'bill', name: '账单详情', en: 'Bill detail', kind: 'sheet', q: P, tab: 'bills', js: sheet('bill', "{ occId: 'bpi-2' }"), states: [
-        { name: '信用卡（全额 / 最低）', en: 'Credit card (full / minimum)', q: P, js: sheet('bill', "{ occId: 'bpi-2' }") },
-        { name: '手填的账单', en: 'Added by hand', q: P, js: sheet('bill', "{ occId: 'meralco-1' }") }] },
-      { id: 'bill-delete', name: '删除账单', en: 'Delete a bill', kind: 'sheet', q: P, tab: 'bills', js: sheet('bill-delete', "{ seriesId: 'bpi' }") },
+      /* a bill opens the screen bill-detail, rising as a sheet over Bills (APP.go('bill-detail', { occId }, 'sheet')) */
+      { id: 'bill', name: '账单详情', en: 'Bill detail', code: 'bill-detail', q: P, tab: 'bills', js: bill("'bpi-2'"), states: [
+        { name: '信用卡（全额 / 最低）', en: 'Credit card (full / minimum)', q: P, js: bill("'bpi-2'") },
+        { name: '手填的账单', en: 'Added by hand', q: P, js: bill("'meralco-1'") },
+        { name: 'PeraSure 借款（Repay）', en: 'PeraSure loan', q: P, js: bill('BD.nextPeraSure(APP.billOccs()).id') }] },
+      { id: 'bill-delete', name: '删除账单', en: 'Delete a bill', kind: 'sheet', q: P, tab: 'bills', js: bill("'bpi-2'") + '; ' + sheet('bill-delete', "{ seriesId: 'bpi', back: true }") },   /* opened from the bill's own page */
       { id: 'bills-month', name: '本月按平台', en: 'This month by platform', kind: 'sheet', q: P, tab: 'bills', js: sheet('bills-month', '{ y: 2026, m: 10 }') },
       { id: 'bill-add', name: '添加账单', en: 'Add a bill', q: A, page: 'bill-add' },
       { id: 'bill-manual', name: '手动添加账单', en: 'Add a bill by hand', q: A, page: 'bill-manual' },
+      { id: 'bill-repeat', name: '账单多久一次', en: 'How often it repeats', q: A, page: 'bill-manual', js: "APP.go('bill-repeat', { done: function () {} })",
+        note: '手动添加 Utility / Other 账单时点 Continue 打开', noteEn: 'Opens from Continue on Add a bill by hand, for a Utility or Other bill' },
+      { id: 'bill-leave', name: '不保存就离开？', en: 'Leave without saving?', kind: 'sheet', q: A, page: 'bill-manual', js: sheet('bill-leave'),
+        note: '手动添加 / 编辑账单时填了东西再点返回', noteEn: 'Opens from Back on Add a bill by hand (or Edit bill) once something is typed' },
       { id: 'bill-upload', name: '上传账单', en: 'Upload a bill', q: A, page: 'bill-upload' },
       { id: 'bill-sent', name: '账单已提交', en: 'Bill sent', q: A, page: 'bill-sent' },
       { id: 'bills-review', name: '审核中的账单', en: 'Bills in review', q: P + '&bills=review', page: 'bills-review' },
       { id: 'paid-bills', name: '已付账单', en: 'Paid bills', q: P, page: 'paid-bills' },
+      { id: 'bills-loans', name: '你的借款', en: 'Your loans', q: P, page: 'bills-loans' },
+      { id: 'bill-product', name: '一个借款产品', en: 'One loan product', q: P, tab: 'bills', js: "APP.go('bill-product', { seriesId: 'gloan' }, 'sheet')" },
       { id: 'documents', name: '文件', en: 'Documents', q: A, page: 'documents' },
       { id: 'plus-upload', name: 'Plus：上传账单', en: 'Plus: add your bills', q: A, page: 'plus-upload', states: [
         { name: '首次上传', en: 'First time', q: A + '&mode=express' },
