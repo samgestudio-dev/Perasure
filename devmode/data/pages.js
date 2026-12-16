@@ -32,7 +32,7 @@ window.DM_PAGES = (function () {
         { name: 'Express · 账单卡', en: 'Express · Bills card', q: A + '&mode=express' },
         { name: 'Plus · 本周到期', en: 'Plus · due this week', q: A + '&mode=plus&plus=approved' },
         { name: 'Plus · 账单审核中', en: 'Plus · bills in review', q: 'user=review&mode=plus&plus=review' },
-        { name: 'Plus · 账单被退回', en: 'Plus · bills sent back', q: 'user=review&mode=plus&plus=rejected' },
+        { name: 'Plus · 账单被退回', en: 'Plus · bills sent back', q: A + '&mode=express&plus=rejected' },   /* Express credit as usual, a strip under the card (owner, 2026-12-16) */
         { name: '只管账单', en: 'Bills only', q: 'user=new&mode=bills' }] }] },
     { id: 'loan', name: '借款', en: 'Borrow', pages: [
       { id: 'withdraw', name: '借款金额（Withdraw）', en: 'Amount (Withdraw)', q: A + '&loan=none', tab: 'home', js: 'APP.borrow()', host: true, note: '这一段运行的是 Withdraw demo 自己的代码（prototypes/withdraw-fund-flow/withdraw.js）', noteEn: 'This part runs the Withdraw demo’s own code (prototypes/withdraw-fund-flow/withdraw.js)' },

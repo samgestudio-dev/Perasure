@@ -51,16 +51,14 @@
   function more() { return h('div', { key: 'more', className: 'app-stack-8' }, h(PS.DotTitle, null, 'More from PeraSure'), h(PS.Banners, { items: AD.banners.map(function (b) {
     return Object.assign({}, b, { onClick: function () { APP.say('Offers aren’t part of the test app yet.'); } }); }) })); }
 
-  /* ---- Plus: the bills check (S.plus) — in review, sent back (upload others, or skip and stay on Express) ---- */
-  APP.skipPlus = function () {
-    APP.set({ mode: 'express', plus: 'none', path: 'express', pending: APP.S.pending.filter(function (x) { return !x.plus; }) });
-    APP.say('You’re on Express now');
-  };
+  /* ---- Plus: the bills check (S.plus) — in review; sent back: the Express credit card stays as it is (they can borrow) and a strip under
+     it says so and leads to the Plus upload, with why (owner, 2026-12-16) ---- */
+
   function plusCards(S) {
     if (S.plus === 'review') return [h(PS.StateCard, { key: 'plus', icon: 'history', title: 'We’re checking your bills', body: 'We check them by hand, usually within 2–12 hours. We’ll let you know in the app and by SMS.' }),
       h(PS.Card, { key: 'steps' }, h(PS.ReviewSteps, { step: 'review', items: [{ title: 'Bills sent' }, { title: 'In review', sub: 'Usually within 2–12 hours' }, { title: 'Your Plus result' }] }))];
-    if (S.plus === 'rejected') return [h(PS.StateCard, { key: 'plus', title: 'We couldn’t use these bills', body: 'We couldn’t read the due date on your credit card bill. Upload other bills, or skip and go on with Express.',
-      button: { label: 'Upload other bills', tone: 'white', onClick: function () { APP.go('plus-upload', { from: 'upgrade' }); } }, second: { label: 'Skip', onClick: APP.skipPlus } })];
+    if (S.plus === 'rejected') return [h(PS.Strip, { key: 'plus', raised: true, icon: 'info', chevron: true, title: 'We couldn’t use your bills for Plus',
+      sub: 'Add other bills to try again', onClick: function () { APP.go('plus-upload', { from: 'upgrade', again: true }); } })];
     return null;
   }
   APP.plusCards = plusCards;
@@ -88,7 +86,8 @@
     } else if (S.user === 'guest' || S.user === 'new') {
       body = [h(PS.Hero, Object.assign({ key: 'hero' }, AD.hero, { onClick: apply })), h(PS.Reviews, { key: 'rev', items: AD.reviews })].concat(trust());
     } else if (S.user === 'review') {
-      body = (plusCards(S) || [h(PS.StateCard, { key: 's', icon: 'history', title: st.title, body: st.body })]).concat([paymentCard(S), billsCard(S)]).concat(trust());
+      body = (S.plus === 'review' ? plusCards(S) : [h(PS.StateCard, { key: 's', icon: 'history', title: st.title, body: st.body })].concat(plusCards(S) || []))
+        .concat([paymentCard(S), billsCard(S)]).concat(trust());
     } else if (S.user === 'docs') {
       body = [h(PS.StateCard, { key: 's', title: st.title, body: st.body, timer: { label: 'Time remaining', value: st.timer }, button: { label: 'Add documents', tone: 'white', onClick: function () { APP.go('docs'); } } }),
         h(PS.Strip, { key: 'chat', raised: true, icon: 'support-chat', text: 'Have a question about your application? Chat with support!', chevron: true, onClick: APP.support })].concat(trust());
