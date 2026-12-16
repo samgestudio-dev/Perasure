@@ -28,7 +28,8 @@ The whole app in one prototype. Figma: file `barda5NcnFzxG7CHtISKsW`, page `38:1
 ## Tune
 
 Tune opens on **Pages** (owner, 2026-12-16): a search, **Latest changes** (the 5 newest, from `latest.js`) and every page and state
-by feature (Dev Mode's list, `devmode/data/pages.js`). A tap sets everything that state needs — every setting back to its default,
+by feature (Dev Mode's list, `devmode/data/pages.js`). A page with states opens its choices first (Default, then e.g. Three ·
+One · None coupons); a page without opens at once. A tap on a state sets everything it needs — every setting back to its default,
 then the page's own; Display stays — and opens it (sheets and states that need a tap are opened for you: `PSTune.takeRun()` in the
 opening screen). **Settings** holds every setting below, for mixing your own.
 

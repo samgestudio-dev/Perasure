@@ -13,7 +13,8 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   with its states in the gallery entries (`shared/gallery*.js`, shown in Dev Mode), added in the same commit as the screen that uses it — `app.css` / `screens-*.js` only place
   shared pieces and hold the flow. A visual change to a piece is made in the component, so the gallery shows it too.
 - **Tune opens on Pages** (owner, 2026-12-16: picking the right mix of settings for one state was too hard): every page and state
-  from `devmode/data/pages.js`, by feature; a tap sets all it needs and opens it. On top, **Latest changes** from
+  from `devmode/data/pages.js`, by feature; a page with states first shows them as choices (Default + its `states`; only real
+  states, none made up), and a tap on one sets all it needs and opens it. On top, **Latest changes** from
   `prototypes/app/latest.js`: **when you change an app page, put it at the top of `latest.js` in the same commit** (5 shown). A new
   page or state goes into `pages.js` (it then shows in Tune and Dev Mode). Settings holds the single settings.
 - States that can't be reached by tapping are switched in Tune → Settings (account, loan, coupons, network, code / ID / selfie outcomes, inbox,

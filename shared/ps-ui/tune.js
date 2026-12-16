@@ -11,7 +11,8 @@
    starts a group; the settings after it belong to it. kind 'scenario': special cases, each a test of its own (shown apart, tinted);
    lock: the group is dimmed and marked as not used while any scenario is on. A setting may carry desc (a line under its label).
    Pages (owner 2026-12-16: picking the right mix of settings to see one state was too hard): with jump: { sections, latest } the panel opens
-   on a Pages view — a search, Latest changes (at most 5) and every page by feature, each with its states. A tap sets everything that state
+   on a Pages view — a search, Latest changes (at most 5) and every page by feature. A page with states opens its states first (owner 2026-12-16: pick the preset, then go — e.g. three
+   coupons, one, none); a page without opens at once. A tap on a state sets everything it
    needs in one go (every setting back to its default, then the page's own; settings in groups without lock — Display — stay as they are)
    and opens it. sections: [{ name, en, pages: [{ id, name, en, q, page, tab, js, states: [{ name, en, q, js }] }] }] (the app passes Dev Mode's
    devmode/data/pages.js) · latest: [{ page: id, state: its en name (optional), date: 'YYYY-MM-DD', note }] (newest first).
@@ -71,6 +72,29 @@
     b.addEventListener('click', function () { jump(pg, st); });
     return b;
   }
+  /* a page with states: its row opens the choice — what it opens with (Default) and each state, as chips; a chip opens it */
+  function chip(pg, st, at) {
+    var b = el('button', 'tc'); b.type = 'button';
+    b.appendChild(el('span', null, st ? st.en : 'Default'));
+    var zh = st ? st.name : '默认'; if (zh && zh !== (st ? st.en : '')) b.appendChild(el('small', null, zh));
+    if (at === pg.id + (st ? '|' + st.en : '')) b.classList.add('on');
+    b.setAttribute('data-find', st ? (st.en + ' ' + st.name).toLowerCase() : '');
+    b.addEventListener('click', function () { jump(pg, st); });
+    return b;
+  }
+  function pick(pg, at) {
+    var box = el('div', 'tk'), hb = el('button', 'tj tj--has'); hb.type = 'button'; hb.setAttribute('aria-expanded', 'false');
+    var t = el('span', 'tjt'); t.appendChild(el('span', 'tjn', pg.en)); if (pg.name && pg.name !== pg.en) t.appendChild(el('span', 'tjz', pg.name));
+    hb.appendChild(t); hb.appendChild(el('small', null, (pg.states.length + 1) + ' states · pick one')); hb.appendChild(el('i', 'tgc'));
+    var body = el('div', 'tkb'), inner = el('div', 'tki');
+    inner.appendChild(chip(pg, null, at)); pg.states.forEach(function (st) { inner.appendChild(chip(pg, st, at)); });
+    body.appendChild(inner); box.appendChild(hb); box.appendChild(body);
+    function set(open) { box.classList.toggle('is-open', open); hb.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+    hb.addEventListener('click', function () { set(!box.classList.contains('is-open')); });
+    if ((at || '').split('|')[0] === pg.id) { set(true); hb.classList.add('is-at'); }
+    box.setAttribute('data-find', (pg.en + ' ' + pg.name).toLowerCase());
+    return box;
+  }
   function pagesView() {
     var J = cfg.jump, view = el('div', 'tv tv--pages'), byId = {};
     J.sections.forEach(function (sec) { sec.pages.forEach(function (pg) { byId[pg.id] = pg; }); });
@@ -82,15 +106,13 @@
       return row(pg, st, 'tj--new', short(x.date) + (x.note ? ' · ' + x.note : ''));
     }).filter(Boolean);
     if (news.length) { var nb = el('section', 'tl'); nb.appendChild(el('div', 'tgh', 'Latest changes')); news.forEach(function (b) { nb.appendChild(b); }); view.appendChild(nb); }
+    var atFull = ''; try { atFull = sessionStorage.getItem(cfg.key + '.at') || ''; } catch (e) {}
     var groups = J.sections.map(function (sec) {
       var box = el('section', 'tp is-shut'), hb = el('button', 'tgx'); hb.type = 'button'; hb.setAttribute('aria-expanded', 'false');
       var ht = el('span', 'tgh', sec.en); ht.appendChild(el('span', 'tpz', sec.name + ' · ' + sec.pages.reduce(function (n, pg) { return n + 1 + (pg.states || []).length; }, 0))); hb.appendChild(ht); hb.appendChild(el('i', 'tgc'));
       hb.addEventListener('click', function () { var shut = box.classList.toggle('is-shut'); hb.setAttribute('aria-expanded', shut ? 'false' : 'true'); });
       var body = el('div', 'tgb'), inner = el('div', 'tgi');
-      sec.pages.forEach(function (pg) {
-        inner.appendChild(row(pg, null, pg.states ? 'tj--has' : ''));
-        (pg.states || []).forEach(function (st) { inner.appendChild(row(pg, st, 'tj--st')); });
-      });
+      sec.pages.forEach(function (pg) { inner.appendChild(pg.states && pg.states.length ? pick(pg, atFull) : row(pg, null, '')); });
       body.appendChild(inner); box.appendChild(hb); box.appendChild(body); view.appendChild(box);
       return box;
     });
@@ -101,7 +123,14 @@
       var w = find.value.trim().toLowerCase();
       view.classList.toggle('is-find', !!w);
       groups.forEach(function (g) {
-        var hit = 0; [].forEach.call(g.querySelectorAll('.tj'), function (b) { var on = !w || b.getAttribute('data-find').indexOf(w) >= 0; b.hidden = !on; if (on) hit++; });
+        var hit = 0;
+        [].forEach.call(g.querySelectorAll('.tgi > .tj'), function (b) { var on = !w || b.getAttribute('data-find').indexOf(w) >= 0; b.hidden = !on; if (on) hit++; });
+        /* a page with states: shown with all its states when its name matches, else with the states that match */
+        [].forEach.call(g.querySelectorAll('.tk'), function (k) {
+          var all = !w || k.getAttribute('data-find').indexOf(w) >= 0, n = 0;
+          [].forEach.call(k.querySelectorAll('.tc'), function (c) { var on = all || c.getAttribute('data-find').indexOf(w) >= 0; c.hidden = !on; if (on) n++; });
+          k.hidden = !!w && !n; k.classList.toggle('is-found', !!w && !!n); if (n) hit++;
+        });
         g.hidden = !!w && !hit; g.classList.toggle('is-found', !!w && !!hit);
       });
     });
