@@ -101,10 +101,18 @@ window.DM_PAGES = (function () {
         { name: '账单到期日', en: 'Bill due date', q: A, js: "APP.swap('bill-manual', {}); " + sheet('date', '{ value: { y: 2026, m: 10, d: 12 }, min: { y: 2026, m: 0, d: 1 }, max: { y: 2028, m: 11, d: 31 } }') }] },
       { id: 'city', name: '选择城市', en: 'Select city', kind: 'sheet', q: 'user=new', page: 'kyc-check', js: sheet('city', '{}') }] },
     { id: 'account', name: '账户', en: 'Account', pages: [
-      { id: 'account', name: '我的', en: 'Account', q: A, tab: 'account', states: [{ name: '已登录', en: 'Logged in', q: A }, { name: '未登录', en: 'Logged out', q: 'user=guest' }, { name: 'Plus', en: 'Plus', q: A + '&mode=plus&plus=approved' }, { name: '只管账单', en: 'Bills only', q: 'user=new&mode=bills' }] },
-      { id: 'hub', name: '额度中心', en: 'Credit limit hub', q: A, page: 'hub' },
+      { id: 'account', name: '我的', en: 'Account', q: A, tab: 'account', states: [{ name: '已登录', en: 'Logged in', q: A }, { name: '未登录', en: 'Logged out', q: 'user=guest' }, { name: 'Plus', en: 'Plus', q: A + '&mode=plus&plus=approved' }, { name: '只管账单', en: 'Bills only', q: 'user=new&mode=bills' },
+        /* Express with bills sent for Plus: no Upgrade to Plus row any more (it shows only while S.plus is none) */
+        { name: 'Express · Plus 账单审核中', en: 'Express · Plus bills in review', q: A + '&mode=express&plus=review' }] },
+      { id: 'hub', name: '额度中心', en: 'Credit limit hub', q: A, page: 'hub', states: [
+        { name: '额度可用', en: 'Credit ready', q: A },
+        /* bills sent for Plus: the "Add a bill to raise your limit" card is gone (it shows only while S.plus is none) */
+        { name: 'Express · Plus 账单审核中', en: 'Express · Plus bills in review', q: A + '&mode=express&plus=review' }] },
       { id: 'credit', name: '额度记录', en: 'Credit history', q: A, page: 'credit' },
-      { id: 'inbox', name: '消息中心', en: 'Inbox', q: A, page: 'inbox', states: [{ name: '有未读', en: 'Unread', q: A + '&inbox=unread' }, { name: '全部已读', en: 'All read', q: A + '&inbox=read' }, { name: '没有消息', en: 'Empty', q: A + '&inbox=empty' }] },
+      { id: 'inbox', name: '消息中心', en: 'Inbox', q: A, page: 'inbox', states: [{ name: '有未读', en: 'Unread', q: A + '&inbox=unread' }, { name: '全部已读', en: 'All read', q: A + '&inbox=read' }, { name: '没有消息', en: 'Empty', q: A + '&inbox=empty' },
+        /* the Plus check's message on top (screens-account.js INBOX: S.plus approved / rejected) */
+        { name: '有未读 · 账单审核通过', en: 'Unread · bills checked', q: P + '&inbox=unread' },
+        { name: '有未读 · 账单被退回', en: 'Unread · bills sent back', q: A + '&mode=express&plus=rejected&inbox=unread' }] },
       { id: 'message', name: '消息详情', en: 'Message', q: A, js: "APP.go('message', { msg: { kind: 'Reminder', time: '5d ago', title: 'You have a new coupon', body: '25% off first-payment interest on your next loan. Use it before Nov 13, 2026.' } })", states: [
         { name: '新优惠券', en: 'New coupon', q: A },
         /* the inbox's own messages (screens-account.js INBOX), each with its button: Go to borrow · See your bills · Upload other bills */
@@ -144,6 +152,8 @@ window.DM_PAGES = (function () {
         { name: 'Express · Plus 介绍页（还没有账单）', en: 'Express · Plus pitch (no bills yet)', q: A },
         { name: 'Express · Plus 介绍页（没填完资料：Upgrade to Plus）', en: 'Express · Plus pitch (application not finished)', q: 'mode=express&user=new&loan=none' },
         { name: '只管账单 · 空', en: 'Bills only · empty', q: 'user=new&mode=bills&bills=none' },
+        /* Plus with nothing added yet keeps the bill tool's intro (PS.BillsPromo: Upload a bill · Add one by hand) */
+        { name: 'Plus · 还没有账单（介绍页）', en: 'Plus · no bills yet', q: P + '&bills=none' },
         { name: '版本 B · 在账单里还款', en: 'Version B · repay in Bills', q: P + '&nav=b&repayCoupons=3' }] },
       /* a bill opens the screen bill-detail, rising as a sheet over Bills (APP.go('bill-detail', { occId }, 'sheet')) */
       { id: 'bill', name: '账单详情', en: 'Bill detail', code: 'bill-detail', q: P, tab: 'bills', js: bill("'bpi-2'"), states: [
@@ -163,7 +173,9 @@ window.DM_PAGES = (function () {
       { id: 'bills-review', name: '审核中的账单', en: 'Bills in review', q: P + '&bills=review', page: 'bills-review' },
       { id: 'paid-bills', name: '已付账单', en: 'Paid bills', q: P, page: 'paid-bills' },
       { id: 'bills-loans', name: '你的借款', en: 'Your loans', q: P, page: 'bills-loans' },
-      { id: 'bill-product', name: '一个借款产品', en: 'One loan product', q: P, tab: 'bills', js: "APP.go('bill-product', { seriesId: 'gloan' }, 'sheet')" },
+      { id: 'bill-product', name: '一个借款产品', en: 'One loan product', q: P, tab: 'bills', js: "APP.go('bill-product', { seriesId: 'bpi' }, 'sheet')", states: [
+        { name: '网贷 / 信用卡', en: 'Loan app or card', q: P },
+        { name: 'PeraSure 借款（Repay）', en: 'PeraSure loan', q: P, js: "APP.go('bill-product', { seriesId: 'perasure' }, 'sheet')" }] },
       { id: 'documents', name: '文件', en: 'Documents', q: A, page: 'documents' },
       { id: 'plus-upload', name: 'Plus：上传账单', en: 'Plus: add your bills', q: A, page: 'plus-upload', states: [
         { name: '首次上传', en: 'First time', q: A + '&mode=express' },
