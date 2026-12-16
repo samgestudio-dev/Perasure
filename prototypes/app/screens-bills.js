@@ -402,7 +402,7 @@
   /* ---- upload a bill: what kind, then photos or files (screenshots are fine); we check it by hand before it shows ---- */
   var UPKINDS = ['Credit card bill', 'Loan app bill'], PICK = ['Take a photo', 'Choose from photos', 'Choose from files'], fid = 0, sendFailed = false;
   APP.screen('bill-upload', function BillUpload() {
-    var S = APP.use(), ks = R.useState(''), kind = ks[0], fs = R.useState([]), files = fs[0], op = R.useState(true), open = op[0], pk = R.useState(false), pick = pk[0], anchor = R.useRef(null), timers = R.useRef({});
+    var S = APP.use(), ks = R.useState(''), kind = ks[0], fs = R.useState([]), files = fs[0], op = R.useState(true), open = op[0], pk = R.useState(false), pick = pk[0], ke = R.useState(false), kindErr = ke[0], anchor = R.useRef(null), timers = R.useRef({});
     R.useEffect(function () { return function () { Object.keys(timers.current).forEach(function (k) { clearInterval(timers.current[k]); }); }; }, []);
     function patch(id, ch) { fs[1](function (all) { return all.map(function (x) { return x.id === id ? Object.assign({}, x, ch) : x; }); }); }
     function upload(id) {
@@ -418,7 +418,8 @@
     }
     var ready = kind && files.some(function (x) { return x.state === 'done'; });
     function send() {
-      if (!kind) { APP.say('Choose what kind of bill it is.'); return; }
+      /* no kind chosen: a red line under What kind of bill, not a banner (owner, 2026-12-16); it goes once a kind is picked */
+      if (!kind) { ke[1](true); return; }
       if (!ready) { APP.say('Add at least one photo or file.'); return; }
       APP.run(function () {
         if (T.net === 'error' && !sendFailed) { sendFailed = true; APP.say('We couldn’t send your bill. Your files are still here. Check your connection and try again.', 4200); return; }
@@ -429,7 +430,8 @@
     return h(APP.Page, { title: '', colBottom: 140, bottom: h(PS.BottomBar, null, h(PS.Button, { block: true, inactive: !ready, onClick: send }, 'Send for checking')) },
       h(APP.Head, { title: 'Upload a bill', body: 'Your latest statement from a credit card or a loan app. Screenshots are fine.' }),
       h('div', { className: 'app-stack-16' },
-        h(PS.FormField, { label: 'What kind of bill', value: kind, placeholder: 'Choose', menu: { options: UPKINDS, onPick: ks[1] } }),
+        h(PS.FormField, { label: 'What kind of bill', value: kind, placeholder: 'Choose', error: kindErr ? 'Choose what kind of bill it is.' : null,
+          menu: { options: UPKINDS, onPick: function (k) { ks[1](k); ke[1](false); } } }),
         h(PS.DocCard, { title: kind || 'Your bill', sub: 'Make sure the name, the amount due and the due date can be read', open: open, onToggle: function () { op[1](!open); },
           onAdd: function (el) { anchor.current = el; pk[1](true); },
           files: files.map(function (x) { return Object.assign({}, x, { onRemove: function () { clearInterval(timers.current[x.id]); fs[1](files.filter(function (y) { return y.id !== x.id; })); }, onRetry: function () { upload(x.id); } }); }) }),
