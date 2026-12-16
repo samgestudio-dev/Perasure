@@ -19,7 +19,7 @@ window.APP = (function () {
     coupons: CS.coupons(T.coupons == null ? 'all' : T.coupons), used: CS.used,
     /* Bills (spec 2026-12-11): the product picked after sign-up, the Plus bills check, bills typed in or removed, payments marked paid,
        uploads waiting for our check, how many payments Pay from Bills ticks, the path picked on the choice page, reminders per bill */
-    mode: T.mode || 'express', plus: T.plus || 'none', added: [], removed: [], paid: {}, payTicks: null, path: null, reminders: {}, promoClosed: false,
+    mode: T.mode || 'express', plus: T.plus || 'none', added: [], removed: [], paid: {}, payTicks: null, path: null, reminders: {}, promoClosed: false, plusSeen: false,   /* plusSeen: the sent-back strip on Home was tapped (it then stays away) */
     pending: (String(T.bills) === 'review' ? [{ id: 'u1', kind: 'Credit card bill', files: 2 }, { id: 'u2', kind: 'Loan app bill', files: 1 }] : [])
       .concat(T.plus === 'review' ? [{ id: 'pcard', kind: 'Credit card bill', files: 1, plus: true }] : []),   /* plus: sent for the Plus check */
     inbox: null, method: { kind: 'wallet', id: 'gcash', name: 'GCash', last4: '4057' }, order: null, phone: '9171236789'

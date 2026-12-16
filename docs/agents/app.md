@@ -118,8 +118,9 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   application (path 'plus'), whose last step asks for the bill (`plus-upload`, from 'apply'); that step has **Skip**, which asks
   first (`PlusSkip` sheet `plus-skip`: what they'd miss) and then sends the application with Express (owner, 2026-12-14).
 - **Plus bills sent back** (Tune → Plus bills check: Sent back; owner, 2026-12-16): Home is the Express credit card as usual (they can
-  borrow) with a `PS.Strip` under it, "We couldn’t use your bills for Plus", leading to `plus-upload` (`again`: its text says why);
-  no Next payment or coupons card in this state.
+  borrow) with a `PS.Strip` under it, "We couldn’t use your bills for Plus", leading to the Bills tab (for Express: the Plus pitch);
+  the strip goes away once tapped (`S.plusSeen`). The demo shows no Next payment or coupons card here, but that is not a rule: the real
+  app shows them by the business logic (written for developers in `pages.js` → home → `handoff`).
   The bills page (`plus-upload`) opens on two `PS.KindUpload` groups, Required (credit card / loan app) and Optional (payslip, bank
   statement, utility bill), each a row of dashed pills, one per kind: tapping one opens the photo / file menu, and each kind added becomes
   a card (owner, 2026-12-16: no empty box per kind up front, and never two menus in a row).

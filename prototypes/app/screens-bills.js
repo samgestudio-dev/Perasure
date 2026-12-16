@@ -471,8 +471,7 @@
     var skip = from === 'apply' ? [APP.tune(), h(PS.Glass, { key: 'skip', round: false, onClick: function () { APP.open('plus-skip'); } }, 'Skip')] : undefined;
     return h(APP.Page, { title: '', colBottom: 140, right: skip, bottom: h(PS.BottomBar, null, h(PS.Button, { block: true, inactive: !ready, onClick: submit }, 'Submit')) },
       from === 'declined' ? h(APP.Head, { title: 'Add a bill', body: 'A credit card or loan app bill gives us more to go on when you apply again. Screenshots are fine.' })   /* no upgrade, no limit (spec) */
-        : h(APP.Head, { title: 'Add your bills for Plus', body: (p.params && p.params.again ? 'We couldn’t read the due date on your credit card bill, so add another one. ' : '')   /* from the sent-back strip on Home */
-          + 'We check them by hand, usually within 2–12 hours. Screenshots are fine.' }),
+        : h(APP.Head, { title: 'Add your bills for Plus', body: 'We check them by hand, usually within 2–12 hours. Screenshots are fine.' }),
       h('div', { className: 'app-stack-20' },
         docs('REQUIRED · ADD AT LEAST ONE', PLUS_REQ),
         docs('OPTIONAL', PLUS_OPT),

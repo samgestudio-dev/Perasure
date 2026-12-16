@@ -52,13 +52,14 @@
     return Object.assign({}, b, { onClick: function () { APP.say('Offers aren’t part of the test app yet.'); } }); }) })); }
 
   /* ---- Plus: the bills check (S.plus) — in review; sent back: the Express credit card stays as it is (they can borrow) and a strip under
-     it says so and leads to the Plus upload, with why (owner, 2026-12-16) ---- */
+     it says so and leads to the Bills tab (owner, 2026-12-16) ---- */
 
   function plusCards(S) {
     if (S.plus === 'review') return [h(PS.StateCard, { key: 'plus', icon: 'history', title: 'We’re checking your bills', body: 'We check them by hand, usually within 2–12 hours. We’ll let you know in the app and by SMS.' }),
       h(PS.Card, { key: 'steps' }, h(PS.ReviewSteps, { step: 'review', items: [{ title: 'Bills sent' }, { title: 'In review', sub: 'Usually within 2–12 hours' }, { title: 'Your Plus result' }] }))];
-    if (S.plus === 'rejected') return [h(PS.Strip, { key: 'plus', raised: true, icon: 'info', chevron: true, title: 'We couldn’t use your bills for Plus',
-      sub: 'Add other bills to try again', onClick: function () { APP.go('plus-upload', { from: 'upgrade', again: true }); } })];
+    /* shown until it is tapped once (S.plusSeen; the real app remembers it per account — Dev Mode → Home → handoff) */
+    if (S.plus === 'rejected' && !S.plusSeen) return [h(PS.Strip, { key: 'plus', raised: true, icon: 'info', chevron: true, title: 'We couldn’t use your bills for Plus',
+      sub: 'Add other bills to try again', onClick: function () { APP.set({ plusSeen: true, tab: 'bills' }); } })];   /* to the Bills tab: for Express that is the Plus pitch (owner, 2026-12-16) */
     return null;
   }
   APP.plusCards = plusCards;
@@ -123,7 +124,8 @@
               onWithdraw: function () { APP.borrow(); }, onInfo: function (e) { APP.tipAt(e.currentTarget, tip, null, { icon: 'pending' }); } }),
         plusCards(S),   /* Express moving up to Plus: the check shows under the credit card */
         update ? h(PS.Strip, { key: 'upd', raised: true, icon: 'info', title: 'You have updates on your loan', sub: 'Tap to view the latest status', count: 1, onClick: function () { APP.go('order'); } }) : null,
-        /* Plus bills sent back: only the card and the strip — no Next payment, no coupons (owner, 2026-12-16) */
+        /* Plus bills sent back: the demo shows only the card and the strip — no Next payment, no coupons (owner, 2026-12-16). FOR DEVELOPERS:
+           not a rule — in the real app both follow the business logic (a payment due / coupons held: show them); see Dev Mode → Home → handoff */
         sentBack ? null : paymentCard(S), billsCard(S),
         sentBack ? null : h(PS.HomeCoupons, { key: 'coupons', coupons: cards, onOpen: function () { APP.go('coupons'); } }), more()].concat(trust());
     }

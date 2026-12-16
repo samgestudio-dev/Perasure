@@ -33,7 +33,15 @@ window.DM_PAGES = (function () {
         { name: 'Plus · 本周到期', en: 'Plus · due this week', q: A + '&mode=plus&plus=approved' },
         { name: 'Plus · 账单审核中', en: 'Plus · bills in review', q: 'user=review&mode=plus&plus=review' },
         { name: 'Plus · 账单被退回', en: 'Plus · bills sent back', q: A + '&mode=express&plus=rejected' },   /* Express credit as usual, a strip under the card (owner, 2026-12-16) */
-        { name: '只管账单', en: 'Bills only', q: 'user=new&mode=bills' }] }] },
+        { name: '只管账单', en: 'Bills only', q: 'user=new&mode=bills' }],
+        handoff: {   /* owner, 2026-12-16 */
+          rules: [
+            ['Plus · 账单被退回 / Plus · bills sent back', { zh: '额度主卡照常显示、可以借款；主卡下方一张通知卡 “We couldn’t use your bills for Plus”，点击进入 Bills 首页（Express 用户在这里看到升级 Plus 的页面）。',
+              en: 'The credit card shows as usual and they can borrow; under it a strip, “We couldn’t use your bills for Plus”, opens the Bills tab (for Express, the page about moving up to Plus).' }],
+            { zh: '退回通知卡只出现到第一次点击为止：点过一次就不再显示（按账号记住，例如后端记一个已读标记）。再次提交账单后按新的审核结果显示。',
+              en: 'The sent-back strip shows until it is tapped once, then never again (remember it per account, e.g. a seen flag on the server). New bills sent: show by the new result.' }],
+          deviation: [{ zh: 'Next payment 和优惠券卡片按业务逻辑来：用户有待还款 / 有券就照常显示。demo 的 “账单被退回” 状态里把它们隐藏了，只是为了让画面聚焦在退回通知上，不是规则。',
+            en: 'Next payment and the coupons card follow the business rules: show them whenever the user has a payment due or coupons. The demo hides them in “Plus · bills sent back” only to keep the screen on the strip; it is not a rule.' }] } }] },
     { id: 'loan', name: '借款', en: 'Borrow', pages: [
       { id: 'withdraw', name: '借款金额（Withdraw）', en: 'Amount (Withdraw)', q: A + '&loan=none', tab: 'home', js: 'APP.borrow()', host: true, note: '这一段运行的是 Withdraw demo 自己的代码（prototypes/withdraw-fund-flow/withdraw.js）', noteEn: 'This part runs the Withdraw demo’s own code (prototypes/withdraw-fund-flow/withdraw.js)' },
       { id: 'amount', name: '输入金额（备用页）', en: 'Amount (fallback)', q: A, page: 'amount', note: 'Withdraw 加载失败时才出现', noteEn: 'Shows only when the Withdraw demo can’t load' },
