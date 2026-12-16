@@ -250,13 +250,15 @@
       h(m.button, Object.assign({ type: 'button', className: 'ps-file__btn', 'aria-label': btn.label, onClick: btn.on }, PS.press(true)), h(PS.Icon, { name: btn.icon, size: 16, color: btn.color })));
   };
   /* DocCard: one kind of document (DS "File catalog sheet", 9465:26742 / 9473:27722) — its name and what counts, a + until a file is added, then
-     its files (a chevron folds them), with a dashed "Add files" under them. title · sub · files [FileRow props + id] · open · onToggle · onAdd(element) */
+     its files (a chevron folds them), with a dashed "Add files" under them; once every file is in, the line under the name takes a green tick.
+     title · sub · files [FileRow props + id] · open · onToggle · onAdd(element) · inset (no card of its own: a row in a list card, KindUpload) */
   PS.DocCard = function DocCard(p) {
     var plus = R.useRef(null), add = R.useRef(null), n = (p.files || []).length, done = (p.files || []).filter(function (f) { return f.state === 'done'; }).length;
     var sub = !n ? p.sub : done === n ? n + ' file' + (n === 1 ? '' : 's') + ' uploaded' : done + ' of ' + n + ' uploaded';
-    return h('div', { className: PS.cx('ps-doc', n && 'has-files', p.open && 'is-open') },
+    return h('div', { className: PS.cx('ps-doc', p.inset && 'ps-doc--inset', n && 'has-files', p.open && 'is-open') },
       h(m.button, Object.assign({ type: 'button', className: 'ps-doc__head', ref: plus, onClick: function () { if (n) p.onToggle(); else p.onAdd(plus.current); } }, PS.press()),
-        h('span', { className: 'ps-doc__text' }, h('span', { className: 'ps-t-label-md-light' }, p.title), h(PS.Swap, { k: sub, y: MT.Y.digit, block: true }, h('span', { className: 'ps-t-caption-xs ps-c-placeholder' }, sub))),
+        h('span', { className: 'ps-doc__text' }, h('span', { className: 'ps-t-label-md-light' }, p.title), h(PS.Swap, { k: sub, y: MT.Y.digit, block: true }, n && done === n ? h('span', { className: 'ps-t-caption-xs ps-doc__ok' }, h(PS.Icon, { name: 'check', size: 8, color: 'var(--fg-success-strong)' }), sub)
+          : h('span', { className: 'ps-t-caption-xs ps-c-placeholder' }, sub))),
         h(PS.Swap, { k: n ? 'c' : 'a' }, n ? h(PS.Icon, { name: 'chevron-right', size: 16, color: 'primary', className: 'ps-doc__chev' }) : h(PS.Icon, { name: 'add', size: 16, color: 'primary' }))),
       h(AP, { initial: false }, n && p.open ? h(m.div, { key: 'files', className: 'ps-doc__body', initial: { height: 0, opacity: 0 },
         animate: { height: 'auto', opacity: 1, transition: { height: Object.assign({}, MT.SPRING, { restDelta: 0.5 }), opacity: MT.ENTER } },

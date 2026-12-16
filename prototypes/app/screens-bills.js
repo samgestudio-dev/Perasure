@@ -445,8 +445,12 @@
 
   /* ---- Plus: the bills we check for a higher limit — at least one credit card or loan app bill; payslips, bank statements and utility bills
      help but aren't needed. from 'apply' (the last step of an application), 'upgrade' (Express moving up) or 'bills' (Bills only applying) ---- */
-  var PLUS_REQ = [{ id: 'card', title: 'Credit card bill' }, { id: 'loan', title: 'Loan app bill' }];
-  var PLUS_OPT = [{ id: 'payslip', title: 'Payslip' }, { id: 'bank', title: 'Bank statement' }, { id: 'utility', title: 'Utility bill' }];
+  /* each kind with a short line on what counts (the checklist rows, owner 2026-12-16) */
+  var PLUS_REQ = [{ id: 'card', title: 'Credit card bill', sub: 'Your latest statement' }, { id: 'loan', title: 'Loan app bill', sub: 'From another loan app you use' }];
+  var PLUS_OPT = [{ id: 'payslip', title: 'Payslip', sub: 'Your latest one' }, { id: 'bank', title: 'Bank statement', sub: 'Your latest statement' },
+    { id: 'utility', title: 'Utility bill', sub: 'Power, water or internet' }];
+  /* what makes a bill we can use (Mobbin: Cleo's "Make sure", Walmart's checklist) — under the groups */
+  var PLUS_TIPS = ['Your name', 'The amount and the due date', 'The whole page, nothing cut off'];
   APP.screen('plus-upload', function PlusUpload(p) {
     var from = p.params && p.params.from || 'upgrade', fs = R.useState({}), files = fs[0];
     function add(kind, how) {
@@ -456,7 +460,7 @@
     }
     function remove(kind, i) { fs[1](function (all) { var n = Object.assign({}, all); n[kind] = (n[kind] || []).filter(function (x, k) { return k !== i; }); return n; }); }
     var ready = PLUS_REQ.some(function (k) { return (files[k.id] || []).length; });
-    /* each group opens on a dashed pill per kind: tap one, then the photo or file — one menu, never two (owner, 2026-12-16) */
+    /* a checklist row per kind, in a fixed order: tap +, then the photo or file — one menu, never two (owner, 2026-12-16) */
     function docs(label, kinds) {
       return h(PS.KindUpload, { label: label, kinds: kinds, files: files, max: 3, onAdd: add, onRemove: remove, onFull: function () { APP.say('You can add up to 3 files for each one.'); } });
     }
@@ -475,8 +479,12 @@
       from === 'declined' ? h(APP.Head, { title: 'Add a bill', body: 'A credit card or loan app bill gives us more to go on when you apply again. Screenshots are fine.' })   /* no upgrade, no limit (spec) */
         : h(APP.Head, { title: 'Add your bills for Plus', body: 'We check them by hand, usually within 2–12 hours. Screenshots are fine.' }),
       h('div', { className: 'app-stack-20' },
+        /* sent back: say why first, so the next bills don't go the same way (the reason the inbox message gives) */
+        APP.S.plus === 'rejected' ? h(PS.Strip, { note: true, tone: 'negative', icon: 'info', title: 'We couldn’t use your last bills',
+          sub: 'We couldn’t read the due date on your credit card bill. Try a clearer photo, or add another bill.' }) : null,
         docs('REQUIRED · ADD AT LEAST ONE', PLUS_REQ),
         docs('OPTIONAL', PLUS_OPT),
+        h(PS.Section, { label: 'MAKE SURE THE BILL SHOWS' }, h(PS.Bullets, { items: PLUS_TIPS })),
         h(PS.FileNote, null, 'Supports JPG, JPEG, PNG and PDF')));
   });
 

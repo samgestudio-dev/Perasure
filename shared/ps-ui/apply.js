@@ -180,30 +180,26 @@
           onPick: function (o) { ms[1](false); p.onAdd(o); } })),
       p.note ? h(PS.FileNote, null, p.note) : null);
   };
-  /* KindUpload: one group of documents added by kind (the Plus bills page, owner 2026-12-16) — so the page opens on one short row of choices per
-     group, not an empty box per kind, and only one menu is ever opened (owner: never two popovers in a row). A card for each kind that has files
-     (PS.DocCard: its files, a chevron to fold them, Add files), then a dashed pill for each kind not added yet ("+ Payslip"): tapping one opens
-     Take a photo / Choose from photos / Choose from files. A kind whose last file is removed gets its pill back; with every kind added the pills go.
-     label (over the group) · kinds [{ id, title }] · files { kindId: [{ name, size, pic }] } · max (3 a kind) · onAdd(kindId, option) ·
+  /* KindUpload: one group of documents added by kind (the Plus bills page) — a checklist: one white card per group, a row per kind in a fixed
+     order (owner 2026-12-16, after Mobbin: Shopify, Stake, Lightyear), so nothing moves when a file goes in. A row is a DocCard (inset): its
+     name and what counts, a + until a file is added, then "1 file uploaded" with a green tick, its files (a chevron folds them) and Add files.
+     Tapping + opens Take a photo / Choose from photos / Choose from files — one menu, never two (owner).
+     label (over the group) · kinds [{ id, title, sub }] · files { kindId: [{ name, size, pic }] } · max (3 a kind) · onAdd(kindId, option) ·
      onRemove(kindId, index) · onFull(kindId) (Add files on a kind that has max) */
   var SOURCES = ['Take a photo', 'Choose from photos', 'Choose from files'];
   PS.KindUpload = function KindUpload(p) {
     var files = p.files || {}, max = p.max || 3, anchor = R.useRef(null), ms = R.useState(null), menu = ms[0], os = R.useState({}), open = os[0];
     function of(k) { return files[k.id] || []; }
-    var has = p.kinds.filter(function (k) { return of(k).length; }), left = p.kinds.filter(function (k) { return !of(k).length; });
     function source(k, el) { if (of(k).length >= max) { if (p.onFull) p.onFull(k.id); return; } anchor.current = el; ms[1](k.id); }
     return h('div', { className: PS.cx('ps-kup', p.className) },
       p.label ? h(PS.SectionLabel, null, p.label) : null,
-      h(AP, { initial: false }, has.map(function (k) {
-        return h(m.div, { key: k.id, initial: { opacity: 0, y: PS.px(8) }, animate: { opacity: 1, y: 0, transition: MT.ENTER }, exit: { opacity: 0, transition: MT.LEAVE } },
-          h(PS.DocCard, { title: k.title, open: open[k.id] !== false, onToggle: function () { var n = Object.assign({}, open); n[k.id] = open[k.id] === false; os[1](n); },
+      h('div', { className: 'ps-kup__list' }, p.kinds.map(function (k, i) {
+        return h(R.Fragment, { key: k.id }, i ? h(PS.Divider) : null,
+          h(PS.DocCard, { inset: true, title: k.title, sub: k.sub, open: open[k.id] !== false,
+            onToggle: function () { var n = Object.assign({}, open); n[k.id] = open[k.id] === false; os[1](n); },
             onAdd: function (el) { source(k, el); },
-            files: of(k).map(function (f, i) { return { id: f.name + i, name: f.name, size: f.size, pic: f.pic, state: 'done', onRemove: function () { p.onRemove(k.id, i); } }; }) }));
+            files: of(k).map(function (f, j) { return { id: f.name + j, name: f.name, size: f.size, pic: f.pic, state: 'done', onRemove: function () { p.onRemove(k.id, j); } }; }) }));
       })),
-      left.length ? h('div', { className: 'ps-kup__kinds' }, left.map(function (k) {
-        return h(m.button, Object.assign({ key: k.id, type: 'button', className: 'ps-kup__kind ps-c-brand', onClick: function (e) { source(k, e.currentTarget); } }, PS.press()),
-          h(PS.Icon, { name: 'add', size: 16, color: 'brand' }), h('span', null, k.title));
-      })) : null,
       h(PS.Popover, { open: !!menu, anchor: anchor, label: 'Add a file', options: SOURCES, onClose: function () { ms[1](null); },
         onPick: function (o) { var id = menu; ms[1](null); var n = Object.assign({}, open); n[id] = true; os[1](n); p.onAdd(id, o); } }));
   };

@@ -137,7 +137,9 @@ window.DM_PAGES = (function () {
       { id: 'bills-review', name: '审核中的账单', en: 'Bills in review', q: P + '&bills=review', page: 'bills-review' },
       { id: 'paid-bills', name: '已付账单', en: 'Paid bills', q: P, page: 'paid-bills' },
       { id: 'documents', name: '文件', en: 'Documents', q: A, page: 'documents' },
-      { id: 'plus-upload', name: 'Plus：上传账单', en: 'Plus: add your bills', q: A, page: 'plus-upload' }] },
+      { id: 'plus-upload', name: 'Plus：上传账单', en: 'Plus: add your bills', q: A, page: 'plus-upload', states: [
+        { name: '首次上传', en: 'First time', q: A + '&mode=express' },
+        { name: '被退回后重传', en: 'After bills were sent back', q: A + '&mode=express&plus=rejected' }] }] },
     { id: 'other', name: '其他', en: 'Other', pages: [
       { id: 'missing', name: '未上线页面', en: 'Not built yet', q: A, page: 'missing' }] }];
   var BY = {};

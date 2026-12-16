@@ -122,8 +122,10 @@ rest of the app from Figma (pre-rebrand app file `barda5NcnFzxG7CHtISKsW`, page 
   whose Upload a bill then opens `plus-upload` from 'upgrade', not the bill tool's `bill-upload`); the strip goes away once tapped (`S.plusSeen`). The demo shows no Next payment or coupons card here, but that is not a rule: the real
   app shows them by the business logic (written for developers in `pages.js` → home → `handoff`).
   The bills page (`plus-upload`) opens on two `PS.KindUpload` groups, Required (credit card / loan app) and Optional (payslip, bank
-  statement, utility bill), each a row of dashed pills, one per kind: tapping one opens the photo / file menu, and each kind added becomes
-  a card (owner, 2026-12-16: no empty box per kind up front, and never two menus in a row).
+  statement, utility bill), each a checklist card with a fixed row per kind (its name and what counts, a +): tapping + opens the photo /
+  file menu, and the row opens in place to show its files with a green "1 file uploaded" (owner, 2026-12-16, after Mobbin: nothing moves
+  when a file goes in, never two menus in a row). Under the groups, "Make sure the bill shows" (`PS.Bullets`); when the bills were sent
+  back (`S.plus` 'rejected') the page opens on why (`PS.Strip` note, the inbox message's reason).
   After a bill is sent, `bill-sent` is a whole-screen `PS.CoinResult` laid out as the loan's Order submit (owner, 2026-12-16): the 72 coin and "Sending your bill…" letter by letter, then "We’ve got your bill." as it lands on the tick, the text and Done.
   New art in that flat style comes from the existing GSAP animations or is drawn in code, never generated (owner).
 - **Defaults change nothing that was there before:** Tune's defaults are Express, no Plus check, sample bills and navigation A, so every

@@ -27,9 +27,10 @@
   /* Strip: a white one-line card that leads somewhere · icon (bare, 24, Fg/Default — Figma Strip: no tile; info / support-chat use their
      Figma "Filled" versions) · tone brand | negative (negative: on a red 28 px tile)
      title + sub (loan updates: 58 px tall, radius 20) · text (one two-line text: 64 px tall, radius 24 — lg) · count (green badge) · chevron · onClick
-     raised: the default shadow (on home) */
+     raised: the default shadow (on home) · note (not tappable: a message on a page, e.g. why the Plus bills were sent back) */
   PS.Strip = function Strip(p) {
-    return h(m.button, Object.assign({ type: 'button', className: PS.cx('ps-strip', (p.lg || p.text) && 'ps-strip--lg', p.raised && 'ps-strip--raised', p.className), onClick: p.onClick }, PS.press()),
+    var cls = PS.cx('ps-strip', (p.lg || p.text) && 'ps-strip--lg', p.raised && 'ps-strip--raised', p.className);
+    return h(p.note ? 'div' : m.button, p.note ? { className: cls } : Object.assign({ type: 'button', className: cls, onClick: p.onClick }, PS.press()),
       p.tone === 'negative' ? h('span', { className: 'ps-tile is-negative' }, h(PS.Icon, { name: p.icon || 'info', size: 20, color: 'inverse' }))
         : h(PS.Icon, { name: FILLED[p.icon || 'info'] || p.icon, size: 24, color: 'primary', className: 'ps-strip__icon' }),
       h('span', { className: 'ps-strip__text' }, p.text ? h('span', { className: 'ps-t-title-14' }, p.text) : h(R.Fragment, null,

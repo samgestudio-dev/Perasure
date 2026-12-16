@@ -832,7 +832,7 @@ html.ps-climit-on, html.ps-climit-on body, html.ps-climit-on .ps-frame { backgro
 .ps-payment__sum { display: flex; flex-direction: column; gap: var(--spacing-gap-sm); }
 .ps-payment__note { position: relative; display: flex; flex-direction: column; gap: var(--spacing-gap-xs); padding: var(--spacing-padding-md); border-radius: var(--radius-sm); background: var(--bg-danger-muted); }
 .ps-payment__note > p:first-child { font: var(--font-weight-semi-bold) var(--font-size-caption-sm)/var(--font-line-height-caption-sm) var(--font-family-body); color: var(--fg-muted); padding-right: var(--spacing-padding-lg); }
-.ps-payment__note > p:nth-child(2) { padding-right: var(--spacing-padding-2xl); }
+.ps-payment__note > p:nth-child(2) { padding-right: var(--spacing-padding-2xl-plus); }
 .ps-payment__note > button { position: absolute; right: var(--spacing-padding-md); top: var(--spacing-padding-md); display: flex; }
 .ps-state { padding: var(--spacing-padding-lg); gap: var(--spacing-gap-md); }
 .ps-state--tight { padding: var(--spacing-padding-md); }
@@ -1148,6 +1148,8 @@ img.ps-file__type { object-fit: cover; }
 .ps-doc__head { display: flex; align-items: center; gap: var(--spacing-gap-lg); width: 100%; padding: var(--spacing-padding-md) var(--spacing-padding-md) var(--spacing-padding-md) var(--spacing-padding-lg); text-align: left; touch-action: manipulation; }
 .ps-doc__text { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-gap-xs); color: var(--fg-default); }
 .ps-doc__text .ps-t-caption-xs { display: block; } /* a block, so the line under the title is its own 14 px line (inline, it sat 5 px low) */
+.ps-doc--inset { border-radius: 0; background: none; }   /* a row in KindUpload's list card */
+.ps-doc__text .ps-doc__ok { display: flex; align-items: center; gap: var(--spacing-gap-xs); color: var(--fg-success-strong); }   /* every file in: the tick and "1 file uploaded" in green, like FileRow's Uploaded */
 .ps-doc__chev { transform: rotate(90deg); transition: transform 0.24s cubic-bezier(0.22, 0.61, 0.36, 1); }
 .ps-doc.is-open .ps-doc__chev { transform: rotate(-90deg); }
 .ps-doc__body { overflow: hidden; }
@@ -1250,7 +1252,7 @@ html.ps-edge .ps-cam { top: calc(-1 * var(--e)); }   /* iOS 26 edge mode: black 
 .ps-selfie__video { position: absolute; inset: 0.5rem; width: 11.5rem; height: 11.5rem; border-radius: 50%; object-fit: cover; background: #000; transform: scaleX(-1); }
 .ps-selfie__state { position: absolute; inset: 0.5rem; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spacing-gap-2xs); }   /* the 26 mark, 2, the word (Section-title/sm) */
 .ps-selfie__state.is-brand { color: var(--fg-accent); } .ps-selfie__state.is-negative { color: var(--fg-danger); }
-.ps-selfie__none { position: absolute; inset: 0.5rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: var(--spacing-padding-2xl); text-align: center; color: var(--fg-on-emphasis); }
+.ps-selfie__none { position: absolute; inset: 0.5rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: var(--spacing-padding-2xl-plus); text-align: center; color: var(--fg-on-emphasis); }
 /* ---- FaceCamera (DS 8667:28313): black, an oval of 260 × 334, the hint under it ---- */
 .ps-face { position: absolute; inset: 0; background: var(--palette-base-black);   /* Figma 11203:17058 / 17105: pure black */
   color: var(--fg-on-emphasis); display: flex; flex-direction: column; align-items: center; }
@@ -1259,7 +1261,7 @@ html.ps-edge .ps-face { top: calc(-1 * var(--e)); height: calc(100% + var(--e));
 html.ps-edge .ps-face__top { padding-top: calc(var(--ps-status-h) + var(--spacing-padding-lg) + var(--e)); }
 .ps-face__top > span { width: 2.5rem; }
 .ps-face__back { background: var(--palette-alpha-white-20) !important; color: var(--fg-on-emphasis); box-shadow: none !important; }
-.ps-face__oval { position: relative; margin-top: var(--spacing-section-xl); width: 16.25rem; height: 20.875rem; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 var(--spacing-padding-4xl);
+.ps-face__oval { position: relative; margin-top: var(--spacing-section-xl-plus); width: 16.25rem; height: 20.875rem; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 var(--spacing-padding-4xl);
   box-shadow: inset 0 0 0 var(--stroke-width-strong) var(--fg-on-emphasis); background: var(--palette-navy-950); }
 .ps-face__oval > video, .ps-face__oval > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); z-index: -0; }
 .ps-face__oval > img { transform: none; }
@@ -1289,12 +1291,10 @@ html.ps-edge .ps-face__top { padding-top: calc(var(--ps-status-h) + var(--spacin
 .ps-files__btn.has-files { padding-left: var(--spacing-padding-lg); padding-right: var(--spacing-padding-lg); }
 .ps-files__btn > span:first-child { display: inline-flex; align-items: center; gap: var(--spacing-gap-sm); font: var(--font-weight-medium) var(--font-size-label-md)/var(--font-line-height-label-md) var(--font-family-label); }
 .ps-files__note { display: flex; align-items: center; gap: var(--spacing-gap-xs); padding: 0 var(--spacing-padding-sm); }
-/* KindUpload: documents added by kind (the Plus bills page) — the kinds' cards, then a dashed pill for each kind not added yet */
+/* KindUpload: documents added by kind (the Plus bills page) — a checklist card per group, a DocCard row per kind, a line between rows */
 .ps-kup { position: relative; display: flex; flex-direction: column; gap: var(--spacing-gap-md); }
-.ps-kup__kinds { display: flex; flex-wrap: wrap; gap: var(--spacing-gap-sm); }
-.ps-kup__kind { height: 2.75rem; display: inline-flex; align-items: center; gap: var(--spacing-gap-sm); padding: 0 var(--spacing-padding-lg); border-radius: var(--radius-full);
-  border: var(--stroke-width-strong) dashed var(--border-muted); background: var(--bg-default); touch-action: manipulation;
-  font: var(--font-weight-medium) var(--font-size-label-md)/var(--font-line-height-label-md) var(--font-family-label); }
+.ps-kup__list { display: flex; flex-direction: column; border-radius: var(--radius-xl); background: var(--bg-default); }
+.ps-kup__list > .ps-divider { margin-inline: var(--spacing-padding-lg); }
 /* ---- SearchSheet · BankList (Figma 52:7763: search 276 at 16, 32; close 12 after it) — the white one: DS 7792:15391, the sheet 8 px under
    the status bar, radius 32, the over-shadow; its 88 px head on the sheet's own veil ---- */
 .ps-ssheet__head { position: absolute; left: 0; right: 0; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--spacing-gap-md); padding: var(--spacing-padding-3xl) var(--spacing-padding-lg) var(--spacing-gap-sm);

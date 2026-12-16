@@ -236,11 +236,12 @@
           ['Bills sent back', function () { return h(PS.StateCard, { title: 'We couldn’t use these bills', body: 'The due date wasn’t readable. Upload other bills, or skip and go on with Express.', button: { label: 'Upload other bills', tone: 'white', onClick: noop }, second: { label: 'Skip', onClick: noop } }); }],
           ['Not approved', function () { return h(PS.StateCard, { title: 'Application wasn’t approved', body: 'We can’t offer you a credit limit right now. You can apply again after 30 days.', support: { text: 'Have a question about the result? Chat with support!', onClick: noop } }); }],
           ['Expired', function () { return h(PS.StateCard, { title: 'Your application expired', body: 'Apply again to see your credit limit.', button: { label: 'Reapply now', onClick: noop } }); }]] },
-      { name: 'Strip', desc: 'A white one-line card that leads somewhere: loan updates, or a question to support. Raised: the default shadow (on home).', props: 'icon · tone · title · sub · text · count · chevron · raised · onClick',
+      { name: 'Strip', desc: 'A white one-line card that leads somewhere: loan updates, or a question to support. Raised: the default shadow (on home). Note: not tappable, a message on a page (why the Plus bills were sent back).', props: 'icon · tone · title · sub · text · count · chevron · raised · note · onClick',
         states: [
           ['Loan update', function () { return h(PS.Strip, { icon: 'info', title: 'You have updates on your loan', sub: 'Tap to view the latest status', count: 1, onClick: noop }); }],
           ['Chat', function () { return h(PS.Strip, { icon: 'support-chat', text: 'Have a question about your application? Chat with support!', chevron: true, onClick: noop }); }],
-          ['Raised', function () { return h(PS.Strip, { icon: 'info', title: 'You have updates on your loan', sub: 'Tap to view the latest status', count: 1, raised: true, onClick: noop }); }]] },
+          ['Raised', function () { return h(PS.Strip, { icon: 'info', title: 'You have updates on your loan', sub: 'Tap to view the latest status', count: 1, raised: true, onClick: noop }); }],
+          ['Note (sent back)', function () { return h(PS.Strip, { note: true, tone: 'negative', icon: 'info', title: 'We couldn’t use your last bills', sub: 'We couldn’t read the due date on your credit card bill. Try a clearer photo, or add another bill.' }); }]] },
       { name: 'Hero · Reviews · OfferCard · PermissionCard', desc: 'The first home page before there is a limit, what customers say, another product when ours isn’t available, and one permission with its reason.',
         props: 'Hero: label · amount · tagline · stats · action — Reviews: items — OfferCard: logo · tag · label · value · rows — PermissionCard: icon · title · body',
         states: [
@@ -353,11 +354,11 @@
               onAdd: function (o) { if (v.length < 3) set(v.concat([{ name: o === 'Choose from files' ? 'COE_2026.pdf' : 'Photo_' + (v.length + 1) + '.jpg', size: 900000, pic: o === 'Choose from files' ? null : PS.asset('art/id-back.png') }])); },
               onRemove: function (i) { set(v.filter(function (x, j) { return j !== i; })); } }))); })],
           ['Empty', function () { return h(PS.FileList, { label: 'Support documents (optional)', files: [], max: 3, note: 'Supports JPG, JPEG, PNG and PDF.', hint: 'Show us your job or income with payslips, bank or e‑wallet statements, or a company ID.', onAdd: noop, onRemove: noop }); }]] },
-      { name: 'KindUpload', desc: 'Documents added by kind (the Plus bills page): the group opens on a dashed pill for each kind (“+ Payslip”), not an empty box per kind. Tapping a pill opens Take a photo / Choose from photos / Choose from files — one menu, never two. Each kind with files becomes a DocCard and its pill goes; removing its last file brings the pill back.',
-        props: 'label · kinds [{ id, title }] · files { kindId: [{ name, size, pic }] } · max · onAdd(kindId, option) · onRemove(kindId, index) · onFull(kindId)',
+      { name: 'KindUpload', desc: 'Documents added by kind (the Plus bills page): a checklist — one white card per group, a row per kind in a fixed order (its name, what counts, a +). Tapping + opens Take a photo / Choose from photos / Choose from files — one menu, never two. The row opens in place to show its files, with a green “1 file uploaded”; nothing else moves.',
+        props: 'label · kinds [{ id, title, sub }] · files { kindId: [{ name, size, pic }] } · max · onAdd(kindId, option) · onRemove(kindId, index) · onFull(kindId)',
         states: (function () {
-          var REQ = [{ id: 'card', title: 'Credit card bill' }, { id: 'loan', title: 'Loan app bill' }];
-          var OPT = [{ id: 'payslip', title: 'Payslip' }, { id: 'bank', title: 'Bank statement' }, { id: 'utility', title: 'Utility bill' }];
+          var REQ = [{ id: 'card', title: 'Credit card bill', sub: 'Your latest statement' }, { id: 'loan', title: 'Loan app bill', sub: 'From another loan app you use' }];
+          var OPT = [{ id: 'payslip', title: 'Payslip', sub: 'Your latest one' }, { id: 'bank', title: 'Bank statement', sub: 'Your latest statement' }, { id: 'utility', title: 'Utility bill', sub: 'Power, water or internet' }];
           function kup(kinds, start) {
             return live(start, function (v, set) {
               return frame(340, h('div', { style: { padding: 16 } }, h(PS.KindUpload, { label: kinds === REQ ? 'REQUIRED · ADD AT LEAST ONE' : 'OPTIONAL', kinds: kinds, files: v, onFull: noop,
