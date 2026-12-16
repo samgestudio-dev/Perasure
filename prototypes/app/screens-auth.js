@@ -7,8 +7,10 @@
   /* Opening: the splash while the app starts; then the Credit limit increase (Tune) and home */
   APP.screen('opening', function Opening() {
     R.useEffect(function () {
+      var run = window.PSTune && PSTune.takeRun ? PSTune.takeRun() : null;   /* Tune → Pages: what opens a sheet or a state once the app is up */
       var t = setTimeout(function () {
         var deep = APP.q.get('page');
+        if (run) setTimeout(function () { try { Function(run)(); } catch (e) { if (window.console) console.error('Tune → Pages:', e); } }, 160);
         if (T.intro && +T.intro && APP.S.user === 'approved' && CS.credit.temporary > 0) APP.set({ intro: 'play' });
         APP.home(deep === 'payment' || deep === 'account' || deep === 'bills' ? deep : 'home', 0);
         if (deep && APP.screens[deep]) APP.go(deep);

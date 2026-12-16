@@ -26,8 +26,8 @@ for rel in PAGES:
 
 # prototypes that load their own files (page.js / page.css / data.json next to them) mark them ?v=<stamp> too
 own = re.compile(r'((?:href|src|data-[\w-]+)="(?!\.\./\.\./)[^"?]+\.(?:js|css|json))\?v=[\w-]+"')
-# … and the shared components they link (../../shared/ps-ui/…?v=)
-shared = re.compile(r'((?:href|src)="\.\./\.\./(?:shared|tokens-rem)/[^"?]+\.(?:js|css))\?v=[\w-]+"')
+# … and the shared components they link (../../shared/ps-ui/…?v=), and Dev Mode's page list (the app's Tune → Pages reads it)
+shared = re.compile(r'((?:href|src)="\.\./\.\./(?:shared|tokens-rem|devmode/data)/[^"?]+\.(?:js|css))\?v=[\w-]+"')
 for d, _, files in os.walk(os.path.join(ROOT, 'prototypes')):
     for f in files:
         if not f.endswith('.html'): continue

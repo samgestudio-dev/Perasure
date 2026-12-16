@@ -79,7 +79,7 @@ stay in this file.
 | You need | Open | Notes |
 |---|---|---|
 | A UI component (card, button, sheet, home, loan, pay…) | `shared/ps-ui/<area>.js` + `shared/ps-ui/ps-ui.css` | Catalogue: `shared/README.md`. States: `shared/gallery.js` / `gallery-app.js` (shown in Dev Mode → Components) |
-| The whole app (every screen and state) | `prototypes/app/` | Guide: `prototypes/app/README.md` |
+| The whole app (every screen and state) | `prototypes/app/` | Guide: `prototypes/app/README.md`. Tune → Pages opens any state (list: `devmode/data/pages.js`; Latest changes: `prototypes/app/latest.js`, updated with every page change) |
 | A demo / flow | `prototypes/<slug>/index.html` | The list with descriptions: the `DEMOS` array in `index.html`, or the table in `README.md` |
 | SMS landing page (导流落地页 / 白名单落地页 / whitelist) | `prototypes/sms-landing/` | Guide: [docs/agents/sms-landing.md](docs/agents/sms-landing.md) |
 | Website landing page | `prototypes/landing-page/` | Not the SMS page |

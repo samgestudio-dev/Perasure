@@ -48,3 +48,40 @@
 #psTune .tg.is-locked .tr { opacity: 0.4; }
 #psTune .ts button.on { background: var(--bg-accent-emphasis); color: var(--fg-on-accent); }
 #psTune .tn { color: var(--fg-subtle); font-size: 12px; margin-top: 6px; }
+/* Pages | Settings (owner 2026-12-16): a tap on a page or state sets everything it needs and opens it */
+#psTune { max-height: 78vh; }
+#psTune .tt { display: flex; gap: 4px; padding: 3px; margin: 2px 0 10px; border-radius: 999px; background: #eef1f2; }
+#psTune .tt button { flex: 1 1 0; background: none; padding: 7px 10px; }
+#psTune .tt button[aria-selected="true"] { background: #fff; box-shadow: 0 1px 3px rgba(0, 1, 40, 0.14); }
+#psTune .tv { display: none; }
+#psTune[data-view="pages"] .tv--pages, #psTune[data-view="settings"] .tv--settings { display: block; }
+#psTune .tv--settings > .tg:first-child { border-top: 0; padding-top: 2px; }
+#psTune .tq { width: 100%; box-sizing: border-box; margin: 0 0 8px; padding: 9px 12px; border: 0; border-radius: 12px; background: #eef1f2; color: var(--fg-default);
+  font: 500 14px/1.3 Inter, system-ui, sans-serif; -webkit-appearance: none; appearance: none; outline: none; }
+#psTune .tq:focus { box-shadow: inset 0 0 0 1.5px var(--bg-accent-emphasis); }
+/* one page or state: English name, Chinese in grey, a line under it */
+#psTune .tj { display: flex; flex-direction: column; align-items: stretch; gap: 2px; width: 100%; padding: 9px 10px; margin: 0; border-radius: 10px; background: none; text-align: left; font-weight: 600; }
+#psTune .tj:active { background: #eef1f2; }
+#psTune .tjt { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+#psTune .tjz { color: var(--fg-subtle); font-weight: 500; font-size: 12px; }
+#psTune .tj small { color: var(--fg-subtle); font-weight: 500; font-size: 11.5px; line-height: 1.35; }
+#psTune .tj--st { padding: 7px 10px 7px 24px; font-weight: 500; }
+#psTune .tj--st .tjn::before { content: '·'; margin: 0 6px 0 -12px; color: var(--fg-subtle); }
+#psTune .tj.is-at { background: #e7f6ec; }
+#psTune .tj.is-at .tjn::after { content: '  · on show'; color: #1f7a3d; font-size: 11px; font-weight: 600; }
+/* latest changes: set apart in green */
+#psTune .tl { margin: 0 -6px 8px; padding: 10px 6px 4px; border-radius: 14px; background: #f1faf4; }
+#psTune .tl .tgh { padding: 0 10px 4px; color: #1f7a3d; }
+/* sections by feature: a header that opens and closes; a search opens every section that has a match */
+#psTune .tp { border-top: 1px solid #e6eaec; }
+#psTune .tp .tgx { padding: 11px 4px; }
+#psTune .tp .tgh { display: flex; align-items: baseline; gap: 8px; }
+#psTune .tpz { color: var(--fg-subtle); font-weight: 500; letter-spacing: 0; text-transform: none; font-size: 11.5px; }
+#psTune .tp .tgc { border-color: var(--fg-subtle); }
+#psTune .tp.is-shut .tgc { transform: rotate(-45deg); }
+#psTune .tp.is-shut .tgb { grid-template-rows: 0fr; opacity: 0; }
+#psTune .tp .tgi { padding: 0 0 6px; }
+#psTune .tv--pages.is-find .tp.is-found .tgb { grid-template-rows: 1fr; opacity: 1; }
+#psTune .tv--pages.is-find .tp.is-found .tgc { transform: rotate(45deg) translate(-2px, -2px); }
+#psTune .tv--pages.is-find .tl { display: none; }
+#psTune [hidden] { display: none !important; }

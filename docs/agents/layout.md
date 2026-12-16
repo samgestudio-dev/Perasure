@@ -25,6 +25,7 @@ devmode/                   what PeraSure Dev Mode reads (the platform is the rep
 tools/devmode-index.py     makes devmode/data/index.js from the code (stamp.py runs it); devmode-snapshot.py saves a version's runnable copy
 shared/README.md           how to use the components, files, rules for changing them
 prototypes/app/            the whole app as a test environment ("PeraSure app") — see docs/agents/app.md
+prototypes/app/latest.js   Tune → Pages → Latest changes: the app pages changed last, newest first (update it with every page change)
 prototypes/<slug>/index.html    main / recommended variant of a demo
 prototypes/<slug>/<variant>.html  other variants of the same demo (optional)
 animations/animations.js       Lottie registry (LOTTIES array) — shared by the picker and the player

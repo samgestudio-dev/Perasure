@@ -27,6 +27,11 @@ The whole app in one prototype. Figma: file `barda5NcnFzxG7CHtISKsW`, page `38:1
 
 ## Tune
 
+Tune opens on **Pages** (owner, 2026-12-16): a search, **Latest changes** (the 5 newest, from `latest.js`) and every page and state
+by feature (Dev Mode's list, `devmode/data/pages.js`). A tap sets everything that state needs — every setting back to its default,
+then the page's own; Display stays — and opens it (sheets and states that need a tap are opened for you: `PSTune.takeRun()` in the
+opening screen). **Settings** holds every setting below, for mixing your own.
+
 Account (credit ready, logged out, new, in review, documents needed, not approved, expired, on hold) · Loan (none, in review,
 repaying, overdue, overdue with penalty, transfer failed) · Coupons (three, one, none) · **Repayment coupons** (three, one, six, none, none usable) · **Repayment coupon UI** (a line on each payment · one line in the dock) · Credit limit increase when the app opens · Network (normal, slow,
 fails once) · Verification code (correct, wrong first, SMS fails first) · ID check · Selfie check · Inbox · Ask for a rating ·

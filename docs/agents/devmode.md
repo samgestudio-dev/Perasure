@@ -19,7 +19,8 @@ at the version's tag), Figma nodes, statuses, the iteration record and version c
   and a git tag `devmode-<id>` (made by `.github/workflows/devmode.yml` on push — don't tag yourself); the statuses (Ready for dev / Changed / Completed) are in `devmode/data/status.js`, kept by Claude.
 - **Nothing is tagged by hand**: components are found in React's tree (`PS.*`, and the app's own `APP.*` pieces), pages come from
   `devmode/data/pages.js` (how each page and state is opened) and `devmode/data/index.js` (made by `tools/devmode-index.py` from the code).
-  A new screen → add it to `pages.js`; a new component → its gallery entry (it then has states in Dev Mode).
+  A new screen → add it to `pages.js`; a new component → its gallery entry (it then has states in Dev Mode). The app's Tune → Pages
+  reads `pages.js` too (each page's `q`, `page`, `tab`, `js`), so a page listed there opens the same way from Tune.
 - **The platform's own look is not PeraSure's** (owner): PeraSure tokens are data inside it (Inspect, the Tokens tab), never its styling.
   It is bilingual (中 / EN, every text in devmode-platform's `js/i18n.js`, data as `{ zh, en }`) and has light and dark themes.
 - Don't read `tokens/tokens.css` into context for it: the Tokens tab parses the file in the browser.
