@@ -43,7 +43,10 @@ window.DM_PAGES = (function () {
           deviation: [{ zh: 'Next payment 和优惠券卡片按业务逻辑来：用户有待还款 / 有券就照常显示。demo 的 “账单被退回” 状态里把它们隐藏了，只是为了让画面聚焦在退回通知上，不是规则。',
             en: 'Next payment and the coupons card follow the business rules: show them whenever the user has a payment due or coupons. The demo hides them in “Plus · bills sent back” only to keep the screen on the strip; it is not a rule.' }] } }] },
     { id: 'loan', name: '借款', en: 'Borrow', pages: [
-      { id: 'withdraw', name: '借款金额（Withdraw）', en: 'Amount (Withdraw)', q: A + '&loan=none', tab: 'home', js: 'APP.borrow()', host: true, note: '这一段运行的是 Withdraw demo 自己的代码（prototypes/withdraw-fund-flow/withdraw.js）', noteEn: 'This part runs the Withdraw demo’s own code (prototypes/withdraw-fund-flow/withdraw.js)' },
+      { id: 'withdraw', name: '借款金额（Withdraw）', en: 'Amount (Withdraw)', q: A + '&loan=none', tab: 'home', js: 'APP.borrow()', host: true, note: '这一段运行的是 Withdraw demo 自己的代码（prototypes/withdraw-fund-flow/withdraw.js）', noteEn: 'This part runs the Withdraw demo’s own code (prototypes/withdraw-fund-flow/withdraw.js)', states: [
+        { name: '输入金额', en: 'Amount entry', q: A + '&loan=none' },
+        /* the order page: the amount entry with ₱5,000 typed and 6 terms picked (the sheet's own pickTerm, as a tap does) */
+        { name: '订单页（选了期数后）', en: 'Order page', q: A + '&loan=none', js: "(function t() { var s = APP.wd && APP.wd.sheet(); if (!s || !s.ready()) return setTimeout(t, 80); if (s.state.screen !== 'loan') APP.wd.open(); (function u() { if (s.state.screen === 'loan' && s.state.phase === 'enter') setTimeout(function () { s.setState({ amt: '50' }); s.pickTerm(6); }, 500); else setTimeout(u, 80); })(); })()" }] },
       { id: 'amount', name: '输入金额（备用页）', en: 'Amount (fallback)', q: A, page: 'amount', note: 'Withdraw 加载失败时才出现', noteEn: 'Shows only when the Withdraw demo can’t load' },
       { id: 'loan', name: '借款详情（备用页）', en: 'Loan details (fallback)', q: A, page: 'loan' },
       { id: 'method', name: '收款方式', en: 'Withdrawal method', q: A, page: 'method' },
@@ -56,7 +59,13 @@ window.DM_PAGES = (function () {
       { id: 'plan', name: '还款计划', en: 'Repayment plan', kind: 'sheet', q: A, page: 'loan', js: "(function t() { if (APP.S.L) APP.open('plan'); else setTimeout(t, 50); })()", note: '借款页的数据就绪后打开（要用到这笔借款的金额和期数）', noteEn: 'Opens once the loan page has its loan (it needs the amount and the terms)' },
       { id: 'banks', name: '选择银行', en: 'Choose your bank', kind: 'sheet', q: A, page: 'method', js: sheet('banks') },
       { id: 'rebind', name: '换绑卡成功', en: 'New card linked', q: A, page: 'method', js: "APP.set({ rebinding: { then: function () { APP.back(); } } })",
-        note: '收款方式选 Online bank → Continue 后播放：三行文字（各约 2 秒）→ 对勾，然后回到借款页', noteEn: 'Plays after Online bank → Continue: three lines (about 2 s each) → the tick, then back to the loan page' }] },
+        note: '收款方式选 Online bank → Continue 后播放：三行文字（各约 2 秒）→ 对勾，然后回到借款页', noteEn: 'Plays after Online bank → Continue: three lines (about 2 s each) → the tick, then back to the loan page' },
+      { id: 'agreenotice', name: '请先同意协议', en: 'Notice: accept the agreements', kind: 'sheet', q: A, page: 'loan', js: sheet('agreenotice'),
+        note: '订单页没勾协议就点 Confirm 时打开', noteEn: 'Opens when Confirm is tapped on the order page before the agreement is ticked' },
+      { id: 'nocoupon', name: '无法使用优惠券', en: 'Can’t use this coupon', kind: 'sheet', q: A + '&credit=low', page: 'loan', js: sheet('nocoupon', "{ id: 'a300' }"),
+        note: '优惠券要求的借款额高于现在能借的额度时打开（Tune → Coupon you can’t use）', noteEn: 'Opens when a coupon needs a bigger loan than can be borrowed now (Tune → Coupon you can’t use)' },
+      { id: 'loan-otp', name: '借款验证码', en: 'Verify it’s you', kind: 'sheet', q: A, page: 'loan', js: 'APP.set({ otp: { then: null } })',
+        note: '勾了协议再点 Confirm 时打开；验证通过后播放 Order submit，然后回到首页（注销账户也用它）', noteEn: 'Opens on Confirm once the agreement is ticked; once the code is right Order submit plays, then home (deleting the account uses it too)' }] },
     { id: 'repay', name: '还款', en: 'Repay', pages: [
       { id: 'payment', name: '还款', en: 'Repay', q: A, tab: 'payment', states: [
         { name: '还款中', en: 'Repaying', q: A }, { name: '逾期', en: 'Overdue', q: 'user=approved&loan=overdue' }, { name: '逾期已罚息', en: 'Overdue with penalty', q: 'user=approved&loan=penalty' },
@@ -139,7 +148,9 @@ window.DM_PAGES = (function () {
       { id: 'documents', name: '文件', en: 'Documents', q: A, page: 'documents' },
       { id: 'plus-upload', name: 'Plus：上传账单', en: 'Plus: add your bills', q: A, page: 'plus-upload', states: [
         { name: '首次上传', en: 'First time', q: A + '&mode=express' },
-        { name: '被退回后重传', en: 'After bills were sent back', q: A + '&mode=express&plus=rejected' }] }] },
+        { name: '被退回后重传', en: 'After bills were sent back', q: A + '&mode=express&plus=rejected' }] },
+      { id: 'plus-skip', name: '跳过 Plus？', en: 'Skip Plus for now?', kind: 'sheet', q: 'user=new&mode=express', page: 'plus-upload', js: sheet('plus-skip'),
+        note: '申请最后一步（Plus 上传账单）点 Skip 时打开', noteEn: 'Opens from Skip on the application’s last step (the Plus bills page)' }] },
     { id: 'other', name: '其他', en: 'Other', pages: [
       { id: 'missing', name: '未上线页面', en: 'Not built yet', q: A, page: 'missing' }] }];
   var BY = {};
