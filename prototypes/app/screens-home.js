@@ -109,7 +109,7 @@
       });
       /* a loan request still open (dev rule PHL-1699): in review, the credit card gives way to "Application in progress"; transfer failed,
          the card stays with Withdraw off and a note why, and the updates strip leads to the request */
-      var reviewing = S.loan === 'reviewing', failed = S.loan === 'failed', update = failed;
+      var reviewing = S.loan === 'reviewing', failed = S.loan === 'failed', update = failed, sentBack = S.plus === 'rejected';
       /* the card's ⓘ (Figma 9137:25806): how long the credit lasts — the temporary credit's end date while some is left, else the limit's */
       var tip = credit.temporaryLeft ? 'Your ' + money(credit.temporaryLeft, 0) + ' temporary credit is valid until ' + credit.temporaryUntilFull + '. We use it first.'
         : 'This credit limit is valid until ' + credit.limitUntil + '.';
@@ -123,8 +123,9 @@
               onWithdraw: function () { APP.borrow(); }, onInfo: function (e) { APP.tipAt(e.currentTarget, tip, null, { icon: 'pending' }); } }),
         plusCards(S),   /* Express moving up to Plus: the check shows under the credit card */
         update ? h(PS.Strip, { key: 'upd', raised: true, icon: 'info', title: 'You have updates on your loan', sub: 'Tap to view the latest status', count: 1, onClick: function () { APP.go('order'); } }) : null,
-        paymentCard(S), billsCard(S),
-        h(PS.HomeCoupons, { key: 'coupons', coupons: cards, onOpen: function () { APP.go('coupons'); } }), more()].concat(trust());
+        /* Plus bills sent back: only the card and the strip — no Next payment, no coupons (owner, 2026-12-16) */
+        sentBack ? null : paymentCard(S), billsCard(S),
+        sentBack ? null : h(PS.HomeCoupons, { key: 'coupons', coupons: cards, onOpen: function () { APP.go('coupons'); } }), more()].concat(trust());
     }
     var first = R.useRef(!opened); opened = true;   /* the first time home shows (after the splash) its cards rise in */
     /* the Credit limit increase plays over home, then closes into the card — the Withdraw demo's own exit (introExit) when its card is the
