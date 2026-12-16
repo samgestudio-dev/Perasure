@@ -133,7 +133,7 @@
   window.addEventListener('scroll', runway, { passive: true });
   if (/[?&]debug=1/.test(qs)) setInterval(function(){
     var d = document.getElementById('ps-debug');
-    if (!d) { d = document.createElement('pre'); d.id = 'ps-debug'; d.style.cssText = 'position:fixed;left:8px;top:120px;z-index:99999;margin:0;padding:6px 8px;font:10px/1.35 ui-monospace,monospace;color:#fff;background:rgba(0,0,0,.72);border-radius:6px;pointer-events:none;white-space:pre'; document.body.appendChild(d); }
+    if (!d) { d = document.createElement('pre'); d.id = 'ps-debug'; d.style.cssText = 'position:fixed;left:8px;top:120px;z-index:99999;margin:0;padding:var(--spacing-padding-xs) var(--spacing-padding-sm);font:10px/1.35 ui-monospace,monospace;color:#fff;background:rgba(0,0,0,.72);border-radius:6px;pointer-events:none;white-space:pre'; document.body.appendChild(d); }
     var e = env(), vv = window.visualViewport;
     d.textContent = 'safari ' + ver + ' edge ' + edge + ' touch ' + touch + '\nscreen ' + screen.width + 'x' + screen.height + ' dpr ' + devicePixelRatio +
       '\ninner ' + innerWidth + 'x' + innerHeight + ' vv ' + (vv ? Math.round(vv.width) + 'x' + Math.round(vv.height) + ' @' + vv.scale.toFixed(3) : '-') +

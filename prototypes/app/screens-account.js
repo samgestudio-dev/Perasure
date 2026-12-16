@@ -215,7 +215,7 @@
       h(PS.Section, { label: 'PAYMENT PLAN' }, h(PS.PlanRows, { rows: plan.map(function (d) { return { label: d, value: money(500) }; }) })),
       h(PS.LinkList, { tone: 'link', items: [{ label: 'Loan contract', onClick: doc('Loan contract') }, { label: 'Loan disclosure statement', onClick: doc('Loan disclosure statement') }, { label: 'Borrower protection plan', onClick: doc('Borrower protection plan') }] }),
       x.state === 'none' || x.state === 'disbursing' ? h('div', { className: 'app-stack-8' }, h(PS.LinkList, { tone: 'link', items: [{ label: 'Cancel my loan', trail: 'none', onClick: go('cancel') }] }),
-        h('p', { className: 'ps-t-caption-xs ps-c-tertiary', style: { padding: '0 12px' } }, 'You can cancel your loan within 24 hours after we send the money.')) : null);
+        h('p', { className: 'ps-t-caption-xs ps-c-tertiary', style: { padding: '0 var(--spacing-padding-md)' } }, 'You can cancel your loan within 24 hours after we send the money.')) : null);
   });
   var KNOW = ['You only need to repay the principal amount.', 'We’ll cancel your loan once we get the full principal within 12 hours.', 'A partial or late payment counts as a regular repayment, and your loan stays active.', 'Cancelling often may affect your future loan applications.'];
   APP.screen('cancel', function Cancel() {

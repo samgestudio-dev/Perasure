@@ -24,6 +24,7 @@ devmode/                   what PeraSure Dev Mode reads (the platform is the rep
                            app.js (adapter), data/, snapshots/, iterations/, inspector.js — see docs/agents/devmode.md and devmode/README.md;
 tools/devmode-index.py     makes devmode/data/index.js from the code (stamp.py runs it); devmode-snapshot.py saves a version's runnable copy
 shared/README.md           how to use the components, files, rules for changing them
+tools/check-spacing.py     the 4 px spacing rule: fails on any padding / margin / gap that isn't a spacing token (run before every push)
 prototypes/app/            the whole app as a test environment ("PeraSure app") — see docs/agents/app.md
 prototypes/app/latest.js   Tune → Pages → Latest changes: the app pages changed last, newest first (update it with every page change)
 prototypes/<slug>/index.html    main / recommended variant of a demo

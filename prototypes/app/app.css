@@ -2,7 +2,7 @@
    shared/gallery.html (owner: a new piece is made there first, then the page uses it). Nothing here restyles a component. */
 .app-tabs { position: absolute; inset: 0; }
 .app-tabs.is-intro > .ps-nav { visibility: hidden; }   /* while the Credit limit increase plays over home (it is full screen) */
-.app-center { display: flex; align-items: center; justify-content: center; padding: 0 2.125rem var(--spacing-padding-xl); }   /* the sending card */
+.app-center { display: flex; align-items: center; justify-content: center; padding: 0 var(--spacing-padding-3xl) var(--spacing-padding-xl); }   /* the sending card */
 .app-stack-8 { display: flex; flex-direction: column; gap: var(--spacing-gap-sm); }
 .app-stack-12 { display: flex; flex-direction: column; gap: var(--spacing-gap-md); }
 .app-stack-16 { display: flex; flex-direction: column; gap: var(--spacing-gap-lg); }

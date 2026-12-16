@@ -12,8 +12,8 @@ Nothing you add or change in Figma keeps a hard-coded value. Before a Figma chan
 | Property | Bind to |
 |---|---|
 | Fill, stroke colour (frames, text, icon vectors) | A semantic colour variable: `bg/*`, `fg/*`, `border/*`, `tag/*`… Never a raw hex or a primitive scale step |
-| Padding | `Spacing/Padding/*` (e.g. 4 = `Padding/xs`, 8 = `Padding/sm`) |
-| Gap (item spacing) | `Spacing/Gap/*` (4 = `Gap/xs`, 12 = `Gap/md`, 16 = `Gap/lg`) |
+| Padding | `Spacing/Padding/*` (e.g. 4 = `Padding/xs`, 8 = `Padding/sm`) — 4 px grid only; `Padding/2xs` (2) is the one exception |
+| Gap (item spacing) | `Spacing/Gap/*` (4 = `Gap/xs`, 12 = `Gap/md`, 16 = `Gap/lg`) — 4 px grid only; `Gap/2xs` (2) is the one exception |
 | Corner radius (all four corners) | `Radius/*` (pill = `Radius/full`, card = `Radius/xl`) |
 | Stroke width | `Stroke/Width/*` |
 | Text | A text style (`Caption/sm`, `Label/sm-bold`, `Amount/*`…), whose family, size and line height are variables |

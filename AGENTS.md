@@ -30,6 +30,13 @@ there (every state a prop, tokens only, rem), add its states to the gallery entr
 component, never patched from a page — page CSS only places shared pieces, and never targets a component's classes. Skill:
 `perasure-components`.
 
+## Spacing: 4 px tokens only (owner's rule, 2026-12-16)
+
+Every padding, margin and gap (components, pages, Tune; code and Figma) is a spacing token on the 4 px grid: `--spacing-gap-*`,
+`--spacing-padding-*`, `--spacing-section-*`, `--spacing-page-*`. Never a typed number, never a primitive (`--spacing-12`). The one
+exception is the 2 px tokens (Gap/2xs, Padding/2xs). No token fits: the nearest 4 px token, or ask the owner.
+`python3 tools/check-spacing.py` must pass before every push. Details: [docs/agents/components.md](docs/agents/components.md) → "Spacing".
+
 ## PeraSure skills (use them on every PeraSure task)
 
 `.claude/skills/` holds the PeraSure skills; Claude Code loads them from here, and they are also meant for any other
@@ -94,7 +101,7 @@ stay in this file.
 | Libraries (React, Motion, GSAP, Lottie…) | `vendor/<lib>@<version>/` | Pinned; never a CDN |
 | Copy and tone rules, component and motion rules | `.claude/skills/` | `perasure-tone-of-voice`, `perasure-components`, `perasure-card-morph`, `perasure-iteration-log` |
 | Rebrand decisions and Figma node ids | `rebrand/log/`, `rebrand/figma/ledger.json`, `rebrand/BRIEF.md` | History and reasons, not code |
-| Run the demos locally / on a phone | `tools/dev-server.py`, `tools/phone-server.command` | Other scripts in `tools/`: `stamp.py` (cache busting), tokens (`sync-tokens.py`, `legacy-tokens.py`, `rem-tokens.py`) |
+| Run the demos locally / on a phone | `tools/dev-server.py`, `tools/phone-server.command` | Other scripts in `tools/`: `stamp.py` (cache busting), `check-spacing.py` (the 4 px spacing rule), tokens (`sync-tokens.py`, `legacy-tokens.py`, `rem-tokens.py`) |
 
 Figma: rebrand file `kYyNV2MgxvH1w9bJ46A3yx` (pages *Design - Rebranding*, *Component - Rebranding*) — also the token source:
 https://www.figma.com/design/kYyNV2MgxvH1w9bJ46A3yx/PeraSure-design-system?node-id=10977-32417. The old file `OBsvf42AiRapcRrasD7KNm`
@@ -118,6 +125,7 @@ Quick search that skips them: `git grep -n "<text>" -- . ':!devmode' ':!rebrand'
 
 - **Index:** decide whether the file index or a topic guide needs an edit (see "Keep this index current" below); if it does,
   update it in this commit. Then run `python3 tools/check-agent-docs.py` (every link in the agent docs must exist).
+- **Spacing:** `python3 tools/check-spacing.py` must print that every padding, margin and gap is a 4 px spacing token.
 - **Cache stamp:** a change to the Playground pages, `animations/`, `assets/` or `shared/` → `python3 tools/stamp.py` (see "Caching").
 - **Iteration:** a change to a page, a component or a motion → record it in Dev Mode (skill `perasure-iteration-log`,
   [docs/agents/devmode.md](docs/agents/devmode.md)).
