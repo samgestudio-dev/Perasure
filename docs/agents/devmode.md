@@ -1,6 +1,6 @@
 # PeraSure Dev Mode (`devmode/`)
 
-> Part of the PeraSure agent guide — entry: [AGENTS.md](../../AGENTS.md). **Read this when** the task touches Dev Mode: iterations, snapshots, `pages.js`, the visual check, the MCP. Skill: `perasure-iteration-log`.
+> Part of the PeraSure agent guide — entry: [AGENTS.md](../../AGENTS.md). **Read this when** the task touches Dev Mode: iterations, snapshots, `pages.js`, scenarios, the visual check, the MCP. Skill: `perasure-iteration-log`.
 
 ## PeraSure Dev Mode (`devmode/` — data only; the platform is the repo `devmode-platform`)
 
@@ -21,6 +21,15 @@ at the version's tag), Figma nodes, statuses, the iteration record and version c
   `devmode/data/pages.js` (how each page and state is opened) and `devmode/data/index.js` (made by `tools/devmode-index.py` from the code).
   A new screen → add it to `pages.js`; a new component → its gallery entry (it then has states in Dev Mode). The app's Tune → Pages
   reads `pages.js` too (each page's `q`, `page`, `tab`, `js`), so a page listed there opens the same way from Tune.
+- **Scenarios** (owner, 2026-12-16; Dev Mode → Scenarios): every way into every app page, drawn as UX steps, in
+  `devmode/data/scenarios.js` (format in its header comment; spec `docs/superpowers/specs/2026-12-16-devmode-scenarios-design.md`).
+  Rules: every page state in `pages.js` appears in a scenario, or in `unreachable` with the reason no user can reach it; every real way
+  into a page in the app code (`APP.go`, `APP.open`, `APP.swap`, tab changes, `APP.home`) is a step, its action the control's own label;
+  steps only reference pages and states of `pages.js` (`state` = the state's `en` name) — a new state goes into `pages.js` first, then into
+  a scenario. Notes on a step: `question` (a decision still open) or `dev` (for developers). An iteration's change lists the scenarios it
+  changed (`scenarios: [ids]`, see `iterations.js`); a step is marked changed when that change also has the step's page in `pages`.
+  `node tools/check-scenarios.mjs` must pass before every push (`--partial` skips coverage while writing; tests:
+  `node --test tools/check-scenarios.test.mjs`).
 - **The platform's own look is not PeraSure's** (owner): PeraSure tokens are data inside it (Inspect, the Tokens tab), never its styling.
   It is bilingual (中 / EN, every text in devmode-platform's `js/i18n.js`, data as `{ zh, en }`) and has light and dark themes.
 - Don't read `tokens/tokens.css` into context for it: the Tokens tab parses the file in the browser.

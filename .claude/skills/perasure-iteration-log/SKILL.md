@@ -37,13 +37,19 @@ gets an overview folder and a developer brief — read `references/global-iterat
    `devmode-visual-out/`. Record every real change it lists; anything you didn't mean to change is a bug to fix before recording.
 3. **A new page or state** of the app goes into `devmode/data/pages.js` (its section, `q` / `page` / `tab` / `js`, both names). A new
    component needs its gallery entry (`shared/gallery.js` / `gallery-app.js`) — that is where Dev Mode gets its states.
+   **Then put it in a scenario** (`devmode/data/scenarios.js`, format in its header): every way into it in the app code is a step (the
+   action is the control's own label), or, when no user can reach it, an `unreachable` entry with the reason. Steps only name pages and
+   states that are in `pages.js`.
 4. **The entry**, at the top of `devmode/data/iterations.js` (format in the file's header comment):
    - `title` and `summary` in both languages `{ zh, en }`: Chinese for the owner, English following `perasure-tone-of-voice`.
      The summary says what the reader gets and why, in a few sentences; each change's `detail` gives before → after.
    - One `changes` item per distinct change; `type: 'ui' | 'motion'`; `figma: ['10842:29606']` when a node was given.
+   - Each change lists the scenarios whose steps it changed: `scenarios: ['plus-sent-back', …]`. Dev Mode marks a step changed when
+     the change lists its scenario and has the step's page in `pages`, so keep `pages` exact.
 5. **Statuses** in `devmode/data/status.js`: every page and component the iteration touches → `{ status: 'changed', since: '<id>' }`.
    Set `'completed'` only when the owner says development is done (and `'ready'` again if they ask).
-6. **Index and stamp:** `python3 tools/stamp.py` (it remakes `devmode/data/index.js` from the code).
+6. **Check, index and stamp:** `node tools/check-scenarios.mjs` must pass (every page state in a scenario, every page, state and
+   scenario id real); then `python3 tools/stamp.py` (it remakes `devmode/data/index.js` from the code).
 7. **Snapshot:** `python3 tools/devmode-snapshot.py <id>` — a runnable copy of this version in `devmode/snapshots/<id>/`. It refuses an
    id that exists: a saved version is never changed. Make it after the code is final and before the commit.
 8. **Commit and push** everything (the message names the iteration and the ticket). Don't tag: the *Dev Mode* workflow

@@ -43,6 +43,9 @@ local MCP). The descriptions below still say what each part does; the platform's
 - **Connect AI** (top bar): the hosted MCP server for developers' AI tools (address and token filled in for whoever is signed in) — Claude Code, Cursor, Codex … read pages, components, code, CSS,
   tokens, motion and iterations straight from Dev Mode ([`mcp/README.md`](mcp/README.md)). **Copy for AI** (right panel) copies an
   instruction with the link to what is selected; the AI opens it with `resolve_devmode_link`.
+- **Scenarios**: every way into every page, as UX scenarios (who, goal, steps with the action that leads to each), each step a live
+  preview of the current code; steps changed by the chosen iteration are marked; notes for open questions and for developers.
+  Data: `data/scenarios.js`; every page state must be in a scenario or listed as unreachable (`tools/check-scenarios.mjs`).
 - 中 / EN switch and system / light / dark theme (remembered in the browser). The platform has its own look: PeraSure's tokens are
   data inside it, never its styling.
 
@@ -53,6 +56,7 @@ local MCP). The descriptions below still say what each part does; the platform's
 | `app.js` | `window.DM_APP`: what the platform needs to know about PeraSure (the platform reads it first) |
 | `data/pages.js` | how each app page and state is opened (Tune settings, `?page=`, a script) — add new screens here |
 | `data/index.js` | made by `tools/devmode-index.py` from the code (stamp.py runs it): components, pages, lines, CSS, tokens, Figma |
+| `data/scenarios.js` | every way into every page as UX scenarios (Dev Mode → Scenarios); checked by `../tools/check-scenarios.mjs` (must pass before every push) |
 | `data/iterations.js`, `data/status.js` | the iteration record and the dev statuses (rules: skill `perasure-iteration-log`) |
 | `data/figma-links.js` | design-system components (Figma) ↔ PS components |
 | `inspector.js` | a copy of the platform's `js/inspector.js`, used by `tools/devmode-visual.mjs` and the local MCP server: keep it the same |
@@ -67,5 +71,6 @@ in `shared/gallery.js` / `gallery-app.js`. `shared/ps-ui/core.js` lets Dev Mode 
 ## Recording an iteration
 
 Every change to an app page, a shared component or a motion is recorded: skill `.claude/skills/perasure-iteration-log` (Jira title
-read from Jira, `v1 · YYYY-MM-DD · PHL-xxx`, "无 Jira 单号" without a ticket; snapshot, statuses, tag). The major version stays v1
+read from Jira, `v1 · YYYY-MM-DD · PHL-xxx`, "无 Jira 单号" without a ticket; snapshot, statuses, tag). A new page state goes
+into a scenario, and each change lists the scenarios it changed (`scenarios`). The major version stays v1
 until a large redesign.
