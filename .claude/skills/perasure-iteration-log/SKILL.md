@@ -52,6 +52,9 @@ gets an overview folder and a developer brief — read `references/global-iterat
    scenario id real); then `python3 tools/stamp.py` (it remakes `devmode/data/index.js` from the code).
 7. **Snapshot:** `python3 tools/devmode-snapshot.py <id>` — a runnable copy of this version in `devmode/snapshots/<id>/`. It refuses an
    id that exists: a saved version is never changed. Make it after the code is final and before the commit.
+   It copies the **working tree**, so uncommitted changes (someone else's too) go in: when the tree holds changes that aren't yours,
+   commit yours first, run the script in a clean worktree at HEAD (`git worktree add --detach <tmp> HEAD`), copy the folder back and
+   commit it by path.
 8. **Commit and push** everything (the message names the iteration and the ticket). Don't tag: the *Dev Mode* workflow
    (`.github/workflows/devmode.yml`) tags `devmode-<id>` on the commit that last wrote the snapshot (sessions can't push tags). Dev Mode links
    an older version's code to that tag; check the tag exists a minute after the push (`git ls-remote --tags origin devmode-<id>`).
