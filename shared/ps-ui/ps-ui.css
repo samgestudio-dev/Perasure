@@ -1275,6 +1275,11 @@ html.ps-edge .ps-face__top { padding-top: calc(40px + 1rem + var(--e)); }
 .ps-files__btn.has-files { padding-left: var(--spacing-padding-lg); padding-right: var(--spacing-padding-lg); }
 .ps-files__btn > span:first-child { display: inline-flex; align-items: center; gap: var(--spacing-gap-sm); font: var(--font-weight-medium) var(--font-size-label-md)/var(--font-line-height-label-md) var(--font-family-label); }
 .ps-files__note { display: flex; align-items: center; gap: var(--spacing-gap-xs); padding: 0 var(--spacing-padding-sm); }
+/* KindUpload: documents added by kind (the Plus bills page) — the kinds' cards, then one dashed "+ Add …" row as tall as a card's head */
+.ps-kup { position: relative; display: flex; flex-direction: column; gap: var(--spacing-gap-md); }
+.ps-kup__add { width: 100%; min-height: 4rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spacing-gap-2xs); padding: var(--spacing-padding-md) var(--spacing-padding-lg);
+  border-radius: var(--radius-xl); border: var(--stroke-width-strong) dashed var(--border-muted); background: var(--bg-default); text-align: center; touch-action: manipulation; }
+.ps-kup__label { display: inline-flex; align-items: center; gap: var(--spacing-gap-sm); font: var(--font-weight-medium) var(--font-size-label-md)/var(--font-line-height-label-md) var(--font-family-label); }
 /* ---- SearchSheet · BankList (Figma 52:7763: search 276 at 16, 32; close 12 after it) — the white one: DS 7792:15391, the sheet 8 px under
    the status bar, radius 32, the over-shadow; its 88 px head on the sheet's own veil ---- */
 .ps-ssheet__head { position: absolute; left: 0; right: 0; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--spacing-gap-md); padding: var(--spacing-padding-3xl) var(--spacing-padding-lg) var(--spacing-gap-sm);

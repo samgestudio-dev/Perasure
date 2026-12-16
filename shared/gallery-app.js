@@ -349,6 +349,25 @@
               onAdd: function (o) { if (v.length < 3) set(v.concat([{ name: o === 'Choose from files' ? 'COE_2026.pdf' : 'Photo_' + (v.length + 1) + '.jpg', size: 900000, pic: o === 'Choose from files' ? null : PS.asset('art/id-back.png') }])); },
               onRemove: function (i) { set(v.filter(function (x, j) { return j !== i; })); } }))); })],
           ['Empty', function () { return h(PS.FileList, { label: 'Support documents (optional)', files: [], max: 3, note: 'Supports JPG, JPEG, PNG and PDF.', hint: 'Show us your job or income with payslips, bank or e‑wallet statements, or a company ID.', onAdd: noop, onRemove: noop }); }]] },
+      { name: 'KindUpload', desc: 'Documents added by kind (the Plus bills page): the group opens on one dashed “+ Add …” row, not an empty box per kind. The row asks what kind first (with one kind left it says that kind and skips the question), then Take a photo / Choose from photos / Choose from files; each kind with files becomes a DocCard. With every kind added, the row goes.',
+        props: 'label · kinds [{ id, title, add }] · files { kindId: [{ name, size, pic }] } · addLabel · moreLabel · hint · ask · max · onAdd(kindId, option) · onRemove(kindId, index) · onFull(kindId)',
+        states: (function () {
+          var REQ = [{ id: 'card', title: 'Credit card bill', add: 'Add a credit card bill' }, { id: 'loan', title: 'Loan app bill', add: 'Add a loan app bill' }];
+          var OPT = [{ id: 'payslip', title: 'Payslip', add: 'Add a payslip' }, { id: 'bank', title: 'Bank statement', add: 'Add a bank statement' }, { id: 'utility', title: 'Utility bill', add: 'Add a utility bill' }];
+          function kup(kinds, first, more, start, hint) {
+            return live(start, function (v, set) {
+              return frame(340, h('div', { style: { padding: 16 } }, h(PS.KindUpload, { label: kinds === REQ ? 'REQUIRED · ADD AT LEAST ONE' : 'OPTIONAL', kinds: kinds, files: v, addLabel: first, moreLabel: more,
+                ask: kinds === REQ ? 'What kind of bill' : 'What kind of document', hint: hint, onFull: noop,
+                onAdd: function (id, o) { var n = Object.assign({}, v); n[id] = (n[id] || []).concat([{ name: o === 'Choose from files' ? 'Statement_Nov_2026.pdf' : 'Photo_' + ((n[id] || []).length + 1) + '.jpg', size: 1153434, pic: o === 'Choose from files' ? null : PS.asset('art/id-front.png') }]); set(n); },
+                onRemove: function (id, i) { var n = Object.assign({}, v); n[id] = n[id].filter(function (x, j) { return j !== i; }); set(n); } })));
+            });
+          }
+          var one = { card: [{ name: 'BPI_statement_Nov.pdf', size: 1153434 }] };
+          return [['Required · nothing yet', kup(REQ, 'Add a credit card or loan app bill', null, {})], ['Required · one kind added', kup(REQ, 'Add a credit card or loan app bill', null, one)],
+            ['Required · both added', kup(REQ, 'Add a credit card or loan app bill', null, { card: one.card, loan: [{ name: 'Loan_app_screenshot.jpg', size: 820000, pic: PS.asset('art/id-back.png') }] })],
+            ['Optional · nothing yet', kup(OPT, 'Add a document', 'Add another document', {}, 'A payslip, bank statement or utility bill')],
+            ['Optional · one kind added', kup(OPT, 'Add a document', 'Add another document', { payslip: [{ name: 'Payslip_Nov_2026.pdf', size: 640000 }] }, 'A payslip, bank statement or utility bill')]];
+        })() },
       { name: 'SearchSheet · BankList', desc: 'A full-height sheet\'s search and close over the top, on the sheet\'s own veil so what scrolls up fades under it. Grey (Figma 52:7763) for the bank list — banks by first letter, a 24 px logo before each — or white (DS 7792:15391: sheet className ps-sheet--white) for the ways to pay.',
         props: 'SearchSheet: placeholder · value · onChange · onClose · tone inset | white · bodyRef · children — BankList: groups [{ title, items: [{ id, name, logo }] }] · q (highlight) · onPick',
         states: [['Banks', function () { return h(InSheet, { kind: 'page', height: 620, render: function (close) { return h(Stateful, { first: '', render: function (q, setQ) {

@@ -203,7 +203,7 @@ Every piece of the app's look is a shared component in `shared/ps-ui`, shown wit
 [PeraSure Dev Mode → Components](https://samge.studio/devmode/?app=perasure#v=components) (states in `shared/gallery.js` / `gallery-app.js`; owner: a new piece is made there first, then the page uses it). `app.css` only places
 shared pieces (stacks, gaps, the Withdraw demo's layer); nothing in it restyles a component. Moved out of the app, each checked pixel for
 pixel against the screen it came from: `apply.js` (`PageHead`, `PageHero`, `IdCamera`, `IdSideCard`, `Selfie`, `FaceCamera`, `IdResult`,
-`FileList`, `SearchSheet`, `BankList`, `PlacePicker`, `EstimateCard`, `Article`, `Feedback`, `RelatedLinks`), `layout.js` (`SheetHead`,
+`FileList`, `KindUpload`, `SearchSheet`, `BankList`, `PlacePicker`, `EstimateCard`, `Article`, `Feedback`, `RelatedLinks`), `layout.js` (`SheetHead`,
 `ButtonRow`, `Confirm`, `BottomBar` `note` / `consent`), `feedback.js` (`Splash`, `SendingCard`, `Fallback`), `form.js` (`OtpForm`,
 `ReasonList`), `loan.js` (`OrderHead`, `OrderStatus`, `PlanRows`, `AmountEntry`), `pay.js` (`PenaltyInfo`, `ScamTips`, `GuestPay`,
 `PayDock`, `Accordion` `icon`, `RepayCouponSheet`, `Installment` `coupon`), `account.js` (`GuestProfile`, `AboutHead`, `FooterMark`, `RegCard`, `Message`, `Rating`), `list.js`

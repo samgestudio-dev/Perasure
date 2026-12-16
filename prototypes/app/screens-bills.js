@@ -441,8 +441,8 @@
 
   /* ---- Plus: the bills we check for a higher limit — at least one credit card or loan app bill; payslips, bank statements and utility bills
      help but aren't needed. from 'apply' (the last step of an application), 'upgrade' (Express moving up) or 'bills' (Bills only applying) ---- */
-  var PLUS_REQ = [{ id: 'card', title: 'Credit card bill' }, { id: 'loan', title: 'Loan app bill' }];
-  var PLUS_OPT = [{ id: 'payslip', title: 'Payslip' }, { id: 'bank', title: 'Bank statement' }, { id: 'utility', title: 'Utility bill' }];
+  var PLUS_REQ = [{ id: 'card', title: 'Credit card bill', add: 'Add a credit card bill' }, { id: 'loan', title: 'Loan app bill', add: 'Add a loan app bill' }];
+  var PLUS_OPT = [{ id: 'payslip', title: 'Payslip', add: 'Add a payslip' }, { id: 'bank', title: 'Bank statement', add: 'Add a bank statement' }, { id: 'utility', title: 'Utility bill', add: 'Add a utility bill' }];
   APP.screen('plus-upload', function PlusUpload(p) {
     var from = p.params && p.params.from || 'upgrade', fs = R.useState({}), files = fs[0];
     function add(kind, how) {
@@ -452,7 +452,11 @@
     }
     function remove(kind, i) { fs[1](function (all) { var n = Object.assign({}, all); n[kind] = (n[kind] || []).filter(function (x, k) { return k !== i; }); return n; }); }
     var ready = PLUS_REQ.some(function (k) { return (files[k.id] || []).length; });
-    function list(k) { return h(PS.FileList, { key: k.id, label: k.title, files: files[k.id] || [], max: 3, onAdd: function (o) { add(k.id, o); }, onRemove: function (i) { remove(k.id, i); } }); }
+    /* each group opens on one "+ Add …" row: what kind, then the photo or file (owner, 2026-12-16: not an empty box per kind up front) */
+    function group(label, kinds, first, more, ask, hint) {
+      return h(PS.KindUpload, { label: label, kinds: kinds, files: files, max: 3, addLabel: first, moreLabel: more, ask: ask, hint: hint, onAdd: add, onRemove: remove,
+        onFull: function () { APP.say('You can add up to 3 files for each one.'); } });
+    }
     function submit() {
       if (!ready) { APP.say('Add a credit card or loan app bill first.'); return; }
       var sent = PLUS_REQ.filter(function (k) { return (files[k.id] || []).length; }).map(function (k) { return { id: 'p' + k.id + Date.now(), kind: k.title, files: files[k.id].length, plus: true }; });
@@ -468,8 +472,8 @@
       from === 'declined' ? h(APP.Head, { title: 'Add a bill', body: 'A credit card or loan app bill gives us more to go on when you apply again. Screenshots are fine.' })   /* no upgrade, no limit (spec) */
         : h(APP.Head, { title: 'Add your bills for Plus', body: 'We check them by hand, usually within 2–12 hours. Screenshots are fine.' }),
       h('div', { className: 'app-stack-20' },
-        h('div', { className: 'app-stack-12' }, h(PS.SectionLabel, null, 'REQUIRED · ADD AT LEAST ONE'), PLUS_REQ.map(list)),
-        h('div', { className: 'app-stack-12' }, h(PS.SectionLabel, null, 'OPTIONAL'), PLUS_OPT.map(list)),
+        group('REQUIRED · ADD AT LEAST ONE', PLUS_REQ, 'Add a credit card or loan app bill', null, 'What kind of bill'),
+        group('OPTIONAL', PLUS_OPT, 'Add a document', 'Add another document', 'What kind of document', 'A payslip, bank statement or utility bill'),
         h(PS.FileNote, null, 'Supports JPG, JPEG, PNG and PDF')));
   });
 
