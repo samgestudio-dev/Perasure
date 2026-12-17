@@ -120,11 +120,13 @@
      pick). A centred title and line on top (no hero card: owner 2026-12-17), the same four facts in the same order for both (limit ·
      approval · time · what you need), then a note and a text link for people who only want the bill tool. No amounts: nothing is promised.
      layout 'plans' (default, version A, after ChatGPT's and Claude's plan pickers): the moving PlusArt over the title, a Plus | Express
-     switch (Plus first and picked), one panel for the picked plan (Plus: lifted, a green wash and edge, "Recommended", green icon rounds, a
-     light that runs round its edge once; Express: flat, grey rounds, the picture greys out), one button that says which plan it goes on with; the title and line
-     follow the switch. | 'compare' (version B): the Plus pitch's With Plus vs Express grid, the two buttons in its last row.
-     onExpress · onPlus · onBillsOnly · plan ('plus' | 'express': the one picked first; plans only) · shine (true; false = a still edge)
-     · art (true; false = no picture; plans only) · title · sub (override the head) · note (the line under the buttons; none = no line) */
+     switch (Plus first and picked), then what the picked plan gives as an open list, no card round it (owner 2026-12-17; Mobbin: Paramount+,
+     Meetup, Structured): "What you get" (+ "Recommended" on Plus) over rows split by hairlines, each an icon round (green on Plus, grey on
+     Express) and a line, the rows coming in one after another; Express picked greys the picture out. One button that says which plan it goes
+     on with; the title and line follow the switch. | 'compare' (version B): the same picture over the head, then the Plus pitch's With Plus
+     vs Express grid, the two buttons in its last row.
+     onExpress · onPlus · onBillsOnly · plan ('plus' | 'express': the one picked first; plans only) · art (true; false = no picture)
+     · title · sub (override the head) · note (the line under the buttons; none = no line) */
   var CHOICE_ROWS = [['trend-up', 'A higher limit', 'Our standard limit'], ['badge-check', 'A better chance of approval', 'Standard review'],
     ['clock', 'Checked by hand in 2\u2060\u2013\u206012 hours', 'Money in about 15 minutes'], ['bill', 'Add one credit card or loan app bill', 'Nothing to upload']];
   var PLANS = {
@@ -134,27 +136,26 @@
     var st = R.useState(p.plan || 'plus'), at = st[0], plan = PLANS[at], plus = at === 'plus', compare = p.layout === 'compare';
     var on = { express: p.onExpress, plus: p.onPlus };
     var head = h(PS.PageHead, { center: true, title: p.title || (compare ? PLANS.plus.title : plan.title), body: p.sub || (compare ? PLANS.plus.sub : plan.sub) });
+    var art = p.art === false ? null : h('div', { className: PS.cx('ps-pchoice__art', !compare && !plus && 'is-quiet') }, h(PlusArt));
     var foot = [p.note ? h('p', { key: 'n', className: 'ps-pchoice__note ps-t-caption-sm' }, p.note) : null,
       h(PS.Button, { key: 'b', variant: 'text', block: true, onClick: p.onBillsOnly }, 'Only track my bills')];
-    if (compare) return h('div', { className: 'ps-pchoice' }, head,
+    if (compare) return h('div', { className: 'ps-pchoice' }, art, head,
       plusCompare({ plus: h('span', { className: 'ps-t-title-sm' }, 'Plus'), plusTag: 'Recommended', expressSub: 'Start right away', rows: CHOICE_ROWS,
         foot: [h(PS.Button, { key: 'p', block: true, size: 'sm', className: 'ps-ppitch__cta', onClick: p.onPlus }, 'Choose Plus'),
           h(PS.Button, { key: 'e', block: true, size: 'sm', variant: 'secondary', onClick: p.onExpress }, 'Choose Express')] }), foot);
     return h('div', { className: 'ps-pchoice ps-pchoice--plans' },
-      p.art === false ? null : h('div', { className: PS.cx('ps-pchoice__art', !plus && 'is-quiet') }, h(PlusArt)),
-      head,
+      art, head,
       h(PS.Segmented, { id: 'ps-pchoice', value: at, onChange: st[1], items: [
         { id: 'plus', label: h(R.Fragment, null, 'Plus', h('span', { className: 'ps-ppitch__csparks ps-pchoice__tabspark', 'aria-hidden': true }, sparkle(), sparkle())) },
         { id: 'express', label: 'Express' }] }),
-      h(m.section, { key: at, className: PS.cx('ps-pchoice__panel', plus ? 'is-pick' : 'is-quiet', plus && p.shine !== false && 'is-shine'), 'aria-label': plan.name,
-          initial: PS.reduce ? false : { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: MT.SPRING },
-        h('div', { className: 'ps-pchoice__top' },
-          h('span', { className: 'ps-pchoice__name' }, h('span', { className: 'ps-t-title-md' }, plan.name), h('span', { className: 'ps-t-caption-sm ps-c-tertiary' }, plan.line)),
+      h('section', { key: at, className: PS.cx('ps-pchoice__list', plus && 'is-pick'), 'aria-label': plan.name },
+        h('p', { className: 'ps-pchoice__lhead' }, h('span', { className: 'ps-t-label-md ps-c-secondary' }, 'What you get'),
           plus ? h('span', { className: 'ps-pchoice__ctag ps-t-label-xs' }, 'Recommended') : null),
-        h('ul', { className: 'ps-pchoice__facts' }, CHOICE_ROWS.map(function (r) {
-          return h('li', { key: r[0], className: 'ps-pchoice__fact' },
+        h('ul', { className: 'ps-pchoice__facts' }, CHOICE_ROWS.map(function (r, i) {
+          return h(m.li, { key: r[0], className: 'ps-pchoice__fact', initial: PS.reduce ? false : { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 },
+              transition: Object.assign({}, MT.SPRING, { delay: i * 0.05 }) },
             h('span', { className: 'ps-pchoice__chip' }, h(PS.Icon, { name: r[0], size: 16, color: plus ? 'primary' : 'secondary' })),
-            h('span', { className: 'ps-t-body-sm' }, r[plan.col]));
+            h('span', { className: 'ps-t-body-md' }, r[plan.col]));
         }))),
       h(PS.Button, { block: true, className: plus ? 'ps-ppitch__cta' : null, onClick: on[at] }, plan.button),
       foot);
