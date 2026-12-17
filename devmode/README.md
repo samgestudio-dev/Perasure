@@ -46,6 +46,9 @@ local MCP). The descriptions below still say what each part does; the platform's
 - **Scenarios**: every way into every page, as UX scenarios (who, goal, steps with the action that leads to each), each step a live
   preview of the current code; steps changed by the chosen iteration are marked; notes for open questions and for developers.
   Data: `data/scenarios.js`; every page state must be in a scenario or listed as unreachable (`tools/check-scenarios.mjs`).
+  Optional Insights fields: pain / opportunity notes, decided questions, a step's `cost` and `exception`, a scenario's `na`, the
+  top-level `exceptions` and `ticketUrl` (header of `data/scenarios.js`). Exception gaps show as hints from the check, never as errors;
+  `node tools/check-scenarios.mjs --gaps` lists every one.
 - 中 / EN switch and system / light / dark theme (remembered in the browser). The platform has its own look: PeraSure's tokens are
   data inside it, never its styling.
 

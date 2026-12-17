@@ -31,6 +31,11 @@ at the version's tag), Figma nodes, statuses, the iteration record and version c
   changed (`scenarios: [ids]`, see `iterations.js`); a step is marked "Updated · MM-DD" (the iteration's date) when that change also has the step's page in `pages`.
   `node tools/check-scenarios.mjs` must pass before every push (`--partial` skips coverage while writing; tests:
   `node --test tools/check-scenarios.test.mjs`).
+  Insights fields (all optional, plan `2026-12-16-devmode-insights`): notes of kind `pain` (`severity` 1–3) and `opportunity`, a
+  question's `status` / `decided`, a step's `cost` (`inputs`, `wait`, counted by the rule in the file's header) and `exception`, a
+  scenario's `na` (an exception that cannot happen there, with the reason), and the top-level `exceptions` and `ticketUrl`. A declared
+  exception a scenario neither draws nor lists in `na` is a gap: the check prints it as a hint (never an error), the 5 worst by default,
+  every one with `--gaps`. Only write what cannot be computed; unsure about `cost` or `na` means leave it out.
 - **The platform's own look is not PeraSure's** (owner): PeraSure tokens are data inside it (Inspect, the Tokens tab), never its styling.
   It is bilingual (中 / EN, every text in devmode-platform's `js/i18n.js`, data as `{ zh, en }`) and has light and dark themes.
 - Don't read `tokens/tokens.css` into context for it: the Tokens tab parses the file in the browser.

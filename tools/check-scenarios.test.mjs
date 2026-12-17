@@ -78,3 +78,82 @@ test('rejects a step with no action unless it is the first', () => {
   assert.ok(e.some((m) => m.includes('"b"') && m.includes('action')));
   assert.ok(!e.some((m) => m.includes('"a"')));
 });
+
+/* ---- Insights fields (all optional) ---- */
+const withNote = (note) => { const d = base(); d.scenarios.scenarios[0].steps[1].notes = [note]; return d; };
+const withStep = (patch) => { const d = base(); Object.assign(d.scenarios.scenarios[0].steps[1], patch); return d; };
+const withExceptions = (d) => { d.scenarios.exceptions = [{ id: 'fail', name: T('Failure') }, { id: 'empty', name: T('Empty') }]; return d; };
+const pain = (extra) => ({ kind: 'pain', text: T('x'), severity: 2, ...extra });
+
+test('rejects an unknown note kind', () => {
+  const e = check(withNote({ kind: 'idea', text: T('x') })).errors;
+  assert.ok(e.some((m) => m.includes('"idea"')), e.join('\n'));
+});
+test('accepts pain and opportunity', () => {
+  const d = withNote(pain());
+  d.scenarios.scenarios[0].steps[2].notes = [{ kind: 'opportunity', text: T('y') }];
+  assert.deepEqual(check(d).errors, []);
+});
+test('pain needs severity 1-3', () => {
+  assert.ok(check(withNote({ kind: 'pain', text: T('x') })).errors.some((m) => m.includes('severity')));
+  assert.ok(check(withNote(pain({ severity: 4 }))).errors.some((m) => m.includes('severity')));
+  assert.deepEqual(check(withNote(pain({ severity: 2 }))).errors, []);
+});
+test('evidence items need label and url', () => {
+  const e = check(withNote(pain({ evidence: [{ label: 'x' }, { url: 'http://a' }] }))).errors;
+  assert.equal(e.filter((m) => m.includes('evidence')).length, 2, e.join('\n'));
+  assert.deepEqual(check(withNote(pain({ evidence: [{ label: 'x', url: 'http://a' }] }))).errors, []);
+});
+test('question status must be open or decided', () => {
+  const e = check(withNote({ kind: 'question', text: T('x'), status: 'maybe' })).errors;
+  assert.ok(e.some((m) => m.includes('status')), e.join('\n'));
+  assert.deepEqual(check(withNote({ kind: 'question', text: T('x'), status: 'open' })).errors, []);
+});
+test('decided needs decided.date YYYY-MM-DD and decided.text', () => {
+  const q = (o) => withNote({ kind: 'question', text: T('x'), status: 'decided', ...o });
+  assert.ok(check(q({})).errors.some((m) => m.includes('decided')));
+  assert.ok(check(q({ decided: { date: '12-16', text: T('y') } })).errors.some((m) => m.includes('date')));
+  assert.ok(check(q({ decided: { date: '2026-12-16' } })).errors.some((m) => m.includes('text')));
+  assert.deepEqual(check(q({ decided: { date: '2026-12-16', text: T('y') } })).errors, []);
+});
+test('cost.inputs is a non-negative integer and cost.wait a boolean', () => {
+  for (const cost of [{ inputs: -1 }, { inputs: 1.5 }, { inputs: '2' }, { wait: 'yes' }])
+    assert.ok(check(withStep({ cost })).errors.some((m) => m.includes('cost')), JSON.stringify(cost));
+  assert.deepEqual(check(withStep({ cost: { inputs: 0, wait: true } })).errors, []);
+});
+test('exception must be a declared type', () => {
+  const d = withExceptions(withStep({ exception: 'ghost' }));
+  assert.ok(check(d).errors.some((m) => m.includes('ghost')));
+  assert.ok(!check(withExceptions(withStep({ exception: 'fail' }))).errors.some((m) => m.includes('exception')));
+});
+test('na needs a declared exception and why', () => {
+  const d = withExceptions(base());
+  d.scenarios.scenarios[0].na = [{ exception: 'ghost', why: T('x') }, { exception: 'fail' }];
+  const e = check(d).errors;
+  assert.ok(e.some((m) => m.includes('ghost')), e.join('\n'));
+  assert.ok(e.some((m) => m.includes('why')), e.join('\n'));
+});
+test('an exception both drawn and in na is an error', () => {
+  const d = withExceptions(withStep({ exception: 'fail' }));
+  d.scenarios.scenarios[0].na = [{ exception: 'fail', why: T('x') }];
+  assert.ok(check(d).errors.some((m) => m.includes('fail') && m.includes('na')));
+});
+test('ticketUrl must be a string when present', () => {
+  const d = base(); d.scenarios.ticketUrl = 5;
+  assert.ok(check(d).errors.some((m) => m.includes('ticketUrl')));
+  d.scenarios.ticketUrl = 'https://x/browse/';
+  assert.deepEqual(check(d).errors, []);
+});
+test('a missing exception is a hint, not an error', () => {
+  const d = withExceptions(base());
+  d.scenarios.scenarios[0].steps[1].exception = 'empty';
+  const r = check(d);
+  assert.equal(r.errors.length, 0);
+  assert.equal(r.hints.length, 1);
+  assert.ok(r.hints[0].includes('s1') && r.hints[0].includes('fail'));
+  d.scenarios.scenarios[0].na = [{ exception: 'fail', why: T('x') }];
+  assert.equal(check(d).hints.length, 0);
+});
+test('no exceptions declared gives no hints', () => {
+  assert.deepEqual(check(base()).hints, []);
+});

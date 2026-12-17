@@ -8,7 +8,7 @@ prototypes/app, shared/ps-ui, the component states (shared/gallery*.js, shared/s
 tokens-rem/tokens-rem.css, the animations' JSON, the Withdraw demo (the app runs its code) and the baked Credit limit
 increase. Links that climb to the repo root for vendor/ and assets/ (pinned libraries and fonts, never changed in place)
 are pointed at the root copies, so a snapshot holds only what can change. Then it writes the snapshot's own Dev Mode index
-(devmode-index.js) for its version of the components, and meta.json. An existing snapshot is never overwritten.
+(devmode-index.js) for its version of the components, scenarios.js (a copy of devmode/data/scenarios.js, when it exists) and meta.json. An existing snapshot is never overwritten.
 """
 import json, os, re, shutil, subprocess, sys, time
 
@@ -62,6 +62,10 @@ def main():
         else:
             shutil.copyfile(src, out)
         size += os.path.getsize(out)
+    # the scenario map's data, so a snapshot keeps the scenarios of its day (Dev Mode reads <snapshot>/scenarios.js when it exists)
+    sc = os.path.join(ROOT, 'devmode', 'data', 'scenarios.js')
+    if os.path.exists(sc):
+        shutil.copyfile(sc, os.path.join(dest, 'scenarios.js'))
     commit = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     with open(os.path.join(dest, 'meta.json'), 'w', encoding='utf-8') as f:
         json.dump({'id': sid, 'created': time.strftime('%Y-%m-%d %H:%M'), 'baseCommit': commit, 'files': len(set(files))}, f, ensure_ascii=False, indent=1)

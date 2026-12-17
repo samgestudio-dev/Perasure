@@ -1,7 +1,11 @@
 #!/usr/bin/env node
 /* Entry check for Dev Mode scenarios (devmode/data/scenarios.js): every step names a real page and state, `from` makes no cycle,
    every page state is in a scenario or in `unreachable`, iteration changes name real scenarios.
-   node tools/check-scenarios.mjs [--partial]    (--partial skips only the coverage rule, while content is being written) */
+   Also the optional Insights fields: notes of kind pain / opportunity / question (+ status, decided, evidence), a step's cost and
+   exception, a scenario's na, the top-level exceptions and ticketUrl. A declared exception a scenario neither draws nor lists in
+   `na` is a hint (never an error).
+   node tools/check-scenarios.mjs [--partial] [--gaps]
+     --partial skips only the coverage rule, while content is being written; --gaps lists every exception gap (default: the 5 worst) */
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -9,8 +13,19 @@ import { fileURLToPath } from 'node:url';
 
 const hasText = (t) => t && typeof t === 'object' && typeof t.zh === 'string' && typeof t.en === 'string';
 
-export function check({ pages, scenarios, iterations }, { partial = false } = {}) {
+const KINDS = ['question', 'dev', 'pain', 'opportunity'];
+const isInt = (n) => typeof n === 'number' && Number.isInteger(n) && n >= 0;
+
+export function check({ pages, scenarios, iterations }, { partial = false, gaps = false } = {}) {
   const errors = [];
+  const hints = [];
+  const gapScenarios = [];   // { id, missing: [exception ids] }
+  const excIds = new Set();
+  if (scenarios.ticketUrl !== undefined && typeof scenarios.ticketUrl !== 'string') errors.push('ticketUrl must be a string');
+  for (const x of scenarios.exceptions || []) {
+    if (!x || typeof x.id !== 'string' || !hasText(x.name)) errors.push('exceptions: each needs an id and a name { zh, en }');
+    else excIds.add(x.id);
+  }
   const byId = new Map();   // page id -> state names (en); a page with no `states` has one state
   for (const sec of pages.sections || []) for (const p of sec.pages || []) {
     byId.set(p.id, p.states && p.states.length ? p.states.map((s) => s.en) : [p.en || p.id]);
@@ -59,10 +74,41 @@ export function check({ pages, scenarios, iterations }, { partial = false } = {}
         }
       }
       for (const n of st.notes || []) {
-        if (n.kind !== 'question' && n.kind !== 'dev') errors.push(`${W}: note kind "${n.kind}" is not question or dev`);
+        if (!KINDS.includes(n.kind)) errors.push(`${W}: note kind "${n.kind}" is not question, dev, pain or opportunity`);
         if (!hasText(n.text)) errors.push(`${W}: a note needs text { zh, en }`);
+        if (n.kind === 'pain' && ![1, 2, 3].includes(n.severity)) errors.push(`${W}: a pain note needs severity 1, 2 or 3`);
+        for (const ev of n.evidence || [])
+          if (!ev || typeof ev.label !== 'string' || !ev.label || typeof ev.url !== 'string' || !ev.url) errors.push(`${W}: evidence items need a label and a url`);
+        if (n.kind === 'question') {
+          if (n.status !== undefined && n.status !== 'open' && n.status !== 'decided') errors.push(`${W}: question status "${n.status}" is not open or decided`);
+          if (n.status === 'decided') {
+            if (!n.decided || typeof n.decided.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(n.decided.date)) errors.push(`${W}: a decided question needs decided.date as YYYY-MM-DD`);
+            if (!n.decided || !hasText(n.decided.text)) errors.push(`${W}: a decided question needs decided.text { zh, en }`);
+          }
+        }
       }
+      if (st.cost !== undefined) {
+        const c = st.cost;
+        if (!c || typeof c !== 'object') errors.push(`${W}: cost must be an object`);
+        else {
+          if (c.inputs !== undefined && !isInt(c.inputs)) errors.push(`${W}: cost.inputs must be a non-negative integer`);
+          if (c.wait !== undefined && typeof c.wait !== 'boolean') errors.push(`${W}: cost.wait must be true or false`);
+        }
+      }
+      if (st.exception !== undefined && !excIds.has(st.exception)) errors.push(`${W}: exception "${st.exception}" is not declared in exceptions`);
     });
+    const drawn = new Set(steps.map((st) => st.exception).filter((x) => x !== undefined));
+    const na = new Set();
+    for (const n of sc.na || []) {
+      if (!n || !excIds.has(n.exception)) errors.push(`${S}: na names undeclared exception "${n && n.exception}"`);
+      else {
+        na.add(n.exception);
+        if (!hasText(n.why)) errors.push(`${S}: na "${n.exception}" needs why { zh, en }`);
+        if (drawn.has(n.exception)) errors.push(`${S}: exception "${n.exception}" is both drawn in a step and in na`);
+      }
+    }
+    const missing = [...excIds].filter((x) => !drawn.has(x) && !na.has(x));
+    if (missing.length) gapScenarios.push({ id: sc.id, missing });
   }
   for (const u of scenarios.unreachable || []) {
     const idx = stateIndex(u.page, u.state);
@@ -77,7 +123,14 @@ export function check({ pages, scenarios, iterations }, { partial = false } = {}
   if (!partial) for (const [page, names] of byId) names.forEach((n, i) => {
     if (!covered.has(page + '#' + i)) errors.push(`page "${page}" state "${n}": in no scenario and not in unreachable`);
   });
-  return { errors, covered: covered.size, total };
+  const gapCount = gapScenarios.reduce((n, g) => n + g.missing.length, 0);
+  if (gaps) for (const g of gapScenarios) for (const x of g.missing) hints.push(`scenario "${g.id}": no step and no na for exception "${x}"`);
+  else {
+    const worst = [...gapScenarios].sort((a, b) => b.missing.length - a.missing.length).slice(0, 5);
+    for (const g of worst) hints.push(`scenario "${g.id}": ${g.missing.length} exception gap(s): ${g.missing.join(', ')}`);
+    if (gapScenarios.length > worst.length) hints.push(`... and ${gapScenarios.length - worst.length} more scenario(s) with gaps (--gaps lists every one)`);
+  }
+  return { errors, hints, gapCount, gapScenarios: gapScenarios.length, covered: covered.size, total };
 }
 
 export function loadData(root) {
@@ -91,7 +144,11 @@ export function loadData(root) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-  const r = check(loadData(root), { partial: process.argv.includes('--partial') });
+  const r = check(loadData(root), { partial: process.argv.includes('--partial'), gaps: process.argv.includes('--gaps') });
   if (r.errors.length) { console.log(r.errors.join('\n')); process.exit(1); }
   console.log(`Scenarios: ${r.covered} of ${r.total} page states covered, every reference fine.`);
+  if (r.hints.length) {
+    console.log(`Hints (they never fail the run): ${r.gapCount} exception gap(s) in ${r.gapScenarios} scenario(s). Draw the exception as a step, or list it in the scenario's na with the reason.`);
+    console.log(r.hints.map((h) => '  ' + h).join('\n'));
+  }
 }
