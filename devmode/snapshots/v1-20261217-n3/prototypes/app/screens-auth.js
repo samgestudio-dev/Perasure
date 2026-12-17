@@ -56,6 +56,7 @@
     var s = R.useState({ code: '', err: null, busy: false, left: 59, way: 'sms', tries: 0 }), st = s[0], setSt = s[1];
     function set(o) { setSt(function (x) { return Object.assign({}, x, o); }); }
     var live = R.useRef(true); R.useEffect(function () { return function () { live.current = false; }; }, []);
+    R.useEffect(function () { if (APP.S.mode === 'choose' && !p.params.then) PS.WelcomeArt.preload(); }, []);   /* the welcome comes next: start loading it */
     R.useEffect(function () { if (st.left <= 0) return; var t = setTimeout(function () { set({ left: st.left - 1 }); }, 1000); return function () { clearTimeout(t); }; }, [st.left]);
     /* the test environment types the code for you (Tune → Verification code: a wrong one first) */
     R.useEffect(function () {

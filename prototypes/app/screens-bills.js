@@ -11,7 +11,7 @@
      being repaid (not for Bills only: they have no loan). Uploads waiting for our check (S.pending) are not here: they show once checked. ---- */
   APP.billSeries = function () {
     var S = APP.S, added = S.added || [], ids = added.map(function (x) { return x.id; });
-    var list = (String(T.bills) === 'none' || S.fresh || S.mode === 'express' ? [] : BD.sample()).filter(function (x) { return ids.indexOf(x.id) < 0; }).concat(added);   /* fresh: just signed up on the choice page, no bills yet; a sample bill edited is replaced by its edit (same id) */
+    var list = (String(T.bills) === 'none' || S.fresh || S.mode === 'express' || S.mode === 'choose' ? [] : BD.sample()).filter(function (x) { return ids.indexOf(x.id) < 0; }).concat(added);   /* fresh: just signed up on the choice page, no bills yet; a sample bill edited is replaced by its edit (same id) */
     if (S.mode !== 'bills' && S.repay) list.push(BD.perasure(CS.current));   /* only a loan being repaid (not one in review or failed) */
     return list.filter(function (s) { return s && (S.removed || []).indexOf(s.id) < 0; });
   };
@@ -341,9 +341,10 @@
     /* the welcome plays once; coming back (Back from the Plus application, Tune → Pages) the page is whole, the envelope resting */
     var intro = R.useState(function () { return !!(p.params && p.params.intro) && !APP.S.welcomed && !PS.reduce; })[0];
     var b = R.useState(!intro), bar = b[0], setBar = b[1];   /* the top bar comes in last */
+    R.useEffect(function () { if (intro) APP.set({ welcomed: true }); }, []);   /* once it has started: leaving mid-way and coming back doesn't replay it */
     return h(PS.Screen, { secondary: true, colBottom: 48, top: { right: bar ? [APP.tune(), h(PS.Glass, { key: 'skip', round: false, onClick: express }, 'Skip')] : null } },
       /* the component carries the centred title (owner, 2026-12-17) */
-      h(PS.ProductChoice, { intro: intro, rest: !intro, artSize: 160, onIntroDone: function () { APP.set({ welcomed: true }); setBar(true); }, note: 'You choose this once. With Express, you can still add a bill later to move to Plus.', onExpress: express,
+      h(PS.ProductChoice, { intro: intro, rest: !intro, artSize: 160, onIntroDone: function () { setBar(true); }, note: 'You choose this once. With Express, you can still add a bill later to move to Plus.', onExpress: express,
         onPlus: function () { APP.set({ mode: 'plus', plus: 'none', path: 'plus', fresh: true }); APP.apply(); },   /* the application opens over this page: Back returns here to pick again (spec §9) */
         onBillsOnly: function () { APP.set({ mode: 'bills', fresh: true }); APP.home('bills', 1); } }));
   });

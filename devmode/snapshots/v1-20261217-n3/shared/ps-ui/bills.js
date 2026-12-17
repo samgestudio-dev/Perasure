@@ -173,7 +173,8 @@
       } else if (r.api) r.api.hold(false);
       later(reveal, INTRO.reveal);
     }
-    r.onReady = function (api) { r.api = api; if (r.state === 'full') api.hold(true); };
+    /* loaded after the page went whole (a tap, or the 1 s fallback): the letter is already finished, resting on its loop */
+    r.onReady = function (api) { r.api = api; if (r.state === 'full') api.hold(true); else api.finishIntro(); };
     r.onIntroEnd = function () { if (r.state !== 'full') return; r.state = 'hold'; later(move, r.skipped ? 0 : INTRO.hold); };
     R.useLayoutEffect(function () {
       if (!on) return;
@@ -346,11 +347,12 @@
      then a calm 8 s loop: the letter floats, one fine glint crosses the seal. The picture on the product choice after sign-up, which is also the welcome.
      Reduced motion: the resting frame. size (px, default 120) · drop ('table': the longer drop of the full-screen welcome) ·
      from ('loop': starts resting on its loop) · onReady(api) (the module's controls, once loaded) · onIntroEnd() (the letter is finished) */
+  var WELCOME_SRC = 'animations/welcome-choice/gsap/welcome-choice.js';
   PS.WelcomeArt = function WelcomeArt(p) {
     var mount = R.useRef(null), size = p.size || 120, cb = R.useRef(p); cb.current = p;
     R.useEffect(function () {
       var dead = false, api = null;
-      PS.loadGsapModule(PS.root + 'animations/welcome-choice/gsap/welcome-choice.js').then(function (mod) {
+      PS.loadGsapModule(PS.root + WELCOME_SRC).then(function (mod) {
         if (dead || !mount.current) return;
         api = mod.createWelcomeChoice(mount.current, { autoplay: !PS.reduce, drop: p.drop, from: p.from,
           onIntroEnd: function () { if (cb.current.onIntroEnd) cb.current.onIntroEnd(); } });
@@ -360,6 +362,8 @@
     }, []);
     return h('span', { className: 'ps-welcome-art', 'aria-hidden': true, ref: mount, style: { width: PS.rem(size), height: PS.rem(size) } });
   };
+  /* start loading the envelope early (the code page, before the welcome intro), so it is there within the intro's 1 s */
+  PS.WelcomeArt.preload = function () { PS.loadGsapModule(PS.root + WELCOME_SRC).then(null, function () {}); };
   /* the card's rising specks (owner, 2026-12-14: particles rise from the card's foot and fade, not too strong):
      [left %, size px, seconds to rise, delay s, sideways drift px, green] — each loops on its own beat */
   var MOTES = [[8, 3, 6.2, 0.6, 6], [17, 2, 5.4, 2.8, -4, 1], [27, 3, 7.0, 1.4, 5], [36, 2, 5.8, 4.1, -6], [46, 4, 6.6, 0.9, 4, 1],
