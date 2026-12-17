@@ -19,6 +19,20 @@
    The page ids are devmode/data/pages.js's; the component names are PS.<Name> without "PS.". */
 window.DM_ITERATIONS = [
   {
+    id: 'v1-20261217-n2', label: 'v1 · 2026-12-17 · 无 Jira 单号', major: 1, date: '2026-12-17', jira: null,
+    title: { zh: '选择产品（注册后）重新设计：Plus 介绍页的对比表，两个都免费申请', en: 'Choose a product, redesigned: the Plus pitch’s comparison, both free to apply for' },
+    summary: { zh: '注册后选择产品的页面重做（参考 Mobbin 上的订阅选择页，负责人在两版里选了 B）。顶部是 Plus 介绍页那个会动的插图，标题居中，只问选哪个产品，说明文字讲清楚两个都免费申请、Plus 只是多上传一份账单。下面沿用 Plus 介绍页 “With Plus vs Express” 的并排对比：Plus 白色抬起、带 “Recommended”，Express 灰色；两边名字下都写 “Free to apply”；四行对比，按钮在表格最后一行。',
+      en: 'The product choice after sign-up is redone (after Mobbin plan pickers; the owner picked version B of two). The moving picture from the Plus pitch sits on top, then a centred title that only asks which product, and a line saying both are free to apply for and Plus asks for one more file. Under it is the Plus pitch’s With Plus vs Express comparison: Plus white and lifted with “Recommended”, Express grey, “Free to apply” under both names, four rows, and the two buttons in its last row.' },
+    changes: [
+      { type: 'ui', action: 'edit', pages: ['choose'], components: ['ProductChoice'], scenarios: ['choose-product'],
+        title: { zh: 'ProductChoice：插图 + 居中标题 + 并排对比表', en: 'ProductChoice: picture, centred title, side-by-side comparison' },
+        detail: { zh: '之前：左对齐标题 “How do you want to start?” + “You choose this once…”，下面两张同样的白卡并排（Express 在左，三条事实，Plus 有 Recommended 和一圈流光），各自一个按钮。之后：PlusArt 动画插图（120 px）在上；PageHead 居中，标题 “How do you want to start?”，说明 “Both are free to apply for. Plus asks for one more file: a credit card or loan app bill.”；Plus 介绍页的对比表（Plus 在左白色抬起 + Recommended + 两颗星，Express 灰），名字下绿色勾 “Free to apply”（Label/sm，fg/success），四行：额度 · 通过率 · 时间 · 文件（“One more file: a credit card or loan app bill” / “No extra files”），按钮 “Choose Plus”（绿色渐变）/ “Choose Express”（secondary）在表格最后一行；下面 “You choose this once…” 说明（居中，Caption/sm）和 “Only track my bills”。props：onExpress · onPlus · onBillsOnly · art · title · sub · note（去掉 shine）。',
+          en: 'Before: a left-aligned title “How do you want to start?” over “You choose this once…”, then two equal white cards side by side (Express left, three facts; Plus with Recommended and a light round its border), each with its button. After: the PlusArt picture (120 px) on top; a centred PageHead, “How do you want to start?” and “Both are free to apply for. Plus asks for one more file: a credit card or loan app bill.”; the Plus pitch’s comparison (Plus left, white and lifted, Recommended and two sparkles; Express grey), a green tick “Free to apply” under both names (Label/sm, fg/success), four rows: limit · approval · time · files (“One more file: a credit card or loan app bill” / “No extra files”), the buttons “Choose Plus” (green gradient) and “Choose Express” (secondary) in its last row; then the “You choose this once…” note (centred, Caption/sm) and “Only track my bills”. Props: onExpress · onPlus · onBillsOnly · art · title · sub · note (shine removed).' } },
+      { type: 'ui', action: 'edit', pages: ['bills'], components: ['PlusPitch'],
+        title: { zh: 'PlusPitch：对比表抽成共用的一段（外观不变）', en: 'PlusPitch: its comparison grid is now shared (looks the same)' },
+        detail: { zh: 'With Plus vs Express 对比表和升起的小光点从 PlusPitch 里抽出来，ProductChoice 也用它；Plus 介绍页看起来和之前一样。', en: 'The With Plus vs Express grid and the rising specks were taken out of PlusPitch so ProductChoice uses them too; the Plus pitch looks the same as before.' } }
+    ] },
+  {
     id: 'v1-20261217-n1', label: 'v1 · 2026-12-17 · 无 Jira 单号', major: 1, date: '2026-12-17', jira: null,
     title: { zh: 'Bills tab：申请 Plus 后账单在审核时，显示审核中的状态', en: 'Bills tab: bills in review after a Plus application' },
     summary: { zh: '用户在申请的最后一步上传账单、提交后，首页照旧显示 “We’re checking your bills”。之前账单 tab 只有一条 “1 bill in review”，下面是空的 List / Calendar / Insights。现在账单 tab 显示一张审核中的卡片：在查什么、大概多久，每份账单一行带 “In review” 标签，以及审核通过后会怎样。日历上有东西时（比如正在还的借款），账单 tab 和以前一样。',
