@@ -80,6 +80,7 @@ window.DM_SCENARIOS = (function () {
     { id: 'applying', name: t('申请中', 'Applying') },
     { id: 'express', name: t('Express 用户', 'Express users') },
     { id: 'plus', name: t('Plus 用户', 'Plus users') },
+    { id: 'bills', name: t('账单（Bills 标签）', 'Bills (the Bills tab)') },   /* every scenario that happens in the Bills tab, whoever the user is (owner, 2026-12-17) */
     { id: 'bills-only', name: t('只管账单', 'Bills only') },
     { id: 'declined', name: t('被拒', 'Declined') },
     { id: 'repay', name: t('还款中 / 逾期', 'Repaying / overdue') },
@@ -374,7 +375,7 @@ window.DM_SCENARIOS = (function () {
           notes: [dev('这里的 “Upload a bill” 直接打开 Plus 上传账单页（Add your bills for Plus），不是 Bills 记账用的单张上传页（handoff）。',
             'This “Upload a bill” opens the Plus bills page (Add your bills for Plus), not the bill tool’s single upload (handoff).')] }] },
 
-    { id: 'express-bills-card', group: 'express',
+    { id: 'express-bills-card', group: 'bills',
       title: t('首页的账单卡片', 'The bills card on Home'),
       who: t('还没加过账单的 Express 用户', 'An Express user who hasn’t added a bill'),
       goal: t('了解账单功能和升级 Plus', 'Find out about bills and moving up to Plus'),
@@ -467,7 +468,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'pay', page: 'payment', state: 'Repaying', from: 'home', action: tap('Pay now') },
         { id: 'acc', page: 'account', state: 'Plus', from: 'home', action: tab('Account'),
           notes: [dev('Plus 用户的头像下写 “Plus since …”，并带 Plus 标；没有 “Upgrade to Plus” 这一行（只给还没申请 Plus 的 Express 用户）。', 'A Plus user’s profile shows the Plus badge and “Plus since …”; there is no “Upgrade to Plus” row (only Express users who haven’t sent bills get it).')] }] },
-    { id: 'bills-checked', group: 'plus',
+    { id: 'bills-checked', group: 'bills',
       title: t('Plus 审核通过的消息', 'The message that bills are checked'),
       who: t('刚通过 Plus 账单审核的用户', 'A user whose bills for Plus have just been checked'),
       goal: t('从消息去看账单日历', 'Go from the message to their bills'),
@@ -477,7 +478,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'msg', page: 'message', state: 'Bills checked', action: tap('Your bills are checked') },
         { id: 'bills', page: 'bills', state: 'List', action: tap('See your bills') }] },
 
-    { id: 'see-bills', group: 'plus',
+    { id: 'see-bills', group: 'bills',
       title: t('查看账单：列表、日历、分析', 'Look at bills: List, Calendar, Insights'),
       who: t('有账单的 Plus 用户', 'A Plus user with bills'),
       goal: t('看哪天要还什么、还了多少', 'See what is due when, and what has been paid'),
@@ -495,7 +496,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'paid', page: 'paid-bills', action: tap('See paid bills') },
         { id: 'paid-bill', page: 'bill', state: 'Credit card (full / minimum)', action: t('点一笔已付的账单', 'Tap a paid bill') }] },
 
-    { id: 'bills-more-menu', group: 'plus',
+    { id: 'bills-more-menu', group: 'bills',
       title: t('账单页的 ⋯ 菜单', 'The ⋯ menu in Bills'),
       who: t('有账单的 Plus 用户', 'A Plus user with bills'),
       goal: t('看所有借款、已付账单和文件', 'See every loan, the paid bills and their documents'),
@@ -514,7 +515,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'docs', page: 'documents', from: 'list', action: t('点 ⋯，选 "Documents"', 'Tap ⋯, pick "Documents"'),
           notes: [dev('文件（工资单、银行流水）帮助申请，但不是账单，不上日历。这页的 "Add a document" 在演示里还没做。', 'Documents (payslips, bank statements) help an application but aren’t bills, so they aren’t on the calendar. "Add a document" isn’t in the test app yet.')] }] },
 
-    { id: 'add-bill', group: 'plus',
+    { id: 'add-bill', group: 'bills',
       title: t('添加一份账单', 'Add a bill'),
       who: t('用账单工具的 Plus 用户', 'A Plus user using the bill tool'),
       goal: t('上传账单等我们审核，或手动加到日历上', 'Upload a bill for us to check, or type one in for the calendar'),
@@ -539,7 +540,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'cal-2', page: 'bills', state: 'Calendar', action: t('选 "Every month" 或 "Just once"，点 "Add to calendar"', 'Pick "Every month" or "Just once", tap "Add to calendar"') },
         { id: 'leave', page: 'bill-leave', from: 'hand', action: t('填了东西后点返回', 'Tap Back after typing something') }] },
 
-    { id: 'plus-first-bill', group: 'plus',
+    { id: 'plus-first-bill', group: 'bills',
       title: t('存档 · Plus 宣传页方案 B（功能性介绍）', 'Archive · Plus pitch plan B (features)'),
       who: t('现在没有用户会看到：Plus 用户一定有账单', 'No user sees this now: Plus users always have bills'),
       goal: t('留作 Plus 宣传页的方案 B：用功能介绍（一个日历、到期提醒）带用户加第一份账单', 'Kept as plan B of the Plus pitch: lead with what Bills does (one calendar, reminders) to get a first bill added'),
@@ -552,7 +553,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'upload', page: 'bill-upload', action: tap('Upload a bill'), notes: [N.demoUpload] },
         { id: 'hand', page: 'bill-manual', from: 'bills', action: tap('Add one by hand') }] },
 
-    { id: 'edit-or-delete-bill', group: 'plus',
+    { id: 'edit-or-delete-bill', group: 'bills',
       title: t('修改或删除账单', 'Edit or delete a bill'),
       who: t('有账单的 Plus 用户', 'A Plus user with bills'),
       goal: t('改正手填的账单，或删掉不要的', 'Fix a bill typed in by hand, or remove one'),
@@ -653,7 +654,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'home', page: 'home', state: 'Credit ready · no loan' },
         { id: 'pay', page: 'payment', state: 'Nothing to repay', action: tab('Payment') }] },
 
-    { id: 'repay-version-b', group: 'repay',
+    { id: 'repay-version-b', group: 'bills',
       title: t('版本 B：在账单页还款', 'Version B: repay in Bills'),
       who: t('用三个标签版本（Home · Bills · Account）的还款用户', 'A user repaying, on the three-tab version (Home · Bills · Account)'),
       goal: t('没有 Payment 标签时照样还款', 'Repay without a Payment tab'),
@@ -667,7 +668,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'app', page: 'pay', state: 'App', action: t('选一种付款方式（例如 "Direct App Pay" 下的 GCash）', 'Pick a way to pay (e.g. GCash under "Direct App Pay")') },
         { id: 'again', page: 'paymethods', from: 'bills', action: tap('Repay', '（已经看过防诈骗提示）', ' (anti-scam tips already seen)') }] },
 
-    { id: 'repay-from-bills', group: 'repay',
+    { id: 'repay-from-bills', group: 'bills',
       title: t('从账单页还 PeraSure 借款', 'Repay the PeraSure loan from Bills'),
       who: t('在账单页看到 PeraSure 借款的 Plus 用户', 'A Plus user seeing the PeraSure loan in Bills'),
       goal: t('从账单直接去还款', 'Go from the bill straight to repaying'),
