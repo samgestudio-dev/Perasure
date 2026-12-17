@@ -1651,7 +1651,10 @@ html.ps-landing body { -webkit-text-size-adjust: 100%; }
 .ps-pchoice__art { display: flex; justify-content: center; margin-bottom: calc(-1 * var(--spacing-gap-md)); }
 /* WelcomeArt: the welcome envelope (GSAP draws its SVG inside); its size comes from the size prop */
 .ps-welcome-art { display: block; flex: none; }
-.ps-pchoice__fly { display: block; flex: none; transform-origin: 50% 50%; }   /* the envelope's box: the welcome intro moves and scales it (PS.ProductChoice intro) */
+.ps-pchoice__fly { display: block; flex: none; transform-origin: 50% 50%; }
+/* the full-screen welcome holds the page still at the screen's height (no scrolling, no rubber-band) until the envelope has moved into
+   its place; after that the page scrolls as usual (owner, 2026-12-17) */
+.ps-scroll:has(.ps-pchoice--intro) { overflow-y: hidden; overscroll-behavior: none; touch-action: none; }   /* the envelope's box: the welcome intro moves and scales it (PS.ProductChoice intro) */
 /* the welcome intro, full screen: only the envelope; the rest fades in as it lands (PS.ProductChoice) */
 .ps-pchoice--intro > .ps-phead, .ps-pchoice--intro .ps-ppitch__cbg, .ps-pchoice--intro .ps-ppitch__chead, .ps-pchoice--intro .ps-ppitch__cell,
 .ps-pchoice--intro > .ps-pchoice__note, .ps-pchoice--intro > .ps-btn { opacity: 0; pointer-events: none; }
