@@ -273,7 +273,7 @@
       });
     return gsapMods[url];
   };
-  /* Lottie: src (json url) · width · height · viewBox ('x y w h': crop) · intro [a, b] (played once) · loop [a, b] (then looped;
+  /* Lottie: src (json url) · width · height · viewBox ('x y w h': crop) · cover (fills its positioned parent, edges cropped: a full-screen animation) · intro [a, b] (played once) · loop [a, b] (then looped;
      with no intro / loop the file loops, or plays once and holds with once) · once · play (false: wait) · onDone · api (ref → the lottie item)
      active (false: holds its first frame; true again: plays from the start — a carousel's pages, owner: only the page on show plays, and
      each time it comes back it plays again). Reduced motion: the resting frame, no movement. */
@@ -295,7 +295,7 @@
       var dead = false, a = null;
       PS.loadLottie().then(function (l) {
         if (dead || !ref.current) return;
-        var rs = { preserveAspectRatio: 'xMidYMid meet' }; if (p.viewBox) rs.viewBoxSize = p.viewBox;
+        var rs = { preserveAspectRatio: p.cover ? 'xMidYMid slice' : 'xMidYMid meet' }; if (p.viewBox) rs.viewBoxSize = p.viewBox;   /* cover: fills its box, cropping the edges (a full-screen animation) */
         a = l.loadAnimation({ container: ref.current, renderer: 'svg', loop: !p.once && !p.intro, autoplay: false, path: p.src, rendererSettings: rs });
         if (p.api) p.api.current = a;
         a.addEventListener('DOMLoaded', function () {
@@ -316,7 +316,7 @@
       var t = setTimeout(function () { if (item.current === a && act.current === false) { a.loop = false; a.goToAndStop(first, true); } }, 450);
       return function () { clearTimeout(t); };
     }, [p.active]);
-    return h('span', { className: PS.cx('ps-lottie', p.className), ref: ref, 'aria-hidden': true, style: Object.assign({ width: PS.rem(p.width), height: PS.rem(p.height || p.width) }, p.style) });
+    return h('span', { className: PS.cx('ps-lottie', p.cover && 'ps-lottie--cover', p.className), ref: ref, 'aria-hidden': true, style: Object.assign(p.cover ? {} : { width: PS.rem(p.width), height: PS.rem(p.height || p.width) }, p.style) });
   };
   /* Anim: one of the repo's illustrations by name, cropped to its art so `size` is the picture's box (as the Figma still)
      name: customer-service-chat | customer-service | empty-box | loading-state-otp | safe-transaction | verification-code | doc-verify */

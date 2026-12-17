@@ -28,6 +28,7 @@ window.DM_STATUS = {
     bill: { status: 'changed', since: 'v1-20261216-n1' },
     bills: { status: 'changed', since: 'v1-20261217-n1' },
     choose: { status: 'changed', since: 'v1-20261217-n3' },
+    opening: { status: 'changed', since: 'v1-20261217-n3' },
     inbox: { status: 'changed', since: 'v1-20261216-n1' },
     'kyc-check': { status: 'changed', since: 'v1-20261210-PHL-1699' },
     amount: { status: 'changed', since: 'v1-20261209-n2' },
@@ -57,6 +58,7 @@ window.DM_STATUS = {
     otp: { status: 'changed', since: 'v1-20261217-n3' },
   },
   components: {
+    Splash: { status: 'changed', since: 'v1-20261217-n3' },
     BillsInReview: { status: 'changed', since: 'v1-20261217-n1' },
     ViewTabs: { status: 'changed', since: 'v1-20261216-n1' },
     BillItem: { status: 'changed', since: 'v1-20261216-n1' },

@@ -1358,6 +1358,7 @@ html.ps-edge .ps-bot--consent { padding-bottom: calc(var(--sb) + var(--spacing-p
 .ps-seclabel.ps-seclabel--in8 { padding: 0 var(--spacing-padding-sm); }
 /* ---- Splash · SendingCard · Fallback ---- */
 .ps-splash { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--bg-brand); }   /* Figma Register / Opening: navy */
+.ps-lottie--cover { position: absolute; inset: 0; }   /* a full-screen Lottie (PS.Lottie cover): fills its box, edges cropped */
 html.ps-splash-on, html.ps-splash-on body, html.ps-splash-on .ps-frame { background: var(--bg-brand); }   /* no light band at the screen's edges over the splash */
 .ps-sending { width: 100%; max-width: 18.25rem; align-items: center; gap: 0; padding: var(--spacing-padding-xl) var(--spacing-padding-lg); text-align: center; border-radius: var(--radius-xl); }
 .ps-sending > div { display: flex; flex-direction: column; gap: var(--spacing-gap-xs); }

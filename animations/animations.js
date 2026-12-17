@@ -59,6 +59,12 @@ window.LOTTIES = [
     intro: [0, 45], loop: [45, 105]
   },
   {
+    slug: 'opening',
+    title: 'App opening',
+    desc: 'On navy, the PeraSure mark builds (the P, then its three leaves), then moves left as the word slides out beside it into the logo lockup. Plays once and holds; the app opening (PS.Splash).',
+    json: 'opening.json', lottie: 'opening.lottie', preview: 'preview.png'
+  },
+  {
     slug: 'empty-box',
     title: 'Empty box',
     desc: 'Empty state: the open box enters and the light rays pop. Plays once and holds.',

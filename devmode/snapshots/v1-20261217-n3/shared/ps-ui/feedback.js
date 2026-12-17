@@ -69,13 +69,15 @@
       initial: { opacity: 0 }, animate: { opacity: 1, transition: { duration: 0.2 } }, exit: { opacity: 0, transition: PS.MT.LEAVE } }, p.children) : null);
   };
 
-  /* Splash: the app opening — the PeraSure mark in the middle of the page, growing in */
+  /* Splash: the app opening (animation animations/opening, owner 2026-12-17) — on navy, the PeraSure mark builds (the P, then its three
+     leaves), then moves left as the word PeraSure slides out of the space beside it, the two set as the logo lockup. Plays once (≈ 1.3 s);
+     onDone when it has finished (with reduced motion: the finished lockup at once) */
   /* while it shows, the page edge around the frame is navy too (owner 2026-11-24: on iOS 26 the light page colour showed above it, under the
      status bar, like a header band) — as the Credit limit screen does */
-  PS.Splash = function Splash() {
+  PS.Splash = function Splash(p) {
     R.useLayoutEffect(function () { var c = document.documentElement.classList; c.add('ps-splash-on'); return function () { c.remove('ps-splash-on'); }; }, []);
-    return h('div', { className: 'ps-splash' }, h(m.img, { src: PS.asset('logos/perasure-mark.svg'), alt: 'PeraSure', style: { width: '4rem', height: '4rem' },
-      initial: { opacity: 0, scale: 0.9 }, animate: { opacity: 1, scale: 1, transition: PS.MT.ENTER } }));
+    return h('div', { className: 'ps-splash', role: 'img', 'aria-label': 'PeraSure' },
+      h(PS.Lottie, { src: PS.root + 'animations/opening/opening.json', cover: true, once: true, onDone: p.onDone }));
   };
   /* SendingCard: the code is on its way (animation: Loading state OTP) — a white card in the middle of the page · title · body */
   PS.SendingCard = function SendingCard(p) {

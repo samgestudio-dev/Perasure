@@ -14,7 +14,7 @@ window.DM_PAGES = (function () {
       { id: 'sending', name: '发送验证码', en: 'Sending code', q: 'user=guest', page: 'sending' },
       { id: 'otp', name: '输入验证码', en: 'Verification code', q: 'user=guest', page: 'otp' },
       { id: 'permission', name: '权限说明', en: 'Permissions', q: 'user=guest', page: 'permission', note: '第一次打开 App 时（登录前）', noteEn: 'The first time the app opens, before log in' },
-      { id: 'opening', name: '启动页', en: 'Opening', q: A, js: "APP.set({ stack: [{ name: 'opening', key: 'dm' + Date.now(), params: {} }] })", note: '约 1 秒后自动进入首页；第一次打开（未登录）先到权限说明', noteEn: 'Moves on to home after about a second; the first time (logged out), Permissions come first' }] },
+      { id: 'opening', name: '启动页', en: 'Opening', q: A, js: "APP.set({ stack: [{ name: 'opening', key: 'dm' + Date.now(), params: {} }] })", note: '开屏动画（深蓝底，标志和 PeraSure 组合）播完后自动进入首页（约 1.6 秒）；第一次打开（未登录）先到权限说明', noteEn: 'The opening animation (the PeraSure lockup on navy) plays, then home (about 1.6 s); the first time (logged out), Permissions come first' }] },
     { id: 'home', name: '首页', en: 'Home', pages: [
       { id: 'home', name: '首页', en: 'Home', q: A, tab: 'home', states: [
         { name: '额度可用 · 还款中', en: 'Credit ready · repaying', q: A },

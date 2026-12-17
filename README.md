@@ -40,6 +40,7 @@ shows still thumbnails.
 | Welcome envelope | GSAP only · intro 0–270 → loop 270–750 (60 fps) |
 | Customer service chat | intro 0–36 → loop 36–96 |
 | Customer service | intro 0–45 → loop 45–105 |
+| App opening | Lottie only · plays once, holds (the app's opening, `PS.Splash`) |
 | Empty box | plays once, holds |
 | Loading state OTP | intro 0–36 → loop 36–96 |
 | Safe transaction | intro 0–54 → loop 54–114 |

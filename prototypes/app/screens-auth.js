@@ -6,9 +6,16 @@
 
   /* Opening: the splash while the app starts; then the Credit limit increase (Tune) and home */
   APP.screen('opening', function Opening() {
+    var done = R.useRef(null);
     R.useEffect(function () {
       var run = window.PSTune && PSTune.takeRun ? PSTune.takeRun() : null;   /* Tune → Pages: what opens a sheet or a state once the app is up */
-      var t = setTimeout(function () {
+      /* the app moves on once the opening animation has played and held a moment (owner, 2026-12-17); a page asked for (Dev Mode, Tune)
+         goes straight there; if the animation can't load, after 3 s */
+      var gone = false, hold = null;
+      done.current = function () { if (!gone && !APP.q.get('page')) hold = setTimeout(go, PS.reduce ? 900 : 300); };   /* reduced motion: the finished lockup, shown a little longer */
+      var t = setTimeout(function () { go(); }, APP.q.get('page') ? 60 : 3000);
+      function go() {
+        if (gone) return; gone = true;
         var deep = APP.q.get('page');
         if (run) setTimeout(function () { try { Function(run)(); } catch (e) { if (window.console) console.error('Tune → Pages:', e); } }, 160);
         if (T.intro && +T.intro && APP.S.user === 'approved' && CS.credit.temporary > 0) APP.set({ intro: 'play' });
@@ -19,10 +26,10 @@
         else if (APP.auto && APP.S.user === 'guest' && !APP.S.permsAsked) APP.go('permission');
         else if (APP.S.mode === 'choose' && APP.S.user !== 'guest') APP.choose();   /* Tune → Product: Not chosen yet — straight to the choice page (owner, 2026-12-14) */
         else if (String(T.credit) === 'low' && APP.S.user === 'approved') APP.go('coupons');   /* Tune → Coupon you can’t use: start where it happens */
-      }, APP.q.get('page') ? 60 : APP.rnd(900, 1500));
-      return function () { clearTimeout(t); };
+      }
+      return function () { gone = true; clearTimeout(t); clearTimeout(hold); };
     }, []);
-    return h(PS.Splash);
+    return h(PS.Splash, { onDone: function () { if (done.current) done.current(); } });
   });
 
   /* Login: phone number → we send a code */
