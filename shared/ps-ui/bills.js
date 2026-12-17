@@ -117,7 +117,7 @@
       p.onClose ? h('button', { type: 'button', className: 'ps-bnudge__close', 'aria-label': p.closeLabel || 'Close', onClick: p.onClose }, h(PS.Icon, { name: 'close', size: 16, color: 'tertiary' })) : null);
   };
   /* ProductChoice: the one-time choice after sign-up (owner, 2026-12-17: version B of two, after Mobbin plan pickers). On top the moving
-     PlusArt of PS.PlusPitch (one Plus look everywhere), then a centred title and line that only ask which product, and say both are free
+     welcome envelope (PS.WelcomeArt: this page is also the welcome; owner 2026-12-17), then a centred title and line that only ask which product, and say both are free
      to apply for: Plus just asks for one more file (owner). Then the Plus pitch's With Plus vs Express grid: Plus white and lifted with
      "Recommended" small, white on green, 8 px on the right of its name, Express grey; "Free to apply" under each name; the same four rows in the same order (limit · approval · time · files),
      the two buttons in its last row (Express: white, no border). A note and a text link for people who only want the bill tool under it. No amounts: nothing is promised.
@@ -127,7 +127,7 @@
   function free() { return h('span', { className: 'ps-pchoice__free ps-t-label-sm' }, h(PS.Icon, { name: 'check', size: 12, color: 'var(--fg-success)' }), 'Free to apply'); }
   PS.ProductChoice = function ProductChoice(p) {
     return h('div', { className: 'ps-pchoice' },
-      p.art === false ? null : h('div', { className: 'ps-pchoice__art' }, h(PlusArt)),
+      p.art === false ? null : h('div', { className: 'ps-pchoice__art' }, h(PS.WelcomeArt)),
       h(PS.PageHead, { center: true, title: p.title || 'How do you want to start?',
         body: p.sub || 'Both are free to apply for. Plus asks for one more file: a credit card or loan app bill.' }),
       plusCompare({ plus: h('span', { className: 'ps-t-title-sm' }, 'Plus'), plusTag: 'Recommended', plusSub: free(), expressSub: free(), rows: CHOICE_ROWS,
@@ -268,6 +268,22 @@
       })),
       h('span', { className: 'ps-ppitch__stage' }, h('span', { className: 'ps-ppitch__coupon', ref: mount })));
   }
+  /* WelcomeArt: the welcome envelope (owner, 2026-12-17; animations/welcome-choice): a navy envelope drops in closed, its flap opens, a
+     cream letter rises with "Welcome" written in a serif and a gold rule, a gold wax seal with the PeraSure mark stamps on, stars come in;
+     then the letter floats and a glint crosses the seal. The picture on the product choice after sign-up, which is also the welcome.
+     Reduced motion: the resting frame. size (px, default 120) */
+  PS.WelcomeArt = function WelcomeArt(p) {
+    var mount = R.useRef(null), size = p.size || 120;
+    R.useEffect(function () {
+      var dead = false, api = null;
+      PS.loadGsapModule(PS.root + 'animations/welcome-choice/gsap/welcome-choice.js').then(function (mod) {
+        if (dead || !mount.current) return;
+        api = mod.createWelcomeChoice(mount.current, { autoplay: !PS.reduce });
+      }, function () {});
+      return function () { dead = true; if (api) api.destroy(); };
+    }, []);
+    return h('span', { className: 'ps-welcome-art', 'aria-hidden': true, ref: mount, style: { width: PS.rem(size), height: PS.rem(size) } });
+  };
   /* the card's rising specks (owner, 2026-12-14: particles rise from the card's foot and fade, not too strong):
      [left %, size px, seconds to rise, delay s, sideways drift px, green] — each loops on its own beat */
   var MOTES = [[8, 3, 6.2, 0.6, 6], [17, 2, 5.4, 2.8, -4, 1], [27, 3, 7.0, 1.4, 5], [36, 2, 5.8, 4.1, -6], [46, 4, 6.6, 0.9, 4, 1],

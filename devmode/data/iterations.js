@@ -19,6 +19,20 @@
    The page ids are devmode/data/pages.js's; the component names are PS.<Name> without "PS.". */
 window.DM_ITERATIONS = [
   {
+    id: 'v1-20261217-n3', label: 'v1 · 2026-12-17 · 无 Jira 单号', major: 1, date: '2026-12-17', jira: null,
+    title: { zh: '选择产品（注册后）：顶部插图换成欢迎信封动画', en: 'Choose a product: a welcome envelope on top' },
+    summary: { zh: '注册后选择产品的页面本质上也是欢迎页，所以顶部插图从 Plus 介绍页那张账单加硬币，换成一个新的 GSAP 动画：深蓝信封落下、封口翻开、米色信纸升起，信上用衬线体写出 Welcome，金色火漆印压上 PeraSure 的标志，星星一颗颗出现；之后信纸轻轻浮动，印章上划过一道光。配色沉稳，不复用现有插图的颜色：整个信封同一个 navy，只有一条暗金线，印章用更亮的金色。新组件 WelcomeArt，动画在 animations/welcome-choice。',
+      en: 'The product choice after sign-up is also the welcome, so the picture on top changes from the Plus pitch’s bill and coin to a new GSAP animation: a navy envelope drops in, its flap opens, a cream letter rises with “Welcome” written in a serif, a gold wax seal with the PeraSure mark stamps on and stars come in one by one; then the letter floats and a glint crosses the seal. Calm colours that don’t reuse the other pictures: one navy for the whole envelope, one dark-gold line, a brighter gold seal. New component WelcomeArt; the animation is animations/welcome-choice.' },
+    changes: [
+      { type: 'motion', action: 'add', pages: ['choose'], components: ['WelcomeArt'], scenarios: ['choose-product'],
+        title: { zh: '新组件 WelcomeArt：欢迎信封 GSAP 动画', en: 'New component WelcomeArt: the welcome envelope (GSAP)' },
+        detail: { zh: '60 fps。开场 0–2.1 秒（第 0–126 帧）：信封合着从上方落下（0.5 秒，淡入，下移 16）；封口沿上边翻开（0.48–1.0 秒）；信纸从信封里升起（0.86–1.36 秒，上移 28）；Welcome 从左往右写出（1.2–1.8 秒）；下面的金线和菱形从中间长出；火漆印从 1.7 倍大、转 -14° 压下到 0.9 再回到 1（1.52–1.98 秒），然后印上的标志显出；九颗星星在 0.55–1.74 秒间隔不等地出现。循环 2.1–6.1 秒（第 126–366 帧，4 秒）：信纸上浮 1.6 再回落，印章上划过一道光，四颗星轮流闪一下。减少动态时直接显示最后的画面。衬线体暂时用系统字体（苹果设备上是 Didot）。',
+          en: '60 fps. Intro 0–2.1 s (frames 0–126): the envelope drops in closed (0.5 s, fades in, 16 down); its flap flips open on the top edge (0.48–1.0 s); the letter rises out (0.86–1.36 s, 28 up); “Welcome” is written in from the left (1.2–1.8 s); the gold rule and diamond grow from the middle; the wax seal stamps from 1.7× and −14° to 0.9 and back to 1 (1.52–1.98 s), then its mark shows; nine stars come in at uneven gaps from 0.55 to 1.74 s. Loop 2.1–6.1 s (frames 126–366, 4 s): the letter floats up 1.6 and back, a glint crosses the seal, the four sparkles twinkle in turn. Reduced motion: the resting frame. The serif is the system’s for now (Didot on Apple devices).' } },
+      { type: 'ui', action: 'edit', pages: ['choose'], components: ['ProductChoice'], scenarios: ['choose-product'],
+        title: { zh: 'ProductChoice：顶部插图换成 WelcomeArt', en: 'ProductChoice: WelcomeArt on top' },
+        detail: { zh: '之前：Plus 介绍页的插图（账单纸 + 带向上箭头的硬币 + 彩色星星）。之后：WelcomeArt 欢迎信封（120 px）。Plus 介绍页仍用原来的插图。', en: 'Before: the Plus pitch’s picture (the bill paper, the coin with an up arrow, coloured sparkles). After: the WelcomeArt envelope (120 px). The Plus pitch keeps its picture.' } },
+    ] },
+  {
     id: 'v1-20261217-n2', label: 'v1 · 2026-12-17 · 无 Jira 单号', major: 1, date: '2026-12-17', jira: null,
     title: { zh: '选择产品（注册后）重新设计：Plus 介绍页的对比表，两个都免费申请', en: 'Choose a product, redesigned: the Plus pitch’s comparison, both free to apply for' },
     summary: { zh: '注册后选择产品的页面重做（参考 Mobbin 上的订阅选择页，负责人在两版里选了 B）。顶部是 Plus 介绍页那个会动的插图，标题居中，只问选哪个产品，说明文字讲清楚两个都免费申请、Plus 只是多上传一份账单。下面沿用 Plus 介绍页 “With Plus vs Express” 的并排对比：Plus 白色抬起、名字右边带小的 “Recommended”，Express 灰色；两边名字下都写 “Free to apply”；四行对比，按钮在表格最后一行。',

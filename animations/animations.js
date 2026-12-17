@@ -22,6 +22,13 @@
 */
 window.LOTTIES = [
   {
+    slug: 'welcome-choice',
+    title: 'Welcome envelope',
+    desc: 'A navy envelope drops in, its flap opens, a letter rises with Welcome written in, a gold seal stamps on; then the letter floats and a glint crosses the seal.',
+    preview: 'preview.png', gsap: 'gsap/welcome-choice.js',
+    intro: [0, 126], loop: [126, 366]
+  },
+  {
     slug: 'coupon-percentage',
     title: 'Coupon · percentage discount',
     desc: 'Ticket lands, its print fills in, the % seal turns into place; then it floats and the seal rocks.',
