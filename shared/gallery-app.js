@@ -549,7 +549,7 @@
       { name: 'PlusSkip', desc: 'Asks before someone skips the Plus bill at the end of the application: what they’d miss without it (a higher limit, a better chance of approval, bills on one calendar), that they can add one later, Skip for now / Add a bill. In a card sheet (className ps-confirm).',
         props: 'onAdd · onSkip · onClose',
         states: [['Skip Plus?', function () { return h(InSheet, { className: 'ps-confirm', height: 520, render: function (close) { return h(PS.PlusSkip, { onAdd: close, onSkip: close, onClose: close }); } }); }]] },
-      { name: 'BillsPromo', desc: 'What the Bills tab shows an Express user who hasn’t added a bill: a blurred month as a preview, three things they get (one calendar, reminders, a way to Plus), Upload a bill and Add one by hand.',
+      { name: 'BillsPromo', desc: 'Archived as plan B of the Plus pitch, the features direction (owner 2026-12-17; plan A is PlusPitch): a blurred month as a preview, three things Bills gives (one calendar, reminders, a way to Plus), Upload a bill and Add one by hand. No page shows it now: Plus users always have bills.',
         props: 'preview (BillsCalendar props for the blurred month) · onUpload · onManual',
         states: [['Promo', function () { var BD = window.BD, occ = BD ? BD.occurrences(BD.sample()) : []; return h(PS.BillsPromo, { preview: { month: { y: 2026, m: 10 }, marks: BD ? BD.marks(occ, 2026, 10) : {}, selected: '2026-11-12', today: '2026-11-12' }, onUpload: noop, onManual: noop }); }]] },
       { name: 'BillsSummary', desc: 'The month’s totals over the Bills list: Due this month, Left to pay, a thin bar of what is paid, and a red “N overdue” only when a payment is late. Unknown amounts are left out, never counted as 0.',

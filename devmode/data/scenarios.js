@@ -535,12 +535,15 @@ window.DM_SCENARIOS = (function () {
         { id: 'leave', page: 'bill-leave', from: 'hand', action: t('填了东西后点返回', 'Tap Back after typing something') }] },
 
     { id: 'plus-first-bill', group: 'plus',
-      title: t('Plus 用户还没有账单', 'Plus with no bills yet'),
-      who: t('Plus 用户，还没有其他平台的账单', 'A Plus user with no bills from other platforms yet'),
-      goal: t('加第一份账单，让它出现在日历上', 'Add the first bill so it shows on the calendar'),
+      title: t('存档 · Plus 宣传页方案 B（功能性介绍）', 'Archive · Plus pitch plan B (features)'),
+      who: t('现在没有用户会看到：Plus 用户一定有账单', 'No user sees this now: Plus users always have bills'),
+      goal: t('留作 Plus 宣传页的方案 B：用功能介绍（一个日历、到期提醒）带用户加第一份账单', 'Kept as plan B of the Plus pitch: lead with what Bills does (one calendar, reminders) to get a first bill added'),
       steps: [
-        { id: 'bills', page: 'bills', state: 'Plus · no bills yet',
-          notes: [dev('Plus 用户还没加账单时，Bills 显示账单工具的介绍页（BillsPromo，模糊的样例日历）；Express 用户看到的是 Plus 介绍页（PlusPitch）。', 'With nothing added yet, a Plus user’s Bills shows the bill tool’s intro (BillsPromo, a blurred sample month); an Express user sees the Plus pitch (PlusPitch) instead.')] },
+        { id: 'bills', page: 'bills', state: 'Archive · Plus pitch plan B (features)',
+          notes: [{ kind: 'question', status: 'decided', text: t('Plus 用户还没有账单时，Bills 显示什么？', 'What does Bills show a Plus user with no bills yet?'),
+            decided: { date: '2026-12-17', text: t('Plus 用户一定有账单（申请时就上传了），这一页不会出现。存档，当作 Plus 宣传页方案 B（功能性介绍方向）；方案 A 是现在 Express 用户看到的 Plus 介绍页（PlusPitch）。',
+              'Plus users always have bills (they upload one when they apply), so this page never shows. Archived as plan B of the Plus pitch (the features direction); plan A is the Plus pitch Express users see now (PlusPitch).') } },
+            dev('这一页是 BillsPromo：模糊的样例日历、Bills 能做的三件事、Upload a bill 和 Add one by hand。', 'This page is BillsPromo: a blurred sample month, three things Bills does, Upload a bill and Add one by hand.')] },
         { id: 'upload', page: 'bill-upload', action: tap('Upload a bill'), notes: [N.demoUpload] },
         { id: 'hand', page: 'bill-manual', from: 'bills', action: tap('Add one by hand') }] },
 

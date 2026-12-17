@@ -82,7 +82,7 @@
     /* Express (or Plus) with nothing from other platforms yet: what Bills gives them (owner) */
     if (S.mode !== 'bills' && !outside.length && !S.pending.length) {
       var sample = BD.occurrences(BD.sample());
-      /* Express: the case for Plus (PS.PlusPitch, owner 2026-12-14); Plus with nothing added yet keeps the bill tool's intro */
+      /* Express: the case for Plus (PS.PlusPitch, owner 2026-12-14). Plus with nothing added yet keeps the bill tool's intro, archived as Plus pitch plan B (owner 2026-12-17: Plus users always have bills) */
       /* not finished applying yet (new): Upgrade to Plus carries on with the application, the bill comes at its end (owner, 2026-12-14) */
       var notApplied = S.user === 'new' || S.user === 'guest';
       var upgrade = function () { APP.set({ path: 'plus' }); if (!APP.signedIn()) APP.go('login'); else APP.apply(); };

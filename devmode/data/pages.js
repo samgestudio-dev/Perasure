@@ -154,8 +154,9 @@ window.DM_PAGES = (function () {
         { name: 'Express · Plus 介绍页（还没有账单）', en: 'Express · Plus pitch (no bills yet)', q: A },
         { name: 'Express · Plus 介绍页（没填完资料：Upgrade to Plus）', en: 'Express · Plus pitch (application not finished)', q: 'mode=express&user=new&loan=none' },
         { name: '只管账单 · 空', en: 'Bills only · empty', q: 'user=new&mode=bills&bills=none' },
-        /* Plus with nothing added yet keeps the bill tool's intro (PS.BillsPromo: Upload a bill · Add one by hand) */
-        { name: 'Plus · 还没有账单（介绍页）', en: 'Plus · no bills yet', q: P + '&bills=none' },
+        /* archived (owner 2026-12-17): Plus users always have bills, so no one sees this; kept as plan B of the Plus pitch,
+           the features direction (PS.BillsPromo: blurred month, what Bills gives, Upload a bill · Add one by hand). Plan A is PS.PlusPitch above */
+        { name: '存档 · Plus 宣传页方案 B（功能性介绍）', en: 'Archive · Plus pitch plan B (features)', q: P + '&bills=none' },
         { name: '版本 B · 在账单里还款', en: 'Version B · repay in Bills', q: P + '&nav=b&repayCoupons=3' }] },
       /* a bill opens the screen bill-detail, rising as a sheet over Bills (APP.go('bill-detail', { occId }, 'sheet')) */
       { id: 'bill', name: '账单详情', en: 'Bill detail', code: 'bill-detail', q: P, tab: 'bills', js: bill("'bpi-2'"), states: [
