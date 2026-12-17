@@ -135,8 +135,10 @@
   var INTRO_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
   /* the welcome intro's steps (ms): the hold on the finished letter, when the rest starts (60% of the move: the Smooth spring is 60% of
      the way at ≈ 130 ms, 95% at ≈ 290 ms), each piece's delay from there (title and line · Plus · Express · note · link) and the moment
-     the top bar can come in; the envelope full screen: 320 px wide, at most 86% of the screen (owner, 2026-12-17: bigger) */
-  var INTRO = { hold: 300, reveal: 130, rise: 400, at: [0, 100, 160, 260, 320], bar: 380, width: 320, widthMax: 0.86 };
+     the top bar can come in; the envelope full screen: 320 px wide, at most 86% of the screen (owner, 2026-12-17: bigger).
+     slow: the shrink is the Smooth spring stretched 1.8× (owner, 2026-12-17: slower) — the same curve, no bounce, 95% at ≈ 0.52 s,
+     rest ≈ 1 s; the rest starts when it is 60% of the way (130 ms × 1.8) */
+  var INTRO = { hold: 300, slow: 1.8, reveal: 235, rise: 400, at: [0, 100, 160, 260, 320], bar: 380, width: 320, widthMax: 0.86 };
   function useWelcomeIntro(on, cb) {
     var ph = R.useState(on ? 'full' : 'done'), root = R.useRef(null), fly = R.useRef(null), run = R.useRef({ state: on ? 'full' : 'done', timers: [], anims: [] });
     var r = run.current;
@@ -170,7 +172,7 @@
       var el = fly.current, f = r.from, Mo = window.Motion;
       el.style.transform = '';
       if (Mo && Mo.animate) {   /* the Smooth spring (stretched past 378 px of travel, as every long move); scale settles to a hair */
-        var sp = PS.MT.stretch(Math.hypot(f.x, f.y));
+        var sp = PS.MT.stretch(378 * INTRO.slow, null, INTRO.slow);   /* = Smooth spring × INTRO.slow (stretch's own rule: stiffness ÷ k², damping ÷ k) */
         var a = Mo.animate(el, { x: [f.x, 0], y: [f.y, 0], scale: [f.s, 1] },
           { x: sp, y: sp, scale: Object.assign({}, sp, { restDelta: 0.001, restSpeed: 0.01 }) });
         r.anims.push({ cancel: function () { a.stop(); } });
