@@ -15,7 +15,7 @@ window.APP = (function () {
     sheet: null, tip: null, toast: null, toasts: [], busy: false, otp: null, submitting: false, rebinding: false, intro: false,
     user: T.user || 'approved', loan: T.loan || 'active',
     repay: CS.current && /^(active|today|overdue|penalty)$/.test(CS.current.state) ? (CS.current.state === 'today' ? 'active' : CS.current.state === 'penalty' ? 'overdue' : CS.current.state) : null,   /* the loan being repaid: it stays when another one is ordered */
-    seenScam: false, rated: false,
+    seenScam: false, rated: false, permsAsked: false, welcomed: false,   /* permissions asked at first open; the welcome intro played (owner, 2026-12-17) */
     coupons: CS.coupons(T.coupons == null ? 'all' : T.coupons), used: CS.used,
     /* Bills (spec 2026-12-11): the product picked after sign-up, the Plus bills check, bills typed in or removed, payments marked paid,
        uploads waiting for our check, how many payments Pay from Bills ticks, the path picked on the choice page, reminders per bill */

@@ -52,7 +52,9 @@ window.DM_STATUS = {
     history: { status: 'changed', since: 'v1-20261216-n1' },
     'loan-record': { status: 'changed', since: 'v1-20261117-n1' },
     login: { status: 'changed', since: 'v1-20261117-n1' },
-    permission: { status: 'changed', since: 'v1-20261211-n1' },
+    permission: { status: 'changed', since: 'v1-20261217-n3' },
+    opening: { status: 'changed', since: 'v1-20261217-n3' },
+    otp: { status: 'changed', since: 'v1-20261217-n3' },
   },
   components: {
     BillsInReview: { status: 'changed', since: 'v1-20261217-n1' },

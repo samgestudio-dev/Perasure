@@ -121,13 +121,85 @@
      to apply for: Plus just asks for one more file (owner). Then the Plus pitch's With Plus vs Express grid: Plus white and lifted with
      "Recommended" small, white on green, 8 px on the right of its name, Express grey; "Free to apply" under each name; the same four rows in the same order (limit · approval · time · files),
      the two buttons in its last row (Express: white, no border). A note and a text link for people who only want the bill tool under it. No amounts: nothing is promised.
-     onExpress · onPlus · onBillsOnly · art (true; false = no picture) · title · sub (override the head) · note (the line under the grid; none = no line) */
+     onExpress · onPlus · onBillsOnly · art (true; false = no picture) · title · sub (override the head) · note (the line under the grid; none = no line)
+     artSize (px, 120) · rest (the envelope starts resting on its loop: coming back to the page)
+     intro (the welcome intro, owner 2026-12-17, spec docs/superpowers/specs/2026-12-17-welcome-intro-design.md): only the envelope shows,
+     280 px wide (at most 72% of the screen) at 45% of the screen's height, dropping onto the table and playing; it holds 0.3 s on the
+     finished letter, then moves and shrinks into its place (0.7 s); from 60% of the move the rest builds in: title and line, Plus, Express
+     (0.06 s apart), the note and the link, each fading up 12 px over 0.4 s. A tap anywhere while it plays: finished letter, move at once.
+     Not loaded within 1 s, or reduced motion: the page whole. onIntroDone(): when the page is whole (the top bar can come in) */
   var CHOICE_ROWS = [['trend-up', 'A higher limit', 'Our standard limit'], ['badge-check', 'A better chance of approval', 'Standard review'],
     ['clock', 'Checked by hand in 2\u2060\u2013\u206012 hours', 'Money in about 15 minutes'], ['bill', 'One more file: a credit card or loan app bill', 'No extra files']];
   function free() { return h('span', { className: 'ps-pchoice__free ps-t-label-sm' }, h(PS.Icon, { name: 'check', size: 12, color: 'var(--fg-success)' }), 'Free to apply'); }
+  var INTRO_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+  /* the welcome intro's steps (ms): the hold on the finished letter, the move, when the rest starts (60% of the move), each piece's
+     delay from there (title and line · Plus · Express · note · link) and the moment the top bar can come in */
+  var INTRO = { hold: 300, move: 700, reveal: 420, rise: 400, at: [0, 100, 160, 260, 320], bar: 380 };
+  function useWelcomeIntro(on, cb) {
+    var ph = R.useState(on ? 'full' : 'done'), root = R.useRef(null), fly = R.useRef(null), run = R.useRef({ state: on ? 'full' : 'done', timers: [], anims: [] });
+    var r = run.current;
+    function later(fn, ms) { r.timers.push(setTimeout(fn, ms)); }
+    function stop() { r.timers.forEach(clearTimeout); r.timers = []; r.anims.forEach(function (a) { a.cancel(); }); r.anims = []; }
+    function done() { if (cb.current.onIntroDone) cb.current.onIntroDone(); }
+    function whole() {   /* the page whole, the envelope in its place */
+      if (r.state === 'done') return;
+      r.state = 'done'; stop();
+      if (fly.current) fly.current.style.transform = '';
+      if (r.api) { r.api.hold(false); }
+      ph[1]('done'); done();
+    }
+    function reveal() {
+      r.state = 'reveal'; ph[1]('reveal');
+      var box = root.current, q = function (s) { return [].slice.call(box.querySelectorAll(s)); };
+      var groups = [q(':scope > .ps-phead'), q('.ps-ppitch__c--plus, .ps-ppitch__cbg--plus'), q('.ps-ppitch__c--express, .ps-ppitch__cbg--express'),
+        q(':scope > .ps-pchoice__note'), q(':scope > .ps-btn')];
+      groups.forEach(function (els, i) {
+        els.forEach(function (el) {
+          if (el.animate) r.anims.push(el.animate([{ opacity: 0, translate: '0 12px' }, { opacity: 1, translate: '0 0' }],
+            { duration: INTRO.rise, delay: INTRO.at[i], easing: INTRO_EASE, fill: 'backwards' }));
+        });
+      });
+      later(done, INTRO.bar);
+      later(function () { r.state = 'done'; r.anims = []; ph[1]('done'); }, INTRO.at[INTRO.at.length - 1] + INTRO.rise);
+    }
+    function move() {
+      if (r.state !== 'full' && r.state !== 'hold') return;
+      r.state = 'move'; stop();
+      var el = fly.current, from = el.style.transform;
+      el.style.transform = '';
+      if (el.animate) {
+        var a = el.animate([{ transform: from }, { transform: 'translate(0, 0) scale(1)' }], { duration: INTRO.move, easing: INTRO_EASE });
+        a.onfinish = function () { if (r.api) r.api.hold(false); };   /* the loop starts once it has landed */
+      } else if (r.api) r.api.hold(false);
+      later(reveal, INTRO.reveal);
+    }
+    r.onReady = function (api) { r.api = api; if (r.state === 'full') api.hold(true); };
+    r.onIntroEnd = function () { if (r.state !== 'full') return; r.state = 'hold'; later(move, r.skipped ? 0 : INTRO.hold); };
+    R.useLayoutEffect(function () {
+      if (!on) return;
+      if (PS.reduce) { whole(); return; }
+      var el = fly.current, scr = root.current.closest('.ps-screen');
+      var sr = scr ? scr.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight }, ar = el.getBoundingClientRect();
+      var s = Math.min(280, sr.width * 0.72) / ar.width;
+      el.style.transform = 'translate(' + (sr.left + sr.width / 2 - (ar.left + ar.width / 2)) + 'px, ' + (sr.top + sr.height * 0.45 - (ar.top + ar.height / 2)) + 'px) scale(' + s + ')';
+      later(function () { if (!r.api) whole(); }, 1000);   /* not loaded within 1 s: the page whole */
+      function tap() {   /* a tap anywhere while it plays: the finished letter, then into place at once */
+        if (r.state === 'hold') { r.skipped = true; move(); }
+        else if (r.state === 'full') { if (!r.api) whole(); else { r.skipped = true; r.api.finishIntro(); } }
+      }
+      document.addEventListener('pointerdown', tap, true);
+      return function () { document.removeEventListener('pointerdown', tap, true); stop(); };
+    }, []);
+    return { phase: ph[0], root: root, fly: fly, onReady: function (api) { r.onReady(api); }, onIntroEnd: function () { r.onIntroEnd(); } };
+  }
   PS.ProductChoice = function ProductChoice(p) {
-    return h('div', { className: 'ps-pchoice' },
-      p.art === false ? null : h('div', { className: 'ps-pchoice__art' }, h(PS.WelcomeArt)),
+    var cb = R.useRef(p); cb.current = p;
+    var w = useWelcomeIntro(!!p.intro, cb), on = w.phase !== 'done';
+    var art = p.art === false ? null : h('div', { className: 'ps-pchoice__art' }, h('span', { className: 'ps-pchoice__fly', ref: w.fly },
+      h(PS.WelcomeArt, { size: p.artSize, drop: p.intro ? 'table' : undefined, from: p.rest && !p.intro ? 'loop' : undefined,
+        onReady: p.intro ? w.onReady : undefined, onIntroEnd: p.intro ? w.onIntroEnd : undefined })));
+    return h('div', { className: PS.cx('ps-pchoice', w.phase === 'full' || w.phase === 'move' ? 'ps-pchoice--intro' : null), ref: w.root, 'aria-busy': on || undefined },
+      art,
       h(PS.PageHead, { center: true, title: p.title || 'How do you want to start?',
         body: p.sub || 'Both are free to apply for. Plus asks for one more file: a credit card or loan app bill.' }),
       plusCompare({ plus: h('span', { className: 'ps-t-title-sm' }, 'Plus'), plusTag: 'Recommended', plusSub: free(), expressSub: free(), rows: CHOICE_ROWS,
@@ -272,14 +344,17 @@
      mark pressed in) drops in; its flap bows as it is drawn out from under the seal and turns open on its hinge in
      one motion, showing the cream letter inside, which slides up partway; "Welcome" is written with a pen in a script (Great Vibes) and a gold rule grows, a few gold stars come in;
      then a calm 8 s loop: the letter floats, one fine glint crosses the seal. The picture on the product choice after sign-up, which is also the welcome.
-     Reduced motion: the resting frame. size (px, default 120) */
+     Reduced motion: the resting frame. size (px, default 120) · drop ('table': the longer drop of the full-screen welcome) ·
+     from ('loop': starts resting on its loop) · onReady(api) (the module's controls, once loaded) · onIntroEnd() (the letter is finished) */
   PS.WelcomeArt = function WelcomeArt(p) {
-    var mount = R.useRef(null), size = p.size || 120;
+    var mount = R.useRef(null), size = p.size || 120, cb = R.useRef(p); cb.current = p;
     R.useEffect(function () {
       var dead = false, api = null;
       PS.loadGsapModule(PS.root + 'animations/welcome-choice/gsap/welcome-choice.js').then(function (mod) {
         if (dead || !mount.current) return;
-        api = mod.createWelcomeChoice(mount.current, { autoplay: !PS.reduce });
+        api = mod.createWelcomeChoice(mount.current, { autoplay: !PS.reduce, drop: p.drop, from: p.from,
+          onIntroEnd: function () { if (cb.current.onIntroEnd) cb.current.onIntroEnd(); } });
+        if (cb.current.onReady) cb.current.onReady(api);
       }, function () {});
       return function () { dead = true; if (api) api.destroy(); };
     }, []);

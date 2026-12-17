@@ -14,7 +14,10 @@
 // The flap is real paper, drawn each frame by flapRenderer below: a 3D sheet (a buckle, a turn on the hinge), seen through a
 // camera in front, lit from above.
 // Same module format as the other GSAP animations: create…(container, { autoplay }) →
-// { svg, timeline, player, play, pause, seekFrame, destroy }. Needs gsap 3.13+.
+// { svg, timeline, player, play, pause, seekFrame, hold, finishIntro, destroy }. Needs gsap 3.13+.
+// Options (owner, 2026-12-17, the welcome intro): drop 'default' (8 down, 0.5 s) | 'table' (onto the table: 17 down, i.e. 40 px at
+// 280 px wide, 0.6 s); from 'intro' | 'loop' (start resting on the loop); onIntroEnd() once, when the intro reaches the loop.
+// hold(true) keeps it on the loop's first frame (while the page moves it), hold(false) lets the loop play; finishIntro() jumps there.
 // The serif is the system's for now (Didot on Apple devices, then Georgia); the final outlines an OFL serif into paths.
 import { gsap } from "gsap";
 
@@ -137,7 +140,7 @@ let count = 0;
  * @param {Element} container
  * @param {{ autoplay?: boolean }} [options]
  */
-export function createWelcomeChoice(container, { autoplay = true } = {}) {
+export function createWelcomeChoice(container, { autoplay = true, drop: dropStyle = "default", from = "intro", onIntroEnd } = {}) {
   const prefix = "welcome-choice-" + ++count + "-";
   container.insertAdjacentHTML("beforeend", MARKUP.replaceAll("__P__", prefix));
   const svg = container.lastElementChild;
@@ -161,7 +164,8 @@ export function createWelcomeChoice(container, { autoplay = true } = {}) {
     // ---- intro (0 → 4.5 s) ----
     // the envelope drops in, closed and sealed: the flap's tip lies under the wax. It lands (a short drop, eased out) rather
     // than fading in: the fade is quick, so the navy is never a washed-out lavender
-    tl.fromTo(drop, { y: -8 }, { y: 0, duration: 0.5, ease: E.out }, 0);
+    const table = dropStyle === "table"; // onto the table (the full-screen welcome): a longer drop that settles
+    tl.fromTo(drop, { y: table ? -17 : -8 }, { y: 0, duration: table ? 0.6 : 0.5, ease: E.out }, 0);
     tl.fromTo(drop, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15, ease: "none" }, 0);
     // the flap bends and opens in one motion (owner, 2026-12-17): it turns on its hinge while its tip is drawn out from under
     // the wax. Gentle and unhurried (owner, 2026-12-17): it eases out of rest, turns at an even pace and settles softly,
@@ -228,8 +232,15 @@ export function createWelcomeChoice(container, { autoplay = true } = {}) {
   }, svg);
   const player = gsap.timeline({ paused: true });
   // Only tick while the animation is wanted AND on screen: off-screen instances cost nothing.
-  let wanted = false, onScreen = true;
-  const sync = () => (wanted && onScreen ? player.play() : player.pause());
+  let wanted = false, onScreen = true, held = false, ended = false, introLen = 0;
+  // held and past the intro: wait on the loop's first frame
+  const sync = () => (wanted && onScreen && !(held && ended) ? player.play() : player.pause());
+  const introEnd = () => {
+    if (ended) return;
+    ended = true;
+    if (held) player.pause().seek(introLen);
+    if (onIntroEnd) onIntroEnd();
+  };
   const io = typeof IntersectionObserver === "function" &&
     new IntersectionObserver((entries) => { onScreen = entries[entries.length - 1].isIntersecting; sync(); });
   if (io) io.observe(svg);
@@ -240,10 +251,15 @@ export function createWelcomeChoice(container, { autoplay = true } = {}) {
     play() { wanted = true; sync(); },
     pause() { wanted = false; player.pause(); },
     seekFrame(frame) { api.pause(); tl.seek(frame * F); },
+    hold(on) { held = !!on; if (held && ended) player.pause().seek(introLen); sync(); },
+    finishIntro() { player.seek(introLen); introEnd(); sync(); },
     destroy() { if (io) io.disconnect(); mm.revert(); player.kill(); ctx.revert(); svg.remove(); },
   };
   // intro plays once, then "loop" → end repeats seamlessly
-  player.add(tl.tweenFromTo(0, "loop")).add(tl.tweenFromTo("loop", tl.duration(), { repeat: -1 }));
+  const intro = tl.tweenFromTo(0, "loop", { onComplete: introEnd });
+  introLen = intro.duration();
+  player.add(intro).add(tl.tweenFromTo("loop", tl.duration(), { repeat: -1 }));
+  if (from === "loop") { ended = true; player.seek(introLen); } // resting already: no intro, no onIntroEnd
   // Respect prefers-reduced-motion: show the finished still instead of playing
   const mm = gsap.matchMedia();
   mm.add({ reduce: "(prefers-reduced-motion: reduce)", motion: "(prefers-reduced-motion: no-preference)" }, (c) => {

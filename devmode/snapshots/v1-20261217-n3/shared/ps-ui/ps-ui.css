@@ -1651,6 +1651,10 @@ html.ps-landing body { -webkit-text-size-adjust: 100%; }
 .ps-pchoice__art { display: flex; justify-content: center; margin-bottom: calc(-1 * var(--spacing-gap-md)); }
 /* WelcomeArt: the welcome envelope (GSAP draws its SVG inside); its size comes from the size prop */
 .ps-welcome-art { display: block; flex: none; }
+.ps-pchoice__fly { display: block; flex: none; transform-origin: 50% 50%; }   /* the envelope's box: the welcome intro moves and scales it (PS.ProductChoice intro) */
+/* the welcome intro, full screen: only the envelope; the rest fades in as it lands (PS.ProductChoice) */
+.ps-pchoice--intro > .ps-phead, .ps-pchoice--intro .ps-ppitch__cbg, .ps-pchoice--intro .ps-ppitch__chead, .ps-pchoice--intro .ps-ppitch__cell,
+.ps-pchoice--intro > .ps-pchoice__note, .ps-pchoice--intro > .ps-btn { opacity: 0; pointer-events: none; }
 .ps-pchoice__free { display: inline-flex; align-items: center; gap: var(--spacing-gap-2xs); color: var(--fg-success); }   /* "Free to apply" under both names: a tick, green */
 .ps-pchoice__note { color: var(--fg-subtle); text-align: center; text-wrap: pretty; }
 /* the Recommended pill on the right of Plus's name, small; the two buttons in the grid's last row */

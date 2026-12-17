@@ -13,8 +13,8 @@ window.DM_PAGES = (function () {
       { id: 'login', name: '登录', en: 'Log in', q: 'user=guest', page: 'login' },
       { id: 'sending', name: '发送验证码', en: 'Sending code', q: 'user=guest', page: 'sending' },
       { id: 'otp', name: '输入验证码', en: 'Verification code', q: 'user=guest', page: 'otp' },
-      { id: 'permission', name: '权限说明', en: 'Permissions', q: 'user=new', page: 'permission' },
-      { id: 'opening', name: '启动页', en: 'Opening', q: A, js: "APP.set({ stack: [{ name: 'opening', key: 'dm' + Date.now(), params: {} }] })", note: '约 1 秒后自动进入首页', noteEn: 'Moves on to home after about a second' }] },
+      { id: 'permission', name: '权限说明', en: 'Permissions', q: 'user=guest', page: 'permission', note: '第一次打开 App 时（登录前）', noteEn: 'The first time the app opens, before log in' },
+      { id: 'opening', name: '启动页', en: 'Opening', q: A, js: "APP.set({ stack: [{ name: 'opening', key: 'dm' + Date.now(), params: {} }] })", note: '约 1 秒后自动进入首页；第一次打开（未登录）先到权限说明', noteEn: 'Moves on to home after about a second; the first time (logged out), Permissions come first' }] },
     { id: 'home', name: '首页', en: 'Home', pages: [
       { id: 'home', name: '首页', en: 'Home', q: A, tab: 'home', states: [
         { name: '额度可用 · 还款中', en: 'Credit ready · repaying', q: A },
@@ -142,7 +142,8 @@ window.DM_PAGES = (function () {
       { id: 'phone-selfie', name: '更换手机号 · 自拍', en: 'Change number · selfie', q: A, page: 'phone-selfie' },
       { id: 'face', name: '人脸确认', en: 'Confirm your identity', q: A, js: "APP.go('face', { phone: '9171234567' })" }] },
     { id: 'bills', name: '账单', en: 'Bills', pages: [
-      { id: 'choose', name: '选择产品（注册后）', en: 'Choose a product (after sign-up)', q: 'user=new&mode=choose', page: 'choose', note: '只出现一次：验证码和权限之后', noteEn: 'Shows once, after the code and permissions' },
+      { id: 'choose', name: '选择产品（注册后）', en: 'Choose a product (after sign-up)', q: 'user=new&mode=choose', page: 'choose', note: '只出现一次：验证码之后（还没选产品）。之前信封全屏播放，再缩小到页面顶部', noteEn: 'Shows once, after the code (product not picked yet). The welcome envelope plays full screen first, then shrinks into the top of the page',
+        states: [{ name: '欢迎动画', en: 'Welcome intro', q: 'user=new&mode=choose', js: "APP.choose({ intro: true })" }] },
       { id: 'bills', name: '账单', en: 'Bills', q: P, tab: 'bills', states: [
         /* the tab opens on List (S.billsView || 'list'); Calendar and Insights are its other two view tabs */
         { name: '列表（样例账单）', en: 'List', q: P },

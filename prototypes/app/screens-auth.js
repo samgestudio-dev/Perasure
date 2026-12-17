@@ -14,8 +14,9 @@
         if (T.intro && +T.intro && APP.S.user === 'approved' && CS.credit.temporary > 0) APP.set({ intro: 'play' });
         APP.home(deep === 'payment' || deep === 'account' || deep === 'bills' ? deep : 'home', 0);
         if (deep && APP.screens[deep]) APP.go(deep);
-        /* the first time the app opens (logged out), it asks for permissions before anything else (owner, 2026-12-17) */
-        else if (APP.S.user === 'guest' && !APP.S.permsAsked) APP.go('permission');
+        /* the first time the app opens (logged out), it asks for permissions before anything else (owner, 2026-12-17);
+           not with ?auto=0 (Dev Mode's canvas: the page asked for, nothing moves on by itself) */
+        else if (APP.auto && APP.S.user === 'guest' && !APP.S.permsAsked) APP.go('permission');
         else if (APP.S.mode === 'choose' && APP.S.user !== 'guest') APP.choose();   /* Tune → Product: Not chosen yet — straight to the choice page (owner, 2026-12-14) */
         else if (String(T.credit) === 'low' && APP.S.user === 'approved') APP.go('coupons');   /* Tune → Coupon you can’t use: start where it happens */
       }, APP.q.get('page') ? 60 : APP.rnd(900, 1500));

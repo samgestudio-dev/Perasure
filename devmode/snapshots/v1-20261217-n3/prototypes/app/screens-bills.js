@@ -334,12 +334,16 @@
   } });
 
   /* ---- the one-time product choice after sign-up (PS.ProductChoice). It replaces the whole stack, so Back can't return to the code page ---- */
-  APP.choose = function () { APP.set({ stack: [{ name: 'choose', key: 'choose' + Date.now(), params: {} }], dir: 1, sheet: null, tip: null }); };
-  APP.screen('choose', function Choose() {
+  /* o.intro: straight after the code — the welcome envelope plays full screen first (PS.ProductChoice intro; owner, 2026-12-17) */
+  APP.choose = function (o) { APP.set({ stack: [{ name: 'choose', key: 'choose' + Date.now(), params: { intro: !!(o && o.intro) } }], dir: 1, sheet: null, tip: null }); };
+  APP.screen('choose', function Choose(p) {
     function express() { APP.set({ mode: 'express', path: 'express', fresh: true }); APP.home('home', 1); }
-    return h(PS.Screen, { secondary: true, colBottom: 48, top: { right: [APP.tune(), h(PS.Glass, { key: 'skip', round: false, onClick: express }, 'Skip')] } },
+    /* the welcome plays once; coming back (Back from the Plus application, Tune → Pages) the page is whole, the envelope resting */
+    var intro = R.useState(function () { return !!(p.params && p.params.intro) && !APP.S.welcomed && !PS.reduce; })[0];
+    var b = R.useState(!intro), bar = b[0], setBar = b[1];   /* the top bar comes in last */
+    return h(PS.Screen, { secondary: true, colBottom: 48, top: { right: bar ? [APP.tune(), h(PS.Glass, { key: 'skip', round: false, onClick: express }, 'Skip')] : null } },
       /* the component carries the centred title (owner, 2026-12-17) */
-      h(PS.ProductChoice, { note: 'You choose this once. With Express, you can still add a bill later to move to Plus.', onExpress: express,
+      h(PS.ProductChoice, { intro: intro, rest: !intro, artSize: 160, onIntroDone: function () { APP.set({ welcomed: true }); setBar(true); }, note: 'You choose this once. With Express, you can still add a bill later to move to Plus.', onExpress: express,
         onPlus: function () { APP.set({ mode: 'plus', plus: 'none', path: 'plus', fresh: true }); APP.apply(); },   /* the application opens over this page: Back returns here to pick again (spec §9) */
         onBillsOnly: function () { APP.set({ mode: 'bills', fresh: true }); APP.home('bills', 1); } }));
   });
