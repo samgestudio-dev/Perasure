@@ -143,7 +143,8 @@ window.DM_PAGES = (function () {
       { id: 'face', name: '人脸确认', en: 'Confirm your identity', q: A, js: "APP.go('face', { phone: '9171234567' })" }] },
     { id: 'bills', name: '账单', en: 'Bills', pages: [
       { id: 'choose', name: '选择产品（注册后）', en: 'Choose a product (after sign-up)', q: 'user=new&mode=choose', page: 'choose', note: '只出现一次：验证码之后（还没选产品）。之前信封全屏播放，再缩小到页面顶部', noteEn: 'Shows once, after the code (product not picked yet). The welcome envelope plays full screen first, then shrinks into the top of the page',
-        states: [{ name: '欢迎动画', en: 'Welcome intro', q: 'user=new&mode=choose', js: "APP.choose({ intro: true })" }] },
+        states: [{ name: '选择页', en: 'The choice', q: 'user=new&mode=choose', js: "APP.choose()" },   /* the page after the welcome (the default) */
+          { name: '欢迎动画', en: 'Welcome intro', q: 'user=new&mode=choose', js: "APP.choose({ intro: true })" }] },
       { id: 'bills', name: '账单', en: 'Bills', q: P, tab: 'bills', states: [
         /* the tab opens on List (S.billsView || 'list'); Calendar and Insights are its other two view tabs */
         { name: '列表（样例账单）', en: 'List', q: P },

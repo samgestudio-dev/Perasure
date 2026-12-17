@@ -2,7 +2,8 @@
    window.DM_SCENARIOS = {
      ticketUrl: 'https://kylith.atlassian.net/browse/',   the Jira address; a ticket key (PHL-1699) becomes a link by adding it on
      exceptions: [ { id, name: { zh, en } } ],            the exception types a scenario should answer for (fail, empty, timeout, offline, declined)
-     groups:    [ { id, name: { zh, en } } ],
+     groups:    [ { id, name: { zh, en }, subs: [ { id, name: { zh, en } } ] } ],   subs optional: sub-groups, small headings inside the group
+     (a scenario's `sub` names one; Dev Mode lists each sub's scenarios under it, then any without one)
      scenarios: [ { id, group, title: { zh, en }, who: { zh, en }, goal: { zh, en },
                     na: [ { exception, why: { zh, en } } ],   exceptions that cannot happen in this scenario, with the reason (see below)
                     steps: [ { id,                 unique inside the scenario
@@ -47,6 +48,8 @@ window.DM_SCENARIOS = (function () {
 
   /* notes used on more than one step */
   var N = {
+    welcome: dev('只播一次：信封 320 px 宽（最多屏宽 86%）全屏落下并打开（4.5 秒），停 0.3 秒，用 PeraSure 的 Smooth 弹簧 0.75 秒缩到页面顶部（160 px），其余内容依次淡入。全屏时页面固定、不能滚动；缩小后可以滚动。点屏幕任意处跳到结尾。减少动态效果或 1 秒内没加载好：直接显示整页。',
+      'Plays once: the envelope, 320 px wide (at most 86% of the screen), drops in full screen and opens (4.5 s), holds 0.3 s, shrinks into the top of the page in 0.75 s on PeraSure’s Smooth spring (160 px), and the rest fades in. While it is full screen the page doesn’t scroll; after the shrink it does. A tap anywhere skips to the end. Reduced motion, or not loaded within 1 s: the page whole.'),
     opening: dev('这一帧显示的是首页：启动页约 1 秒后自动进入首页，预览画出来时已经过去了。',
       'This frame shows Home: the opening screen hands over to Home after about a second, before the preview is drawn.'),
     borrowStart: dev('所有借款入口都从输入金额开始（负责人规则）：首页额度卡和额度中心的 Withdraw、优惠券的 Use、消息里的 Go to borrow，都调用 APP.borrow()。',
@@ -80,8 +83,14 @@ window.DM_SCENARIOS = (function () {
     { id: 'applying', name: t('申请中', 'Applying') },
     { id: 'express', name: t('Express 用户', 'Express users') },
     { id: 'plus', name: t('Plus 用户', 'Plus users') },
-    { id: 'bills', name: t('账单（Bills 标签）', 'Bills (the Bills tab)') },   /* every scenario that happens in the Bills tab, whoever the user is (owner, 2026-12-17) */
-    { id: 'bills-only', name: t('只管账单', 'Bills only') },
+    /* Bills: everything about bills, whoever the user is, in sub-groups (owner, 2026-12-17): the welcome and the choice of mode, Bills only,
+       the Bills tab, repaying in Bills. A scenario's `sub` names one of its group's `subs`. */
+    { id: 'bills', name: t('账单', 'Bills'), subs: [
+      { id: 'welcome', name: t('欢迎页与选择模式', 'Welcome and choosing a mode') },
+      { id: 'bills-only', name: t('只管账单', 'Bills only') },
+      { id: 'manage', name: t('查看和管理账单', 'See and manage bills') },
+      { id: 'repay', name: t('在 Bills 里还款', 'Repay in Bills') },
+      { id: 'archive', name: t('存档', 'Archive') }] },
     { id: 'declined', name: t('被拒', 'Declined') },
     { id: 'repay', name: t('还款中 / 逾期', 'Repaying / overdue') },
     { id: 'account', name: t('账户与帮助', 'Account & help') }];
@@ -108,8 +117,7 @@ window.DM_SCENARIOS = (function () {
           notes: [N.loginOtp, dev('演示里每次登录都变成新用户（user=new）；正式 App 按这个账号自己的状态进入（有账号的人进自己的首页）。',
             'In the demo every log in becomes a new user (user=new); the real app opens the account’s own state (someone with an account lands on their own home).')] },
         { id: 'welcome', page: 'choose', state: 'Welcome intro', from: 'otp', action: t('输入 6 位验证码（还没选产品）', 'Type the 6-digit code (product not picked yet)'),
-          notes: [dev('只播一次：信封 280 px 全屏落下并打开（4.5 秒），停 0.3 秒，0.7 秒缩到页面顶部（160 px），其余内容依次淡入。点屏幕任意处跳到结尾。减少动态效果或 1 秒内没加载好：直接显示整页。',
-            'Plays once: the 280 px envelope drops in full screen and opens (4.5 s), holds 0.3 s, shrinks into the top of the page in 0.7 s (160 px), and the rest fades in. A tap anywhere skips to the end. Reduced motion, or not loaded within 1 s: the page whole.')] },
+          notes: [N.welcome] },
         { id: 'choose', page: 'choose', action: t('自动：欢迎动画播完', 'Automatic: when the welcome ends'),
           notes: [dev('选择产品页替换整个页面栈，所以返回不会回到验证码页；从 Plus 申请返回时整页直接显示，不再播动画。', 'The product choice replaces the whole page stack, so Back can’t return to the code page; coming back from the Plus application shows the page whole, with no replay.')] }] },
 
@@ -129,8 +137,17 @@ window.DM_SCENARIOS = (function () {
         { id: 'login-acc', page: 'login', action: t('点 "Sign up or log in"（或额度卡、Inbox、Coupons、Loan history、Manage account、Documents，未登录时都进登录页）',
           'Tap "Sign up or log in" (or the credit card, Inbox, Coupons, Loan history, Manage account, Documents: all open log in while logged out)') }] },
 
-    { id: 'choose-product', group: 'new',
-      title: t('注册后选择产品', 'Choose a product after sign-up'),
+    { id: 'welcome-page', group: 'bills', sub: 'welcome',
+      title: t('欢迎页：验证码后的欢迎动画', 'The welcome page: the welcome after the code'),
+      who: t('刚注册、还没选产品的新用户', 'A new user who has just signed up and not picked a product'),
+      goal: t('看到欢迎，然后来到选择模式的页面', 'Get the welcome, then reach the page where they pick a mode'),
+      steps: [
+        { id: 'otp', page: 'otp' },
+        { id: 'intro', page: 'choose', state: 'Welcome intro', action: t('输入 6 位验证码（还没选产品）', 'Type the 6-digit code (product not picked yet)'), notes: [N.welcome] },
+        { id: 'choose', page: 'choose', action: t('自动：信封缩进页面顶部，页面内容淡入', 'Automatic: the envelope shrinks into the top of the page and the page fades in') }] },
+
+    { id: 'choose-product', group: 'bills', sub: 'welcome',
+      title: t('在欢迎页选择模式：Express、Plus 或只管账单', 'On the welcome page, choose a mode: Express, Plus or Bills only'),
       who: t('刚验证完手机号的新用户', 'A new user who has just confirmed their number'),
       goal: t('在 Express、Plus 和只管账单之间选一个', 'Pick Express, Plus or only tracking bills'),
       steps: [
@@ -138,7 +155,8 @@ window.DM_SCENARIOS = (function () {
         { id: 'express', page: 'kyc-estimate', action: tap('Choose Express', '，直接开始申请', ', the application starts straight away') },
         { id: 'skip', page: 'home', state: 'New user', from: 'choose', action: t('点右上角 "Skip"（用 Express，先去首页）', 'Tap "Skip" at the top (Express, to home first)') },
         { id: 'plus', page: 'plus-upload', state: 'From the product choice', from: 'choose', action: tap('Choose Plus', '，先加账单，再申请（见「选 Plus 申请」）', ', bills first, then the application (see “Apply with Plus”)') },
-        { id: 'back', page: 'choose', action: t('返回：每个选择都盖在选择页上，可以重新选', 'Back: each choice opens over the page, so they can pick again') },
+        { id: 'plus-apply', page: 'kyc-estimate', action: t('至少加一份信用卡或网贷账单，点 "Continue"：进入正常的申请（见「选 Plus 申请并上传账单」）', 'Add at least one credit card or loan app bill, tap "Continue": the usual application follows (see “Apply with Plus and add bills”)') },
+        { id: 'back', page: 'choose', from: 'plus', action: t('返回：每个选择都盖在选择页上，可以重新选', 'Back: each choice opens over the page, so they can pick again') },
         { id: 'bills', page: 'bill-upload', from: 'choose', action: tap('Only track my bills', '，直接上传账单，不能跳过', ', straight to uploading a bill, no way round it') },
         { id: 'sent', page: 'bill-sent', action: t('选类型，加照片或文件，点 "Send for checking"', 'Pick the kind, add a photo or file, tap "Send for checking"') }] },
 
@@ -182,7 +200,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'recover', page: 'phone-old', from: 'inuse', action: tap('Can’t access that number') },
         { id: 'other', page: 'kyc-id', state: 'Not chosen', from: 'inuse', action: tap('Use a different ID') }] },
 
-    { id: 'apply-plus', group: 'applying',
+    { id: 'apply-plus', group: 'bills', sub: 'welcome',
       title: t('选 Plus 申请并上传账单', 'Apply with Plus and add bills'),
       who: t('注册后选了 Plus 的新用户', 'A new user who picked Plus after sign-up'),
       goal: t('提交申请和账单，等 Plus 审核', 'Send the application and bills for the Plus check'),
@@ -375,7 +393,7 @@ window.DM_SCENARIOS = (function () {
           notes: [dev('这里的 “Upload a bill” 直接打开 Plus 上传账单页（Add your bills for Plus），不是 Bills 记账用的单张上传页（handoff）。',
             'This “Upload a bill” opens the Plus bills page (Add your bills for Plus), not the bill tool’s single upload (handoff).')] }] },
 
-    { id: 'express-bills-card', group: 'bills',
+    { id: 'express-bills-card', group: 'bills', sub: 'manage',
       title: t('首页的账单卡片', 'The bills card on Home'),
       who: t('还没加过账单的 Express 用户', 'An Express user who hasn’t added a bill'),
       goal: t('了解账单功能和升级 Plus', 'Find out about bills and moving up to Plus'),
@@ -468,7 +486,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'pay', page: 'payment', state: 'Repaying', from: 'home', action: tap('Pay now') },
         { id: 'acc', page: 'account', state: 'Plus', from: 'home', action: tab('Account'),
           notes: [dev('Plus 用户的头像下写 “Plus since …”，并带 Plus 标；没有 “Upgrade to Plus” 这一行（只给还没申请 Plus 的 Express 用户）。', 'A Plus user’s profile shows the Plus badge and “Plus since …”; there is no “Upgrade to Plus” row (only Express users who haven’t sent bills get it).')] }] },
-    { id: 'bills-checked', group: 'bills',
+    { id: 'bills-checked', group: 'bills', sub: 'manage',
       title: t('Plus 审核通过的消息', 'The message that bills are checked'),
       who: t('刚通过 Plus 账单审核的用户', 'A user whose bills for Plus have just been checked'),
       goal: t('从消息去看账单日历', 'Go from the message to their bills'),
@@ -478,7 +496,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'msg', page: 'message', state: 'Bills checked', action: tap('Your bills are checked') },
         { id: 'bills', page: 'bills', state: 'List', action: tap('See your bills') }] },
 
-    { id: 'see-bills', group: 'bills',
+    { id: 'see-bills', group: 'bills', sub: 'manage',
       title: t('查看账单：列表、日历、分析', 'Look at bills: List, Calendar, Insights'),
       who: t('有账单的 Plus 用户', 'A Plus user with bills'),
       goal: t('看哪天要还什么、还了多少', 'See what is due when, and what has been paid'),
@@ -496,7 +514,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'paid', page: 'paid-bills', action: tap('See paid bills') },
         { id: 'paid-bill', page: 'bill', state: 'Credit card (full / minimum)', action: t('点一笔已付的账单', 'Tap a paid bill') }] },
 
-    { id: 'bills-more-menu', group: 'bills',
+    { id: 'bills-more-menu', group: 'bills', sub: 'manage',
       title: t('账单页的 ⋯ 菜单', 'The ⋯ menu in Bills'),
       who: t('有账单的 Plus 用户', 'A Plus user with bills'),
       goal: t('看所有借款、已付账单和文件', 'See every loan, the paid bills and their documents'),
@@ -515,7 +533,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'docs', page: 'documents', from: 'list', action: t('点 ⋯，选 "Documents"', 'Tap ⋯, pick "Documents"'),
           notes: [dev('文件（工资单、银行流水）帮助申请，但不是账单，不上日历。这页的 "Add a document" 在演示里还没做。', 'Documents (payslips, bank statements) help an application but aren’t bills, so they aren’t on the calendar. "Add a document" isn’t in the test app yet.')] }] },
 
-    { id: 'add-bill', group: 'bills',
+    { id: 'add-bill', group: 'bills', sub: 'manage',
       title: t('添加一份账单', 'Add a bill'),
       who: t('用账单工具的 Plus 用户', 'A Plus user using the bill tool'),
       goal: t('上传账单等我们审核，或手动加到日历上', 'Upload a bill for us to check, or type one in for the calendar'),
@@ -540,7 +558,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'cal-2', page: 'bills', state: 'Calendar', action: t('选 "Every month" 或 "Just once"，点 "Add to calendar"', 'Pick "Every month" or "Just once", tap "Add to calendar"') },
         { id: 'leave', page: 'bill-leave', from: 'hand', action: t('填了东西后点返回', 'Tap Back after typing something') }] },
 
-    { id: 'plus-first-bill', group: 'bills',
+    { id: 'plus-first-bill', group: 'bills', sub: 'archive',
       title: t('存档 · Plus 宣传页方案 B（功能性介绍）', 'Archive · Plus pitch plan B (features)'),
       who: t('现在没有用户会看到：Plus 用户一定有账单', 'No user sees this now: Plus users always have bills'),
       goal: t('留作 Plus 宣传页的方案 B：用功能介绍（一个日历、到期提醒）带用户加第一份账单', 'Kept as plan B of the Plus pitch: lead with what Bills does (one calendar, reminders) to get a first bill added'),
@@ -553,7 +571,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'upload', page: 'bill-upload', action: tap('Upload a bill'), notes: [N.demoUpload] },
         { id: 'hand', page: 'bill-manual', from: 'bills', action: tap('Add one by hand') }] },
 
-    { id: 'edit-or-delete-bill', group: 'bills',
+    { id: 'edit-or-delete-bill', group: 'bills', sub: 'manage',
       title: t('修改或删除账单', 'Edit or delete a bill'),
       who: t('有账单的 Plus 用户', 'A Plus user with bills'),
       goal: t('改正手填的账单，或删掉不要的', 'Fix a bill typed in by hand, or remove one'),
@@ -568,7 +586,7 @@ window.DM_SCENARIOS = (function () {
           notes: [dev('上传的账单删掉后要重新上传、重新审核（确认文字里会说）。', 'An uploaded bill that is deleted has to be uploaded and checked again (the confirm text says so).')] }] },
 
     /* ================= Bills only ================= */
-    { id: 'bills-only-check-limit', group: 'bills-only',
+    { id: 'bills-only-check-limit', group: 'bills', sub: 'bills-only',
       title: t('只管账单的人申请额度', 'Bills only: check a limit'),
       who: t('选了只管账单的用户', 'A user who only tracks bills'),
       goal: t('申请借款额度（带账单就是 Plus）', 'Apply for credit (with bills, that is Plus)'),
@@ -584,7 +602,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'express', page: 'home', state: 'Application in review', action: tap('Skip for now', '（用 Express 提交）', ' (sent with Express)') },
         { id: 'acc', page: 'account', state: 'Bills only', from: 'home', action: tab('Account') },
         { id: 'acc-est', page: 'kyc-estimate', action: tap('Check your limit') }] },
-    { id: 'bills-only-add-bills', group: 'bills-only',
+    { id: 'bills-only-add-bills', group: 'bills', sub: 'bills-only',
       title: t('只管账单：加第一份账单', 'Bills only: add the first bill'),
       who: t('选了只管账单、还没有账单的用户', 'A Bills-only user with no bills yet'),
       goal: t('上传或手动加一份账单', 'Upload a bill or type one in'),
@@ -654,7 +672,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'home', page: 'home', state: 'Credit ready · no loan' },
         { id: 'pay', page: 'payment', state: 'Nothing to repay', action: tab('Payment') }] },
 
-    { id: 'repay-version-b', group: 'bills',
+    { id: 'repay-version-b', group: 'bills', sub: 'repay',
       title: t('版本 B：在账单页还款', 'Version B: repay in Bills'),
       who: t('用三个标签版本（Home · Bills · Account）的还款用户', 'A user repaying, on the three-tab version (Home · Bills · Account)'),
       goal: t('没有 Payment 标签时照样还款', 'Repay without a Payment tab'),
@@ -668,7 +686,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'app', page: 'pay', state: 'App', action: t('选一种付款方式（例如 "Direct App Pay" 下的 GCash）', 'Pick a way to pay (e.g. GCash under "Direct App Pay")') },
         { id: 'again', page: 'paymethods', from: 'bills', action: tap('Repay', '（已经看过防诈骗提示）', ' (anti-scam tips already seen)') }] },
 
-    { id: 'repay-from-bills', group: 'bills',
+    { id: 'repay-from-bills', group: 'bills', sub: 'repay',
       title: t('从账单页还 PeraSure 借款', 'Repay the PeraSure loan from Bills'),
       who: t('在账单页看到 PeraSure 借款的 Plus 用户', 'A Plus user seeing the PeraSure loan in Bills'),
       goal: t('从账单直接去还款', 'Go from the bill straight to repaying'),
