@@ -53,6 +53,7 @@
   function submitApplication() {
     var S = APP.S;
     if (S.mode === 'bills' && S.plus === 'approved') { APP.set({ mode: 'plus' }); sendApplication(); return; }
+    if (S.path === 'plus' && S.plus === 'review') { sendApplication(); return; }   /* Plus from the product choice: its bills came first */
     if (S.path === 'plus' || S.mode === 'bills') { APP.go('plus-upload', { from: 'apply' }); return; }
     sendApplication();
   }

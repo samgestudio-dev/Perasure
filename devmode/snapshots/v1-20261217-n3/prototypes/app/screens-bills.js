@@ -337,16 +337,19 @@
   /* o.intro: straight after the code — the welcome envelope plays full screen first (PS.ProductChoice intro; owner, 2026-12-17) */
   APP.choose = function (o) { APP.set({ stack: [{ name: 'choose', key: 'choose' + Date.now(), params: { intro: !!(o && o.intro) } }], dir: 1, sheet: null, tip: null }); };
   APP.screen('choose', function Choose(p) {
-    function express() { APP.set({ mode: 'express', path: 'express', fresh: true }); APP.home('home', 1); }
+    /* each choice opens over this page, so Back returns here to pick again (owner, 2026-12-17): Plus → its bills first, then the application;
+       Express → the application; Only track my bills → the bill upload, with no way round it. Skip (top bar) leaves with Express, to home */
+    function skip() { APP.set({ mode: 'express', path: 'express', fresh: true }); APP.home('home', 1); }
+    function express() { APP.set({ mode: 'express', path: 'express', plus: 'none', fresh: true }); APP.apply(); }
     /* the welcome plays once; coming back (Back from the Plus application, Tune → Pages) the page is whole, the envelope resting */
     var intro = R.useState(function () { return !!(p.params && p.params.intro) && !APP.S.welcomed && !PS.reduce; })[0];
     var b = R.useState(!intro), bar = b[0], setBar = b[1];   /* the top bar comes in last */
     R.useEffect(function () { if (intro) APP.set({ welcomed: true }); }, []);   /* once it has started: leaving mid-way and coming back doesn't replay it */
-    return h(PS.Screen, { secondary: true, colBottom: 48, top: { right: bar ? [APP.tune(), h(PS.Glass, { key: 'skip', round: false, onClick: express }, 'Skip')] : null } },
+    return h(PS.Screen, { secondary: true, colBottom: 48, top: { right: bar ? [APP.tune(), h(PS.Glass, { key: 'skip', round: false, onClick: skip }, 'Skip')] : null } },
       /* the component carries the centred title (owner, 2026-12-17) */
       h(PS.ProductChoice, { intro: intro, rest: !intro, artSize: 160, onIntroDone: function () { setBar(true); }, note: 'You choose this once. With Express, you can still add a bill later to move to Plus.', onExpress: express,
-        onPlus: function () { APP.set({ mode: 'plus', plus: 'none', path: 'plus', fresh: true }); APP.apply(); },   /* the application opens over this page: Back returns here to pick again (spec §9) */
-        onBillsOnly: function () { APP.set({ mode: 'bills', fresh: true }); APP.home('bills', 1); } }));
+        onPlus: function () { APP.set({ mode: 'plus', plus: 'none', path: 'plus', fresh: true }); APP.go('plus-upload', { from: 'choose' }); },
+        onBillsOnly: function () { APP.set({ mode: 'bills', path: null, plus: 'none', fresh: true }); APP.go('bill-upload'); } }));
   });
 
   /* ---- Add a bill: upload one (we check it; it can count toward Plus) or type it in (on the calendar at once; it doesn't count) ---- */
@@ -457,7 +460,8 @@
   });
 
   /* ---- Plus: the bills we check for a higher limit — at least one credit card or loan app bill; payslips, bank statements and utility bills
-     help but aren't needed. from 'apply' (the last step of an application), 'upgrade' (Express moving up) or 'bills' (Bills only applying) ---- */
+     help but aren't needed. from 'choose' (Choose Plus on the product choice: the bills come first, then the application), 'apply' (the last
+     step of an application), 'upgrade' (Express moving up) or 'bills' (Bills only applying) ---- */
   /* each kind with a short line on what counts (the checklist rows, owner 2026-12-16) */
   var PLUS_REQ = [{ id: 'card', title: 'Credit card bill', sub: 'Your latest statement' }, { id: 'loan', title: 'Loan app bill', sub: 'From another loan app you use' }];
   var PLUS_OPT = [{ id: 'payslip', title: 'Payslip', sub: 'Your latest one' }, { id: 'bank', title: 'Bank statement', sub: 'Your latest statement' },
@@ -482,13 +486,14 @@
       var sent = PLUS_REQ.filter(function (k) { return (files[k.id] || []).length; }).map(function (k) { return { id: 'p' + k.id + Date.now(), kind: k.title, files: files[k.id].length, plus: true }; });
       var patch = { plus: 'review', pending: APP.S.pending.concat(sent) };
       if (APP.S.mode === 'bills') patch.mode = 'plus';   /* Bills only applying for a loan with bills: the Plus path */
+      if (from === 'choose') { APP.set(patch); APP.apply(); return; }   /* then the application, from its first page; it won't ask for bills again */
       if (from === 'apply') { APP.set(patch); APP.sendApplication(); return; }
       if (from === 'declined') { APP.run(function () { APP.set({ pending: patch.pending }); APP.back(); APP.say('Thanks, we’ve got your bills. We’ll look at them when you apply again.', 3600); }); return; }
       APP.run(function () { APP.set(patch); APP.back(); APP.say('Thanks, we’ve got your bills. We’ll check them, usually within 2–12 hours. You can still borrow with Express.', 3800); });
     }
     /* at the end of the application the bill can be skipped (owner, 2026-12-14): Skip asks first (PlusSkip) */
     var skip = from === 'apply' ? [APP.tune(), h(PS.Glass, { key: 'skip', round: false, onClick: function () { APP.open('plus-skip'); } }, 'Skip')] : undefined;
-    return h(APP.Page, { title: '', colBottom: 140, right: skip, bottom: h(PS.BottomBar, null, h(PS.Button, { block: true, inactive: !ready, onClick: submit }, 'Submit')) },
+    return h(APP.Page, { title: '', colBottom: 140, right: skip, bottom: h(PS.BottomBar, null, h(PS.Button, { block: true, inactive: !ready, onClick: submit }, from === 'choose' ? 'Continue' : 'Submit')) },
       from === 'declined' ? h(APP.Head, { title: 'Add a bill', body: 'A credit card or loan app bill gives us more to go on when you apply again. Screenshots are fine.' })   /* no upgrade, no limit (spec) */
         : h(APP.Head, { title: 'Add your bills for Plus', body: 'We check them by hand, usually within 2–12 hours. Screenshots are fine.' }),
       h('div', { className: 'app-stack-20' },

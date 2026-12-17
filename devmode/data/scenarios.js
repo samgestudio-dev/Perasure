@@ -134,11 +134,12 @@ window.DM_SCENARIOS = (function () {
       goal: t('在 Express、Plus 和只管账单之间选一个', 'Pick Express, Plus or only tracking bills'),
       steps: [
         { id: 'choose', page: 'choose' },
-        { id: 'express', page: 'home', state: 'New user', action: tap('Choose Express') },
-        { id: 'skip', page: 'home', state: 'New user', from: 'choose', action: t('点右上角 "Skip"（等于选 Express）', 'Tap "Skip" at the top (same as Express)') },
-        { id: 'plus', page: 'kyc-estimate', from: 'choose', action: tap('Choose Plus', '，开始申请（见「选 Plus 申请」）', ', the application starts (see “Apply with Plus”)') },
-        { id: 'back', page: 'choose', action: t('返回：申请盖在选择页上，可以重新选', 'Back: the application opens over the choice, so they can pick again') },
-        { id: 'bills', page: 'bills', state: 'Bills only · empty', from: 'choose', action: tap('Only track my bills') }] },
+        { id: 'express', page: 'kyc-estimate', action: tap('Choose Express', '，直接开始申请', ', the application starts straight away') },
+        { id: 'skip', page: 'home', state: 'New user', from: 'choose', action: t('点右上角 "Skip"（用 Express，先去首页）', 'Tap "Skip" at the top (Express, to home first)') },
+        { id: 'plus', page: 'plus-upload', state: 'From the product choice', from: 'choose', action: tap('Choose Plus', '，先加账单，再申请（见「选 Plus 申请」）', ', bills first, then the application (see “Apply with Plus”)') },
+        { id: 'back', page: 'choose', action: t('返回：每个选择都盖在选择页上，可以重新选', 'Back: each choice opens over the page, so they can pick again') },
+        { id: 'bills', page: 'bill-upload', from: 'choose', action: tap('Only track my bills', '，直接上传账单，不能跳过', ', straight to uploading a bill, no way round it') },
+        { id: 'sent', page: 'bill-sent', action: t('选类型，加照片或文件，点 "Send for checking"', 'Pick the kind, add a photo or file, tap "Send for checking"') }] },
 
     /* ================= Applying ================= */
     { id: 'apply-express', group: 'applying',
@@ -186,14 +187,11 @@ window.DM_SCENARIOS = (function () {
       goal: t('提交申请和账单，等 Plus 审核', 'Send the application and bills for the Plus check'),
       steps: [
         { id: 'choose', page: 'choose' },
-        { id: 'est', page: 'kyc-estimate', action: tap('Choose Plus') },
+        { id: 'upload', page: 'plus-upload', state: 'From the product choice', action: tap('Choose Plus', '（先加账单，不能跳过）', ' (bills first, no Skip)') },
+        { id: 'est', page: 'kyc-estimate', action: t('至少加一份信用卡或网贷账单，点 "Continue"', 'Add at least one credit card or loan app bill, tap "Continue"') },
         { id: 'contact', page: 'kyc-contact', action: N.fillApp },
-        { id: 'upload', page: 'plus-upload', state: 'From the application', action: tap('Submit', '（选了 Plus：先加账单）', ' (Plus: bills come first)') },
-        { id: 'review', page: 'home', state: 'Plus · bills in review', action: t('至少加一份信用卡或网贷账单，点 "Submit"', 'Add at least one credit card or loan app bill, tap "Submit"') },
-        { id: 'bills', page: 'bills', state: 'Plus · applied, bills in review', cost: { inputs: 0, wait: true }, action: tab('Bills') },
-        { id: 'skip', page: 'plus-skip', from: 'upload', action: t('点右上角 "Skip"', 'Tap "Skip" at the top') },
-        { id: 'express', page: 'home', state: 'Application in review', action: tap('Skip for now', '（用 Express 提交申请）', ' (the application goes with Express)') },
-        { id: 'add', page: 'plus-upload', state: 'From the application', from: 'skip', action: tap('Add a bill', '（关掉提示，留在上传页）', ' (closes, back to the bills page)') }] },
+        { id: 'review', page: 'home', state: 'Plus · bills in review', action: tap('Submit', '（账单已经加过，直接提交）', ' (the bills are in already, so it sends)') },
+        { id: 'bills', page: 'bills', state: 'Plus · applied, bills in review', cost: { inputs: 0, wait: true }, action: tab('Bills') }] },
 
     { id: 'upgrade-before-applying', group: 'applying',
       title: t('还没申请的 Express 用户在账单页升级 Plus', 'Upgrade to Plus before applying'),
@@ -205,6 +203,9 @@ window.DM_SCENARIOS = (function () {
         { id: 'est', page: 'kyc-estimate', action: tap('Upgrade to Plus') },
         { id: 'contact', page: 'kyc-contact', action: N.fillApp },
         { id: 'upload', page: 'plus-upload', state: 'From the application', action: tap('Submit', '（账单放在申请最后一步）', ' (the bills are the application’s last step)') },
+        { id: 'skip', page: 'plus-skip', from: 'upload', action: t('点右上角 "Skip"', 'Tap "Skip" at the top') },
+        { id: 'express', page: 'home', state: 'Application in review', action: tap('Skip for now', '（用 Express 提交申请）', ' (the application goes with Express)') },
+        { id: 'add', page: 'plus-upload', state: 'From the application', from: 'skip', action: tap('Add a bill', '（关掉提示，留在上传页）', ' (closes, back to the bills page)') },
         { id: 'login', page: 'login', from: 'bills', action: tap('Upgrade to Plus', '（还没登录时）', ' (when not logged in)') }] },
 
     { id: 'documents-needed', group: 'applying',

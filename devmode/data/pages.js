@@ -185,6 +185,8 @@ window.DM_PAGES = (function () {
         { name: '首次上传', en: 'First time', q: A + '&mode=express' },
         { name: '被退回后重传', en: 'After bills were sent back', q: A + '&mode=express&plus=rejected' },
         /* the application's last step (Plus path / Bills only): Skip at the top; the Not approved home's Add a bill: titled Add a bill, no upgrade */
+        /* Choose Plus on the product choice (owner, 2026-12-17): the bills come first, no Skip, Continue opens the application */
+        { name: '选择产品后（先加账单，没有 Skip）', en: 'From the product choice', q: 'user=new&mode=choose', js: "APP.set({ mode: 'plus', path: 'plus', plus: 'none', fresh: true }); APP.go('plus-upload', { from: 'choose' })" },
         { name: '申请的最后一步（有 Skip）', en: 'From the application', q: 'user=new&mode=express', js: "APP.swap('plus-upload', { from: 'apply' })" },
         { name: '申请未通过后加账单', en: 'From Not approved', q: 'user=declined', js: "APP.swap('plus-upload', { from: 'declined' })" }] },
       { id: 'plus-skip', name: '跳过 Plus？', en: 'Skip Plus for now?', kind: 'sheet', q: 'user=new&mode=express', page: 'plus-upload', js: "APP.swap('plus-upload', { from: 'apply' }); APP.open('plus-skip')",
