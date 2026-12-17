@@ -270,7 +270,7 @@
   }
   /* WelcomeArt: the welcome envelope (owner, 2026-12-17; animations/welcome-choice): a navy envelope sealed with gold wax (the PeraSure
      mark pressed in) drops in; its flap is pulled up from under the seal (the paper bows, its top edge stays), then turns open on its
-     hinge, showing the cream letter inside, which slides up partway; "Welcome" is written in a serif with a gold rule, stars come in;
+     hinge, showing the cream letter inside, which slides up partway; "Welcome" is written with a pen in a script (Great Vibes) and a gold rule grows, stars come in;
      then the letter floats and a glint crosses the seal. The picture on the product choice after sign-up, which is also the welcome.
      Reduced motion: the resting frame. size (px, default 120) */
   PS.WelcomeArt = function WelcomeArt(p) {
