@@ -338,8 +338,8 @@
   APP.screen('choose', function Choose() {
     function express() { APP.set({ mode: 'express', path: 'express', fresh: true }); APP.home('home', 1); }
     return h(PS.Screen, { secondary: true, colBottom: 48, top: { right: [APP.tune(), h(PS.Glass, { key: 'skip', round: false, onClick: express }, 'Skip')] } },
-      h(APP.Head, { title: 'How do you want to start?', body: 'You choose this once. With Express, you can still add a bill later to move to Plus.' }),
-      h(PS.ProductChoice, { onExpress: express,
+      /* the hero carries the title (owner, 2026-12-17); ?choice=compare shows version B, the Plus pitch's With Plus vs Express grid */
+      h(PS.ProductChoice, { layout: T.choice === 'compare' ? 'compare' : 'cards', note: 'You choose this once. With Express, you can still add a bill later to move to Plus.', onExpress: express,
         onPlus: function () { APP.set({ mode: 'plus', plus: 'none', path: 'plus', fresh: true }); APP.apply(); },   /* the application opens over this page: Back returns here to pick again (spec §9) */
         onBillsOnly: function () { APP.set({ mode: 'bills', fresh: true }); APP.home('bills', 1); } }));
   });

@@ -116,25 +116,50 @@
         p.onClose ? null : h(PS.Icon, { name: 'chevron-right', size: 16, color: 'tertiary' })),
       p.onClose ? h('button', { type: 'button', className: 'ps-bnudge__close', 'aria-label': p.closeLabel || 'Close', onClick: p.onClose }, h(PS.Icon, { name: 'close', size: 16, color: 'tertiary' })) : null);
   };
-  /* ProductChoice: the one-time choice after sign-up — Express and Plus side by side (they stack when the text is large), the same three facts
-     in the same order on each so they compare line by line (limit · time · what you need), "Recommended" sitting on Plus's top edge and a
-     light that runs round its border once (not with reduced motion), and a text link under them for people who only want the bill tool.
-     onExpress · onPlus · onBillsOnly · shine (true; false = a still border) */
+  /* ProductChoice: the one-time choice after sign-up, leaning to Plus (owner, 2026-12-17: Mobbin plan pickers; a little ornament, Plus is the
+     pick, the two stay side by side). On top a navy hero (the credit card's ground, its breathing glow, rising specks and the moving
+     PlusArt of PS.PlusPitch: one Plus look everywhere) with what Plus gets them; then Plus (left, white, lifted, a green wash in its top
+     corner, a green edge, "Recommended" on its top edge, a light that runs round its border once, icons on green rounds, two still
+     sparkles by its name) beside Express (grey, flat, quieter); the same three facts in the same order on each (limit · time · what you
+     need); under them a note and a text link for people who only want the bill tool. No amounts: nothing is promised (tone of voice).
+     layout 'cards' (default: two cards, each with its button) | 'compare' (the Plus pitch's With Plus vs Express grid, the two buttons in
+     its last row; owner 2026-12-17: a second version to compare) · onExpress · onPlus · onBillsOnly · shine (true; false = a still border; cards only) · hero (true; false = the cards only) · title · sub (the hero's)
+     · note (the line under the cards; none = no line) */
   var CHOICE = [
-    { id: 'express', name: 'Express', button: 'Choose Express', facts: [['wallet-filled', 'Our standard limit'], ['clock', 'Money in about 15 minutes'], ['edit', 'Fill in your details. Nothing to upload.']] },
-    { id: 'plus', name: 'Plus', button: 'Choose Plus', tag: 'Recommended', facts: [['wallet-filled', 'A higher limit and a better chance of approval'], ['clock', 'We check it by hand, usually within 2⁠–⁠12 hours'], ['receipt', 'Add a credit card or loan app bill']] }];
+    { id: 'plus', name: 'Plus', button: 'Choose Plus', tag: 'Recommended', facts: [['wallet-filled', 'A higher limit and a better chance of approval'], ['clock', 'We check it by hand, usually within 2⁠–⁠12 hours'], ['receipt', 'Add a credit card or loan app bill']] },
+    { id: 'express', name: 'Express', button: 'Choose Express', facts: [['wallet-filled', 'Our standard limit'], ['clock', 'Money in about 15 minutes'], ['edit', 'Fill in your details. Nothing to upload.']] }];
+  var CHOICE_ROWS = [['trend-up', 'A higher limit', 'Our standard limit'], ['badge-check', 'A better chance of approval', 'Standard review'],
+    ['clock', 'Checked by hand in 2⁠–⁠12 hours', 'Money in about 15 minutes'], ['bill', 'Add one credit card or loan app bill', 'Nothing to upload']];
   PS.ProductChoice = function ProductChoice(p) {
     var on = { express: p.onExpress, plus: p.onPlus };
+    var cards = p.layout === 'compare'
+      ? plusCompare({ plus: h('span', { className: 'ps-t-title-sm' }, 'Plus'), plusTag: 'Recommended', expressSub: 'Start right away', rows: CHOICE_ROWS,
+          foot: [h(PS.Button, { key: 'p', block: true, size: 'sm', className: 'ps-ppitch__cta', onClick: p.onPlus }, 'Choose Plus'),
+            h(PS.Button, { key: 'e', block: true, size: 'sm', variant: 'secondary', onClick: p.onExpress }, 'Choose Express')] })
+      : null;
     return h('div', { className: 'ps-pchoice' },
-      h('div', { className: 'ps-pchoice__cards' }, CHOICE.map(function (c) {
-        return h('section', { key: c.id, className: PS.cx('ps-pchoice__card', c.tag && 'is-pick', c.tag && p.shine !== false && 'is-shine'), 'aria-label': c.name },
-          c.tag ? h('span', { className: 'ps-pchoice__tag ps-t-label-xs' }, c.tag) : null,
-          h('p', { className: 'ps-t-title-md' }, c.name),
+      p.hero === false ? null : h('div', { className: 'ps-credit ps-ppitch__hero ps-pchoice__hero' },
+        h('img', { className: 'ps-credit__glow ps-ppitch__glow', src: PS.asset('art/card-glow.svg'), alt: '' }),   /* it breathes */
+        plusMotes(),
+        h('div', { className: 'ps-ppitch__top' },
+          h('div', { className: 'ps-ppitch__intro' },
+            h('p', { className: 'ps-t-title-md' }, p.title || 'Get more with Plus'),
+            h('p', { className: 'ps-t-caption-sm ps-ppitch__sub' }, p.sub || 'Add one credit card or loan app bill, and your limit can go higher.')),
+          h(PlusArt))),
+      cards || h('div', { className: 'ps-pchoice__cards' }, CHOICE.map(function (c) {
+        var pick = !!c.tag;
+        return h('section', { key: c.id, className: PS.cx('ps-pchoice__card', pick ? 'is-pick' : 'is-quiet', pick && p.shine !== false && 'is-shine'), 'aria-label': c.name },
+          pick ? h('span', { className: 'ps-pchoice__tag ps-t-label-xs' }, c.tag) : null,
+          h('p', { className: 'ps-pchoice__name' }, h('span', { className: 'ps-t-title-md' }, c.name),
+            pick ? h('span', { className: 'ps-ppitch__csparks', 'aria-hidden': true }, sparkle(), sparkle()) : null),
           h('ul', { className: 'ps-pchoice__facts' }, c.facts.map(function (f) {
-            return h('li', { key: f[0], className: 'ps-pchoice__fact' }, h(PS.Icon, { name: f[0], size: 16, color: c.tag ? 'var(--fg-success-strong)' : 'tertiary' }), h('span', { className: 'ps-t-body-sm' }, f[1]));
+            return h('li', { key: f[0], className: 'ps-pchoice__fact' },
+              h('span', { className: 'ps-pchoice__chip' }, h(PS.Icon, { name: f[0], size: 16, color: pick ? 'primary' : 'tertiary' })),
+              h('span', { className: 'ps-t-body-sm' }, f[1]));
           })),
-          h(PS.Button, { block: true, size: 'sm', variant: c.tag ? undefined : 'secondary', onClick: on[c.id] }, c.button));
+          h(PS.Button, { block: true, size: 'sm', variant: pick ? undefined : 'secondary', className: pick ? 'ps-ppitch__cta' : null, onClick: on[c.id] }, c.button));
       })),
+      p.note ? h('p', { className: 'ps-pchoice__note ps-t-caption-sm' }, p.note) : null,
       h(PS.Button, { variant: 'text', block: true, onClick: p.onBillsOnly }, 'Only track my bills'));
   };
 
@@ -273,42 +298,52 @@
      [left %, size px, seconds to rise, delay s, sideways drift px, green] — each loops on its own beat */
   var MOTES = [[8, 3, 6.2, 0.6, 6], [17, 2, 5.4, 2.8, -4, 1], [27, 3, 7.0, 1.4, 5], [36, 2, 5.8, 4.1, -6], [46, 4, 6.6, 0.9, 4, 1],
     [55, 2, 5.2, 3.3, -5], [64, 3, 6.8, 2.0, 6], [73, 2, 5.6, 4.8, -4, 1], [82, 3, 6.4, 1.1, 5], [91, 2, 5.9, 3.7, -6]];
+  /* the specks rising in a Plus hero (PlusPitch, ProductChoice) */
+  function plusMotes() {
+    return h('span', { className: 'ps-ppitch__motes', 'aria-hidden': true }, MOTES.map(function (x, i) {
+      return h('span', { key: i, className: 'ps-ppitch__mote' + (x[5] ? ' ps-ppitch__mote--green' : ''),
+        style: { left: x[0] + '%', width: PS.rem(x[1]), height: PS.rem(x[1]), animationDuration: x[2] + 's', animationDelay: x[3] + 's', '--ps-mote-x': PS.rem(x[4]) } });
+    }));
+  }
   function sparkle() { return h('svg', { className: 'ps-ppitch__spark', viewBox: '0 0 12 12', 'aria-hidden': true }, h('path', { d: 'M6 0Q6 6 12 6Q6 6 6 12Q6 6 0 6Q6 6 6 0Z' })); }
   /* step 'apply' (an Express user who hasn't finished the application, owner 2026-12-14): the way in is Upgrade to Plus, which
      carries on with the application and asks for the bill at its end; no Add one by hand. Default 'upload' (application done).
      onUpgrade (step 'apply') */
+  /* plusCompare: With Plus vs Express (owner 2026-12-15: more refined, then fewer lines and more ornament): one grid, so each Plus line sits
+     level with its Express line; one rule under each side's name; Plus is a white card lifted out of a grey tray that Express sits on, with
+     a green wash in its top corner, a green edge fading down, two still sparkles by its name and its icons on green rounds. Used by
+     PlusPitch and ProductChoice (layout 'compare'). plus (the Plus side's title) · plusSub · plusTag · expressSub ·
+     rows [[icon, Plus line, Express line]] · foot [Plus cell, Express cell] (a last row, e.g. the two buttons) */
+  function plusCompare(o) {
+    var rows = o.rows, n = rows.length + (o.foot ? 1 : 0);
+    var cells = [h('span', { key: 'bp', className: 'ps-ppitch__cbg ps-ppitch__cbg--plus', 'aria-hidden': true }),
+      h('span', { key: 'be', className: 'ps-ppitch__cbg ps-ppitch__cbg--express', 'aria-hidden': true }),
+      h('div', { key: 'hp', className: 'ps-ppitch__chead ps-ppitch__c--plus' },
+        o.plusTag ? h('span', { className: 'ps-pchoice__ctag ps-t-label-xs' }, o.plusTag) : null,
+        h('span', { className: 'ps-ppitch__ctitle' }, o.plus, h('span', { className: 'ps-ppitch__csparks', 'aria-hidden': true }, sparkle(), sparkle())),
+        o.plusSub ? h('span', { className: 'ps-t-caption-xs ps-ppitch__csub' }, o.plusSub) : null),
+      h('div', { key: 'he', className: 'ps-ppitch__chead ps-ppitch__c--express' },
+        h('span', { className: 'ps-ppitch__ctitle' }, h('span', { className: 'ps-t-label-md' }, 'Express')),
+        o.expressSub ? h('span', { className: 'ps-t-caption-xs ps-ppitch__csub' }, o.expressSub) : null)];
+    rows.forEach(function (r, i) {
+      [true, false].forEach(function (plus) {
+        cells.push(h('div', { key: r[0] + plus, style: { gridRow: i + 2 },
+          className: PS.cx('ps-ppitch__cell', plus ? 'ps-ppitch__c--plus' : 'ps-ppitch__c--express', !o.foot && i === rows.length - 1 && 'is-last') },
+          h('span', { className: 'ps-ppitch__chip' }, h(PS.Icon, { name: r[0], size: 16, color: plus ? 'primary' : 'tertiary' })),
+          h('span', { className: plus ? 'ps-t-label-sm' : 'ps-t-caption-sm' }, plus ? r[1] : r[2])));
+      });
+    });
+    if (o.foot) o.foot.forEach(function (node, k) {
+      cells.push(h('div', { key: 'f' + k, style: { gridRow: n + 1 }, className: PS.cx('ps-ppitch__cell ps-ppitch__cfoot is-last', k ? 'ps-ppitch__c--express' : 'ps-ppitch__c--plus') }, node));
+    });
+    return h('div', { className: 'ps-ppitch__compare', style: { gridTemplateRows: 'repeat(' + (n + 1) + ', auto)' } }, cells);
+  }
   PS.PlusPitch = function PlusPitch(p) {
     var apply = p.step === 'apply', go = apply ? p.onUpgrade : p.onUpload, cta = apply ? 'Upgrade to Plus' : 'Upload a bill';
-    /* With Plus vs Express (owner 2026-12-15: more refined, then fewer lines and more ornament): one grid, so each Plus line sits level
-       with its Express line; one rule under each side's name and line; Plus is a white card lifted out of a grey tray that Express sits
-       on, with a green wash in its top corner, a green edge fading down, two still sparkles by its badge and its icons on green rounds */
-    function compare() {
-      var cells = [h('span', { key: 'bp', className: 'ps-ppitch__cbg ps-ppitch__cbg--plus', 'aria-hidden': true }),
-        h('span', { key: 'be', className: 'ps-ppitch__cbg ps-ppitch__cbg--express', 'aria-hidden': true }),
-        h('div', { key: 'hp', className: 'ps-ppitch__chead ps-ppitch__c--plus' },
-          h('span', { className: 'ps-ppitch__ctitle' }, h('span', { className: 'ps-t-label-md' }, 'With'), h(PS.PlusBadge, { size: 'md' }),
-            h('span', { className: 'ps-ppitch__csparks', 'aria-hidden': true }, sparkle(), sparkle())),
-          h('span', { className: 'ps-t-caption-xs ps-ppitch__csub' }, 'Once your bill’s checked')),
-        h('div', { key: 'he', className: 'ps-ppitch__chead ps-ppitch__c--express' },
-          h('span', { className: 'ps-ppitch__ctitle' }, h('span', { className: 'ps-t-label-md' }, 'Express')),
-          h('span', { className: 'ps-t-caption-xs ps-ppitch__csub' }, 'What you have now'))];
-      PITCH_ROWS.forEach(function (r, i) {
-        [true, false].forEach(function (plus) {
-          cells.push(h('div', { key: r[0] + plus, style: { gridRow: i + 2 },
-            className: PS.cx('ps-ppitch__cell', plus ? 'ps-ppitch__c--plus' : 'ps-ppitch__c--express', i === PITCH_ROWS.length - 1 && 'is-last') },
-            h('span', { className: 'ps-ppitch__chip' }, h(PS.Icon, { name: r[0], size: 16, color: plus ? 'primary' : 'tertiary' })),
-            h('span', { className: plus ? 'ps-t-label-sm' : 'ps-t-caption-sm' }, plus ? r[1] : r[2])));
-        });
-      });
-      return h('div', { className: 'ps-ppitch__compare' }, cells);
-    }
     return h('div', { className: 'ps-ppitch' },
       h('div', { className: 'ps-credit ps-ppitch__hero' },
         h('img', { className: 'ps-credit__glow ps-ppitch__glow', src: PS.asset('art/card-glow.svg'), alt: '' }),   /* it breathes */
-        h('span', { className: 'ps-ppitch__motes', 'aria-hidden': true }, MOTES.map(function (x, i) {   /* specks rise from the foot and fade */
-          return h('span', { key: i, className: 'ps-ppitch__mote' + (x[5] ? ' ps-ppitch__mote--green' : ''),
-            style: { left: x[0] + '%', width: PS.rem(x[1]), height: PS.rem(x[1]), animationDuration: x[2] + 's', animationDelay: x[3] + 's', '--ps-mote-x': PS.rem(x[4]) } });
-        })),
+        plusMotes(),   /* specks rise from the foot and fade */
         h('div', { className: 'ps-ppitch__top' },
           h('div', { className: 'ps-ppitch__intro' },
             h('p', { className: 'ps-t-title-md' }, 'Move up to Plus'),
@@ -320,7 +355,8 @@
           h('div', { className: 'ps-ppitch__perk' }, h('span', { className: 'ps-t-title-sm' }, 'Better chance'), h('span', { className: 'ps-t-caption-xs ps-ppitch__sub' }, 'Of approval'))),
         h(PS.Button, { block: true, className: 'ps-ppitch__cta', onClick: go }, cta),   /* a beam of light runs round its edge */
         h('p', { className: 'ps-ppitch__note ps-t-label-sm' }, sparkle(), 'Usually checked in 2⁠–⁠12 hours', sparkle())),   /* under the button (owner) */
-      compare(),
+      plusCompare({ plus: [h('span', { key: 'w', className: 'ps-t-label-md' }, 'With'), h(PS.PlusBadge, { key: 'b', size: 'md' })], plusSub: 'Once your bill’s checked',
+        expressSub: 'What you have now', rows: PITCH_ROWS }),
       h('div', { className: 'ps-ppitch__about' },
         h(PS.SectionLabel, null, 'ABOUT PLUS'),
         h(PS.Card, { className: 'ps-ppitch__aboutcard' }, PITCH_ABOUT.map(function (a) {
