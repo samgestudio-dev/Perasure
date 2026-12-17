@@ -76,7 +76,8 @@ export function check({ pages, scenarios, iterations }, { partial = false, gaps 
       for (const n of st.notes || []) {
         if (!KINDS.includes(n.kind)) errors.push(`${W}: note kind "${n.kind}" is not question, dev, pain or opportunity`);
         if (!hasText(n.text)) errors.push(`${W}: a note needs text { zh, en }`);
-        if (n.kind === 'pain' && ![1, 2, 3].includes(n.severity)) errors.push(`${W}: a pain note needs severity 1, 2 or 3`);
+        if ((n.kind === 'pain' || n.kind === 'opportunity') && n.severity === undefined) errors.push(`${W}: a ${n.kind} note needs severity 1, 2 or 3`);
+        else if (n.severity !== undefined && ![1, 2, 3].includes(n.severity)) errors.push(`${W}: severity must be 1, 2 or 3`);
         for (const ev of n.evidence || [])
           if (!ev || typeof ev.label !== 'string' || !ev.label || typeof ev.url !== 'string' || !ev.url) errors.push(`${W}: evidence items need a label and a url`);
         if (n.kind === 'question') {

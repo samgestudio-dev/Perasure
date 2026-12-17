@@ -91,13 +91,21 @@ test('rejects an unknown note kind', () => {
 });
 test('accepts pain and opportunity', () => {
   const d = withNote(pain());
-  d.scenarios.scenarios[0].steps[2].notes = [{ kind: 'opportunity', text: T('y') }];
+  d.scenarios.scenarios[0].steps[2].notes = [{ kind: 'opportunity', text: T('y'), severity: 1 }];
   assert.deepEqual(check(d).errors, []);
 });
 test('pain needs severity 1-3', () => {
   assert.ok(check(withNote({ kind: 'pain', text: T('x') })).errors.some((m) => m.includes('severity')));
   assert.ok(check(withNote(pain({ severity: 4 }))).errors.some((m) => m.includes('severity')));
   assert.deepEqual(check(withNote(pain({ severity: 2 }))).errors, []);
+});
+test('opportunity needs severity 1-3', () => {
+  assert.ok(check(withNote({ kind: 'opportunity', text: T('x') })).errors.some((m) => m.includes('severity')));
+  assert.deepEqual(check(withNote({ kind: 'opportunity', text: T('x'), severity: 2 })).errors, []);
+});
+test('severity out of range on any note is an error', () => {
+  for (const kind of ['dev', 'question', 'pain', 'opportunity'])
+    assert.ok(check(withNote({ kind, text: T('x'), severity: 9 })).errors.some((m) => m.includes('severity')), kind);
 });
 test('evidence items need label and url', () => {
   const e = check(withNote(pain({ evidence: [{ label: 'x' }, { url: 'http://a' }] }))).errors;

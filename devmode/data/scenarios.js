@@ -13,7 +13,7 @@
                                cost: { inputs, wait },   what this screen asks of the user (counting rule below)
                                exception,          an exception id: this step shows that exception
                                notes: [ { kind: 'question' | 'dev' | 'pain' | 'opportunity', text: { zh, en },
-                                          severity,   pain only, 1 | 2 | 3 (Low, Medium, High)
+                                          severity,   required on pain and opportunity, 1 | 2 | 3 (Low, Medium, High); never anything else on any note
                                           evidence: [ { label, url } ],   where the note comes from (a ticket, a recording, a doc)
                                           status,     question only, 'open' | 'decided'; none = open
                                           decided: { date: 'YYYY-MM-DD', text: { zh, en } } } ] } ] } ],   decided is required when status is 'decided'
