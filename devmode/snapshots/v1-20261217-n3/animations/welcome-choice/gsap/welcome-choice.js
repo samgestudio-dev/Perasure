@@ -19,11 +19,11 @@
 import { gsap } from "gsap";
 
 export const FPS = 60;
-export const FRAMES = 720;
-export const MARKERS = {"intro":0,"loop":240}; // frame numbers: intro plays once, loop → end repeats
+export const FRAMES = 750;
+export const MARKERS = {"intro":0,"loop":270}; // frame numbers: intro plays once, loop → end repeats
 const F = 1 / FPS;
-const L = MARKERS.loop * F; // loop start, seconds (4)
-const END = FRAMES * F;     // 12: an 8 s loop, calm
+const L = MARKERS.loop * F; // loop start, seconds (4.5)
+const END = FRAMES * F;     // 12.5: an 8 s loop, calm
 
 function cubicBezier(x1, y1, x2, y2) {
   const ax = 1 - 3 * x2 + 3 * x1, bx = 3 * x2 - 6 * x1, cx = 3 * x1;
@@ -42,7 +42,7 @@ const E = {
   io: cubicBezier(0.37, 0, 0.63, 1),
   in: cubicBezier(0.55, 0, 0.85, 0.35),
 };
-const FLAP_EASE = cubicBezier(0.45, 0, 0.2, 1);   // held, then a swing that lands softly
+const FLAP_EASE = cubicBezier(0.35, 0, 0.35, 1); // soft at both ends, no snap in the middle (owner: gentler, longer)
 const LETTER_EASE = cubicBezier(0.16, 1, 0.3, 1); // drawn out of the envelope: quick, then easing into place
 const GLINT_EASE = cubicBezier(0.45, 0, 0.2, 1);
 
@@ -97,10 +97,12 @@ function flapRenderer(front, back, gloom) {
   const layers = [front, back].map((g) => ({ g, strips: mk(g, STRIPS, { "stroke-width": "0.2", "stroke-linejoin": "round" }) }));
   const edge = mk(front, 1, { fill: "none", stroke: "#6B5530", "stroke-width": "0.7", "stroke-linejoin": "round" })[0];
   return function draw(bend, theta) {
-    // the opening is dark inside while the flap is over it (the envelope's navy, never a grey sliver); light gets in as the
-    // flap passes about 55° and the letter is lit by about 85°
-    const open = Math.max(0, Math.cos(theta)), t = Math.min(1, Math.max(0, (open - 0.1) / 0.6));
-    gloom.setAttribute("opacity", ff(0.92 * t * t * (3 - 2 * t)));
+    // the opening is dark inside while the flap is over it (the envelope's navy, never a grey wash); as the flap turns away
+    // (about 50° → 90°) the shadow recedes from the top edge down into the V, staying dark, as a real shadow does
+    const open = Math.max(0, Math.cos(theta)), u = Math.min(1, open / 0.65), t = u * u * (3 - 2 * u);
+    const dep = 16.5 * t, w = 42 * (1 - t);
+    gloom.setAttribute("opacity", dep > 0.05 ? "0.92" : "0");
+    gloom.setAttribute("d", `M18 58L60 74.5L102 58L${ff(60 + w)} 58L60 ${ff(74.5 - dep)}L${ff(60 - w)} 58Z`);
     const h = bend > 0 ? buckleFor(FLAP - bend * (FLAP - CHORD_FREE)) : 0;
     const line = centreLine(h), c = Math.cos(theta), sn = Math.sin(theta);
     const pt = line.map(([a, b], i) => {
@@ -156,24 +158,25 @@ export function createWelcomeChoice(container, { autoplay = true } = {}) {
       get theta() { return theta; }, set theta(v) { theta = v; redraw(); },
     };
 
-    // ---- intro (0 → 4 s) ----
+    // ---- intro (0 → 4.5 s) ----
     // the envelope drops in, closed and sealed: the flap's tip lies under the wax. It lands (a short drop, eased out) rather
     // than fading in: the fade is quick, so the navy is never a washed-out lavender
     tl.fromTo(drop, { y: -8 }, { y: 0, duration: 0.5, ease: E.out }, 0);
     tl.fromTo(drop, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.15, ease: "none" }, 0);
     // the flap bends and opens in one motion (owner, 2026-12-17): it turns on its hinge while its tip is drawn out from under
-    // the wax. Slow at first (the tip is still held), then it swings and lands softly: cubic-bezier(0.45, 0, 0.2, 1), 1 s
-    tl.fromTo(paper, { theta: 0 }, { theta: Math.PI, duration: 1, ease: FLAP_EASE }, 0.55);
-    // a gentle bow (bend 0.3: the sheet 10% shorter end to end) while the tip slides out, flat again by 0.86 s (the flap at
-    // about 60°), so the bowed sheet is never seen edge-on
-    tl.fromTo(paper, { bend: 0 }, { bend: 0.3, duration: 0.17, ease: E.out }, 0.55);
-    tl.to(paper, { bend: 0, duration: 0.14, ease: E.io }, 0.72);
+    // the wax. Gentle and unhurried (owner, 2026-12-17): it eases out of rest, turns at an even pace and settles softly,
+    // cubic-bezier(0.35, 0, 0.35, 1) over 1.6 s (at most 236° a second)
+    tl.fromTo(paper, { theta: 0 }, { theta: Math.PI, duration: 1.6, ease: FLAP_EASE }, 0.55);
+    // a gentle bow (bend 0.3: the sheet 10% shorter end to end) while the tip slides out, flat again by 1.05 s (the flap at
+    // about 57°), so the bowed sheet is never seen edge-on
+    tl.fromTo(paper, { bend: 0 }, { bend: 0.3, duration: 0.3, ease: E.out }, 0.55);
+    tl.to(paper, { bend: 0, duration: 0.2, ease: E.io }, 0.85);
     // the seal answers as the tip slips free: a small tilt and lift, settling back
-    tl.to(seal, { rotation: -2, y: -0.3, svgOrigin: "60 80", duration: 0.1, ease: E.out }, 0.7);
-    tl.to(seal, { rotation: 0, y: 0, svgOrigin: "60 80", duration: 0.5, ease: E.out }, 0.8);
+    tl.to(seal, { rotation: -2, y: -0.3, svgOrigin: "60 80", duration: 0.12, ease: E.out }, 0.83);
+    tl.to(seal, { rotation: 0, y: 0, svgOrigin: "60 80", duration: 0.6, ease: E.out }, 0.95);
     // the letter is in the envelope all along, its top edge just under the envelope's: it shows through the opening as the flap
     // turns (owner, 2026-12-17), then is drawn up partway, starting while the flap is landing (about 80% open), eased out
-    tl.fromTo(letter, { y: 27.5 }, { y: 0, duration: 0.7, ease: LETTER_EASE }, 1.1);
+    tl.fromTo(letter, { y: 27.5 }, { y: 0, duration: 0.8, ease: LETTER_EASE }, 1.5);
     // "Welcome" is written with a pen (owner, 2026-12-17): a wide stroke along each letter's centre line, in writing order, uncovers
     // the script (its thick and thin parts stay the font's). The W first, a pen lift (0.15 s), then "elcome" in one joined line
     // whose speed swells and settles like a hand's. Then the rule grows from its diamond.
@@ -181,7 +184,7 @@ export function createWelcomeChoice(container, { autoplay = true } = {}) {
     // the gap is longer than the line and the start offset sits inside it, so an unwritten line shows no round pen tip
     pens.forEach((p, i) => p.setAttribute("stroke-dasharray", ff(lens[i]) + " " + ff(lens[i] + 20)));
     const hide = (i) => lens[i] + 10;
-    tl.fromTo(pens[0], { attr: { "stroke-dashoffset": hide(0) } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.5, ease: "sine.inOut" }, 1.5);
+    tl.fromTo(pens[0], { attr: { "stroke-dashoffset": hide(0) } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.5, ease: "sine.inOut" }, 1.95);
     const run = gsap.timeline({ paused: true });
     const runLen = lens.slice(1).reduce((a, b) => a + b, 0);
     let pos = 0;
@@ -190,9 +193,9 @@ export function createWelcomeChoice(container, { autoplay = true } = {}) {
       run.fromTo(p, { attr: { "stroke-dashoffset": hide(i + 1) } }, { attr: { "stroke-dashoffset": 0 }, duration: d, ease: "none" }, pos);
       pos += d;
     });
-    tl.fromTo(run, { progress: 0 }, { progress: 1, duration: 0.95, ease: "sine.inOut" }, 2.15);
-    tl.fromTo(gem, { scale: 0, svgOrigin: "60 60" }, { scale: 1, svgOrigin: "60 60", duration: 0.25, ease: E.out }, 3.05);
-    tl.fromTo(rule, { scaleX: 0, svgOrigin: "60 60" }, { scaleX: 1, svgOrigin: "60 60", duration: 0.35, ease: E.out }, 3.09);
+    tl.fromTo(run, { progress: 0 }, { progress: 1, duration: 0.95, ease: "sine.inOut" }, 2.6);
+    tl.fromTo(gem, { scale: 0, svgOrigin: "60 60" }, { scale: 1, svgOrigin: "60 60", duration: 0.25, ease: E.out }, 3.5);
+    tl.fromTo(rule, { scaleX: 0, svgOrigin: "60 60" }, { scaleX: 1, svgOrigin: "60 60", duration: 0.35, ease: E.out }, 3.54);
     // the stars come in last, as one small burst once the letter is written (so they never pull the eye from the flap or the
     // pen), 0.07 s apart from the centre outwards, each drifting a little outwards as it grows
     const all = [stars[0], dots[0], stars[1], dots[1], stars[2], dots[2]];
@@ -200,11 +203,11 @@ export function createWelcomeChoice(container, { autoplay = true } = {}) {
     all.forEach((s, i) => {
       const dx = centres[i][0] - 60, dy = centres[i][1] - 50, k = 1.5 / Math.hypot(dx, dy);
       tl.fromTo(s, { autoAlpha: 0, scale: 0.4, x: -dx * k, y: -dy * k, transformOrigin: "50% 50%" },
-        { autoAlpha: 1, scale: 1, x: 0, y: 0, transformOrigin: "50% 50%", duration: 0.45, ease: E.out }, 3.12 + 0.07 * i);
+        { autoAlpha: 1, scale: 1, x: 0, y: 0, transformOrigin: "50% 50%", duration: 0.45, ease: E.out }, 3.57 + 0.07 * i);
     });
     gsap.set(glint, { x: -14 });
 
-    // ---- loop (4 → 12 s), ends where it starts: calm, so the picture mostly rests ----
+    // ---- loop (4.5 → 12.5 s), ends where it starts: calm, so the picture mostly rests ----
     tl.addLabel("loop", L);
     // the letter floats up a little and back, twice
     [0, 4].forEach((o) => {

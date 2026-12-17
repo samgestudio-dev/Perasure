@@ -37,7 +37,7 @@ shows still thumbnails.
 | --- | --- |
 | Coupon · percentage discount | GSAP only · intro 0–66 → loop 66–210 (60 fps) |
 | Coupon · amount discount | GSAP only · intro 0–66 → loop 66–210 (60 fps) |
-| Welcome envelope | GSAP only · intro 0–240 → loop 240–720 (60 fps) |
+| Welcome envelope | GSAP only · intro 0–270 → loop 270–750 (60 fps) |
 | Customer service chat | intro 0–36 → loop 36–96 |
 | Customer service | intro 0–45 → loop 45–105 |
 | Empty box | plays once, holds |
