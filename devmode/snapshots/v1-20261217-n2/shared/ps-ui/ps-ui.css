@@ -20,6 +20,7 @@
   /* Bills: the day numbers in Monzo's calendar — smaller than any caption style and bold (owner, 2026-12-11; no text style has this pair) */
   --ps-bill-cal-day-size: var(--font-size-caption-xs); --ps-bill-cal-day-line: var(--font-line-height-caption-xs); --ps-bill-cal-day-weight: var(--font-weight-semi-bold);   /* one step under bold (owner, 2026-12-14) */
   --ps-bill-cal-amt-size: 0.625rem;          /* Bills calendar: each day's amount, 10 px — under the smallest font size token (11); owner's call, 2026-12-14 */
+  --ps-pchoice-tag-size: 0.625rem;          /* Choose a product: "Recommended" beside Plus, 10 px — under the smallest font size token (11); owner asked for it smaller, 2026-12-17 */
   --ps-weight-light: 300;                   /* Figma text style Body/lg-light (Hanken Grotesk Light) — no weight token */
   --ps-shade-30: rgba(0, 1, 40, 0.3);        /* Figma: the shadow colour at 30% (credit card track, Withdraw button) — no token */
   --ps-countdown: #ff5e00;                   /* Figma: coupon countdown text and clock — no token */
@@ -1651,8 +1652,9 @@ html.ps-landing body { -webkit-text-size-adjust: 100%; }
 .ps-pchoice__art .ps-ppitch__art { margin: 0; }
 .ps-pchoice__free { display: inline-flex; align-items: center; gap: var(--spacing-gap-2xs); color: var(--fg-success); }   /* "Free to apply" under both names: a tick, green */
 .ps-pchoice__note { color: var(--fg-subtle); text-align: center; text-wrap: pretty; }
-/* the Recommended pill over Plus's name; the two buttons in the grid's last row */
-.ps-pchoice__ctag { flex: none; align-self: flex-start; padding: var(--spacing-padding-2xs) var(--spacing-padding-sm); border-radius: var(--radius-full); background: var(--bg-success-emphasis); color: var(--fg-default); }
+/* the Recommended pill on the right of Plus's name, small; the two buttons in the grid's last row */
+.ps-pchoice__ctag { flex: none; padding: 0 var(--spacing-padding-xs); border-radius: var(--radius-full); background: var(--bg-success-emphasis); color: var(--fg-default); white-space: nowrap;
+  font: var(--font-weight-semi-bold) calc(var(--ps-pchoice-tag-size) * var(--ps-tx, 1))/calc(1rem * var(--ps-tx, 1)) var(--font-family-body); }
 .ps-ppitch__cfoot { padding-top: var(--spacing-padding-md); }
 .ps-ppitch__cfoot > .ps-btn { flex: 1 1 0; min-width: 0; }
 .ps-rsteps__step.is-back .ps-rsteps__mark { background: var(--bg-danger-emphasis); }

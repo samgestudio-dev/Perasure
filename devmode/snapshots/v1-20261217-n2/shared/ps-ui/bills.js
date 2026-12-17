@@ -119,7 +119,7 @@
   /* ProductChoice: the one-time choice after sign-up (owner, 2026-12-17: version B of two, after Mobbin plan pickers). On top the moving
      PlusArt of PS.PlusPitch (one Plus look everywhere), then a centred title and line that only ask which product, and say both are free
      to apply for: Plus just asks for one more file (owner). Then the Plus pitch's With Plus vs Express grid: Plus white and lifted with
-     "Recommended", Express grey; "Free to apply" under each name; the same four rows in the same order (limit · approval · time · files),
+     "Recommended" small on the right of its name, Express grey; "Free to apply" under each name; the same four rows in the same order (limit · approval · time · files),
      the two buttons in its last row. A note and a text link for people who only want the bill tool under it. No amounts: nothing is promised.
      onExpress · onPlus · onBillsOnly · art (true; false = no picture) · title · sub (override the head) · note (the line under the grid; none = no line) */
   var CHOICE_ROWS = [['trend-up', 'A higher limit', 'Our standard limit'], ['badge-check', 'A better chance of approval', 'Standard review'],
@@ -293,8 +293,8 @@
     var cells = [h('span', { key: 'bp', className: 'ps-ppitch__cbg ps-ppitch__cbg--plus', 'aria-hidden': true }),
       h('span', { key: 'be', className: 'ps-ppitch__cbg ps-ppitch__cbg--express', 'aria-hidden': true }),
       h('div', { key: 'hp', className: 'ps-ppitch__chead ps-ppitch__c--plus' },
-        o.plusTag ? h('span', { className: 'ps-pchoice__ctag ps-t-label-xs' }, o.plusTag) : null,
-        h('span', { className: 'ps-ppitch__ctitle' }, o.plus, h('span', { className: 'ps-ppitch__csparks', 'aria-hidden': true }, sparkle(), sparkle())),
+        h('span', { className: 'ps-ppitch__ctitle' }, o.plus, h('span', { className: 'ps-ppitch__csparks', 'aria-hidden': true }, sparkle(), sparkle()),
+          o.plusTag ? h('span', { className: 'ps-pchoice__ctag' }, o.plusTag) : null),
         o.plusSub ? h('span', { className: 'ps-t-caption-xs ps-ppitch__csub' }, o.plusSub) : null),
       h('div', { key: 'he', className: 'ps-ppitch__chead ps-ppitch__c--express' },
         h('span', { className: 'ps-ppitch__ctitle' }, h('span', { className: 'ps-t-label-md' }, 'Express')),
