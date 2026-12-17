@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 
 const hasText = (t) => t && typeof t === 'object' && typeof t.zh === 'string' && typeof t.en === 'string';
 
+const hasLabel = (l) => (typeof l === 'string' && l.trim() !== '') || (l && typeof l === 'object' && ['zh', 'en'].every((k) => typeof l[k] === 'string' && l[k].trim() !== ''));
+
 const KINDS = ['question', 'dev', 'pain', 'opportunity'];
 const isInt = (n) => typeof n === 'number' && Number.isInteger(n) && n >= 0;
 
@@ -24,6 +26,7 @@ export function check({ pages, scenarios, iterations }, { partial = false, gaps 
   if (scenarios.ticketUrl !== undefined && typeof scenarios.ticketUrl !== 'string') errors.push('ticketUrl must be a string');
   for (const x of scenarios.exceptions || []) {
     if (!x || typeof x.id !== 'string' || !hasText(x.name)) errors.push('exceptions: each needs an id and a name { zh, en }');
+    else if (excIds.has(x.id)) errors.push(`exceptions: id "${x.id}" is used twice`);
     else excIds.add(x.id);
   }
   const byId = new Map();   // page id -> state names (en); a page with no `states` has one state
@@ -79,7 +82,7 @@ export function check({ pages, scenarios, iterations }, { partial = false, gaps 
         if ((n.kind === 'pain' || n.kind === 'opportunity') && n.severity === undefined) errors.push(`${W}: a ${n.kind} note needs severity 1, 2 or 3`);
         else if (n.severity !== undefined && ![1, 2, 3].includes(n.severity)) errors.push(`${W}: severity must be 1, 2 or 3`);
         for (const ev of n.evidence || [])
-          if (!ev || typeof ev.label !== 'string' || !ev.label || typeof ev.url !== 'string' || !ev.url) errors.push(`${W}: evidence items need a label and a url`);
+          if (!ev || !hasLabel(ev.label) || typeof ev.url !== 'string' || !ev.url) errors.push(`${W}: evidence items need a label (text, or { zh, en }) and a url`);
         if (n.kind === 'question') {
           if (n.status !== undefined && n.status !== 'open' && n.status !== 'decided') errors.push(`${W}: question status "${n.status}" is not open or decided`);
           if (n.status === 'decided') {

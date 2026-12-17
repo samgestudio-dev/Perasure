@@ -14,7 +14,9 @@
                                exception,          an exception id: this step shows that exception
                                notes: [ { kind: 'question' | 'dev' | 'pain' | 'opportunity', text: { zh, en },
                                           severity,   required on pain and opportunity, 1 | 2 | 3 (Low, Medium, High); never anything else on any note
-                                          evidence: [ { label, url } ],   where the note comes from (a ticket, a recording, a doc)
+                                          owner,      who owns it (pain, opportunity and question), a name as text
+                                          ticket,     question only, a ticket key (PHL-1699); becomes a link by adding ticketUrl
+                                          evidence: [ { label: { zh, en }, url } ],   where the note comes from (a ticket, a recording, a doc); a plain string label is also accepted
                                           status,     question only, 'open' | 'decided'; none = open
                                           decided: { date: 'YYYY-MM-DD', text: { zh, en } } } ] } ] } ],   decided is required when status is 'decided'
      unreachable: [ { page, state?, why: { zh, en } } ]   page states no user can reach on their own; state none = the default state

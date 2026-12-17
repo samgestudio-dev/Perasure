@@ -62,7 +62,7 @@ def main():
         else:
             shutil.copyfile(src, out)
         size += os.path.getsize(out)
-    # the scenario map's data, so a snapshot keeps the scenarios of its day (Dev Mode reads <snapshot>/scenarios.js when it exists)
+    # the scenario map's data, so a snapshot keeps the scenarios of its day (nothing reads <snapshot>/scenarios.js yet; it is kept for the phase-2 comparison)
     sc = os.path.join(ROOT, 'devmode', 'data', 'scenarios.js')
     if os.path.exists(sc):
         shutil.copyfile(sc, os.path.join(dest, 'scenarios.js'))

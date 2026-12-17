@@ -27,7 +27,7 @@ at the version's tag), Figma nodes, statuses, the iteration record and version c
   Rules: every page state in `pages.js` appears in a scenario, or in `unreachable` with the reason no user can reach it; every real way
   into a page in the app code (`APP.go`, `APP.open`, `APP.swap`, tab changes, `APP.home`) is a step, its action the control's own label;
   steps only reference pages and states of `pages.js` (`state` = the state's `en` name) — a new state goes into `pages.js` first, then into
-  a scenario. Notes on a step: `question` (a decision still open) or `dev` (for developers). An iteration's change lists the scenarios it
+  a scenario. Notes on a step: `question` (a decision still open), `dev` (for developers), `pain` or `opportunity`. An iteration's change lists the scenarios it
   changed (`scenarios: [ids]`, see `iterations.js`); a step is marked "Updated · MM-DD" (the iteration's date) when that change also has the step's page in `pages`.
   `node tools/check-scenarios.mjs` must pass before every push (`--partial` skips coverage while writing; tests:
   `node --test tools/check-scenarios.test.mjs`).

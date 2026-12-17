@@ -165,3 +165,15 @@ test('a missing exception is a hint, not an error', () => {
 test('no exceptions declared gives no hints', () => {
   assert.deepEqual(check(base()).hints, []);
 });
+test('evidence label may be { zh, en } or a string; an empty label is an error', () => {
+  const ev = (label) => check(withNote(pain({ evidence: [{ label, url: 'http://a' }] }))).errors;
+  assert.deepEqual(ev(T('Ticket')), []);
+  assert.deepEqual(ev('Ticket'), []);
+  for (const bad of ['', '  ', { zh: '', en: '' }, { zh: 'x' }, undefined])
+    assert.ok(ev(bad).some((m) => m.includes('evidence')), JSON.stringify(bad));
+});
+test('duplicate ids in exceptions are an error', () => {
+  const d = base();
+  d.scenarios.exceptions = [{ id: 'fail', name: T('Fail') }, { id: 'fail', name: T('Again') }];
+  assert.ok(check(d).errors.some((m) => m.includes('"fail"') && m.includes('twice')));
+});
