@@ -69,6 +69,8 @@ var SPEED = parseFloat(Q.get('speed')) || 1;
 var NS = 'http://www.w3.org/2000/svg';
 var $ = function(id){ return document.getElementById(id); };
 var amountEl = $('amount'), replay = $('replay');
+/* the amount's colour at rest (baked-heap.css --amount, pure white as production); GSAP needs the resolved value */
+var AMOUNT = getComputedStyle(document.documentElement).getPropertyValue('--amount').trim() || '#FFFFFF';
 
 /* one unit of the 360-wide design, in CSS px, for this screen (no page zoom; real sizes change) */
 var fitWidth = -1;
@@ -561,7 +563,7 @@ function build(){
   /* entrance: the label fades and rises in, then the amount follows, rising a little further and settling from a
      slight scale and blur; the blur is cleared afterwards (no lasting filter layer) */
   tl.fromTo('#label', { opacity:0, y:10 }, { opacity:1, y:0, duration:.55, ease:'power3.out' }, 0);
-  tl.fromTo(amountEl, { opacity:0, yPercent:28, scale:.94, filter:'blur(8px)', color:'#EEF5EF' },
+  tl.fromTo(amountEl, { opacity:0, yPercent:28, scale:.94, filter:'blur(8px)', color:AMOUNT },
     { opacity:1, yPercent:0, scale:1, filter:'blur(0px)', duration:.7, ease:'expo.out', clearProps:'filter' }, .12);
   tl.fromTo(NUM, { v:CONFIG.from }, { v:CONFIG.to, duration:COUNT.dur, onUpdate:function(){ setAmount(money(NUM.v)); } }, 'count');
   /* anticipation: a tiny squeeze just before it lands */
@@ -569,7 +571,7 @@ function build(){
   /* punch: big, blue, then an elastic settle */
   tl.to(amountEl, { scale:1.3, color:'#5CD680', duration:.11, ease:'power3.out' }, 'land');
   tl.to(amountEl, { scale:1, duration:.6, ease:'elastic.out(1.15,0.42)' }, 'land+=.11');
-  tl.to(amountEl, { color:'#EEF5EF', duration:.6, ease:'power1.inOut' }, 'land+=.55');
+  tl.to(amountEl, { color:AMOUNT, duration:.6, ease:'power1.inOut' }, 'land+=.55');
   /* burst: rings, rays and sparkles thrown out from the number */
   burst(tl, F);
   /* shockwave: a ring of compressed air that bends everything behind it */
@@ -626,7 +628,7 @@ function showFinal(){
   gsap.set(['#label', '#amount', '#up', '#was', '#exp', '#expText'], { opacity:1, x:0, y:0, scale:1 });
   gsap.set('#up', { clearProps:'borderTopLeftRadius,borderBottomLeftRadius,borderTopRightRadius,borderBottomRightRadius' }); gsap.set('#exp', { clearProps:'clipPath' }); gsap.set('#delta', { x:0 });
   gsap.set(['#label', amountEl], { clearProps:'filter' }); gsap.set(amountEl, { yPercent:0 });
-  gsap.set(amountEl, { color:'#EEF5EF' });
+  gsap.set(amountEl, { color:AMOUNT });
   gsap.set(['#hero', '#art'], { x:0, y:0 });
   gsap.set(['#cvBack', '#cvFront'], { opacity:1 });
   gsap.set(['#starW', '#starS1', '#starS2', '#starC'], { scale:1, rotation:0 });

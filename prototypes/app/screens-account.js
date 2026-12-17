@@ -113,8 +113,8 @@
   APP.screen('sec', function Sec() {
     return h(APP.Page, { title: 'SEC Registration' },
       h(PS.RegCard, { title: 'Sulit Lending Corporation', body: 'Authorized and registered in compliance with Republic Act No.9474 (Lending Company Regulation Act of 2007) of the Republic of the Philippines.' }),
-      h(PS.Facts, { rows: [{ label: 'SEC registered number', value: '2020100002616-03' }, { label: 'Certificate of authority (CA)', value: 'No. 3410' },
-        { label: 'Corporate headquarters', value: 'Brgy. Wack‑Wack, Mandaluyong City, Metro Manila' }, { label: 'In‑App product brand', value: 'PeraSure Secure MicroCredits' }] }),
+      h(PS.Facts, { rows: [{ label: 'SEC REGISTRATION NUMBER', value: '2020100002616-03' }, { label: 'CERTIFICATE OF AUTHORITY (CA)', value: 'No. 3410' },
+        { label: 'CORPORATE HEADQUARTERS', value: 'Brgy. Wack‑Wack, Mandaluyong City, Metro Manila' }, { label: 'IN-APP PRODUCT BRAND', value: 'PeraSure Secure MicroCredits' }] }),
       h('p', { className: 'ps-t-caption-xs ps-c-tertiary', style: { textAlign: 'center' } }, 'SULIT LENDING is audited regularly by the Securities and Exchange Commission (SEC) to guarantee transparent collection policies under Fair Debt Collection Practices guidelines.'));
   });
   APP.screen('bir', function Bir() {

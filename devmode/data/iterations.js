@@ -19,6 +19,30 @@
    The page ids are devmode/data/pages.js's; the component names are PS.<Name> without "PS.". */
 window.DM_ITERATIONS = [
   {
+    id: 'v1-20261217-PHL-1699', label: 'v1 · 2026-12-17 · PHL-1699', major: 1, date: '2026-12-17',
+    jira: { key: 'PHL-1699', title: '【025】品牌规范更新 - 配色调整', url: 'https://kylith.atlassian.net/browse/PHL-1699' },
+    title: { zh: 'PHL-1699 复查：按线上对齐四处（SEC 标签、新用户额度卡、提额金额、借款流程返回）', en: 'PHL-1699 review: four places now match production (SEC labels, new-user limit card, credit increase amount, Borrow back)' },
+    summary: { zh: 'PHL-1699 视觉复查（v6、v8）中，设计决定按开发（线上）对齐四处，demo 跟着改：① D-56 SEC 注册信息页四个标签全大写（文案规范要句首大写，这里是设计明确选择按线上）；② 首页新用户 / 未登录额度卡（PS.Hero）去掉白色部分的 1.5px 绿色描边，内边距统一 16；③ A-72 提额动画的大金额入场和停住都是纯白；④ K-32 借款流程顶部返回换成设计库的实心 chevron-left。这些改动 12-14 / 12-15 做好，今天并入。',
+      en: 'In the PHL-1699 visual review (v6, v8), design chose production in four places, and the demo now follows: 1) D-56: the four labels on SEC registration are all caps (the copy rules ask for sentence case; this is design’s explicit choice to match production). 2) The limit card for new and logged-out users on Home (PS.Hero) loses the 1.5 px green line round its white part, with 16 padding on every side. 3) A-72: the big amount in the credit increase animation comes in and settles pure white. 4) K-32: the Borrow flow’s top back uses the design system’s filled chevron-left. Made on 12-14 and 12-15, landed today.' },
+    changes: [
+      { type: 'ui', action: 'edit', pages: ['sec'], components: [], scenarios: ['about-perasure'],
+        title: { zh: 'SEC 标签：句首大写 → 全大写', en: 'SEC labels: sentence case → all caps' },
+        detail: { zh: 'SEC registered number → SEC REGISTRATION NUMBER；Certificate of authority (CA) → CERTIFICATE OF AUTHORITY (CA)；Corporate headquarters → CORPORATE HEADQUARTERS；In‑App product brand → IN-APP PRODUCT BRAND。字号、颜色、间距不变。',
+          en: 'SEC registered number → SEC REGISTRATION NUMBER; Certificate of authority (CA) → CERTIFICATE OF AUTHORITY (CA); Corporate headquarters → CORPORATE HEADQUARTERS; In‑App product brand → IN-APP PRODUCT BRAND. Size, colour and spacing are unchanged.' } },
+      { type: 'ui', action: 'edit', pages: ['home'], components: ['Hero'], figma: ['11187:19927'], scenarios: ['first-log-in', 'choose-product', 'apply-express', 'upgrade-before-applying'],
+        title: { zh: 'PS.Hero：去掉白色部分的绿色描边', en: 'PS.Hero: no green line round the white part' },
+        detail: { zh: '之前：.ps-hero__body 左、右、下 1.5px 描边 --border-selected（#76DC93），内边距 16 / 14.5 / 14.5（描边算在 16 里）。之后：没有描边，内边距 --spacing-padding-lg 16 四边相同；内容位置不变。Figma 节点还没同步。',
+          en: 'Before: .ps-hero__body had a 1.5 px --border-selected (#76DC93) line on its sides and bottom, padding 16 / 14.5 / 14.5 (the line inside the 16). After: no line, padding --spacing-padding-lg 16 on every side; the content stays where it was. The Figma node is not updated yet.' } },
+      { type: 'motion', action: 'edit', pages: ['home'], components: ['CreditLimitIntro'], scenarios: ['open-app-credit-increase'],
+        title: { zh: '提额动画：金额 #EEF5EF → 纯白', en: 'Credit increase: amount #EEF5EF → pure white' },
+        detail: { zh: '之前：金额以 #EEF5EF 入场，落地闪成 #5CD680、放大 1.3 倍，0.6 秒回到 #EEF5EF。之后：入场和停住都是 #FFFFFF（baked-heap.css 新变量 --amount，对应线上 --fg-on-emphasis），闪绿、放大和时长不变；光圈和射线的白仍是 #EEF5EF（线上也保留原图色）。baked-heap 和 baked-shockwave 两个版本一起改。',
+          en: 'Before: the amount came in #EEF5EF, flashed #5CD680 at 1.3× on landing and went back to #EEF5EF over 0.6 s. After: it comes in and settles #FFFFFF (a new --amount in baked-heap.css, production’s --fg-on-emphasis); the flash, scale and timing are unchanged, and the white in the rings and rays stays #EEF5EF (production keeps it too). Changed in both baked-heap and baked-shockwave.' } },
+      { type: 'ui', action: 'edit', pages: ['withdraw'], components: [], figma: ['11159:12088'], scenarios: ['borrow', 'borrow-coupons', 'borrow-other-ways', 'withdrawal-method', 'sent-back-borrow', 'plus-home'],
+        title: { zh: '借款流程顶部返回：细线箭头 → 设计系统实心箭头', en: 'Borrow flow top back: thin arrow → design-system chevron' },
+        detail: { zh: '之前：withdraw.js 自带 20px 描边箭头（viewBox 24，路径 M14.5 5.5 8 12l6.5 6.5，线宽 2），画出来约 7×12。之后：设计库 chevron-left（shared/ps-ui/assets/icons/chevron-left.svg）18px 实心，约 7.9×14，颜色 currentColor（#000128），和 PS.Back / PS.Glass 一样。按钮 40px、白 80% 毛玻璃、模糊 5px、阴影不变。',
+          en: 'Before: withdraw.js drew its own 20 px stroked arrow (viewBox 24, path M14.5 5.5 8 12l6.5 6.5, width 2), about 7×12 on screen. After: the design system’s chevron-left (shared/ps-ui/assets/icons/chevron-left.svg), 18 px and filled, about 7.9×14, in currentColor (#000128), as in PS.Back / PS.Glass. The 40 px button, its 80% white glass, 5 px blur and shadow are unchanged.' } }
+    ] },
+  {
     id: 'v1-20261217-n3', label: 'v1 · 2026-12-17 · 无 Jira 单号', major: 1, date: '2026-12-17', jira: null,
     title: { zh: '选择产品（注册后）：欢迎信封动画，验证码后全屏播放；权限移到登录前', en: 'Choose a product: a welcome envelope, full screen after the code; permissions before log in' },
     summary: { zh: '注册后选择产品的页面本质上也是欢迎页，所以顶部插图从 Plus 介绍页那张账单加硬币，换成一个新的 GSAP 动画：封着金色火漆印（压着 PeraSure 标志）的深蓝信封落下；封口沿折线 ease in-out 翻开，同时封口尖从火漆印下被带出来，纸先微微拱起再展平（弯和翻是同一个动作），露出一直放在信封里的米色信纸，信纸再往上抽出一截，信上用手写体一笔一笔写出 Welcome，最后几颗金色星星一起出现；之后是平静的 8 秒循环：信纸轻轻浮动，印章上划过一道细光。配色沉稳，不复用现有插图的颜色：整个信封同一个 navy，暗金线，印章用更亮的金色、像倒出来的蜡。新组件 WelcomeArt，动画在 animations/welcome-choice。新用户输入验证码后（还没选产品），信封先全屏播放，再缩小到页面顶部，其余内容依次出现；权限说明改到第一次打开 App 时（登录前）。选 Plus 先加账单再申请，选 Express 直接申请，只管账单直接上传账单。',

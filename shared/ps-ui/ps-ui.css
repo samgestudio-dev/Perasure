@@ -879,9 +879,8 @@ html.ps-climit-on, html.ps-climit-on body, html.ps-climit-on .ps-frame { backgro
 .ps-hero__top { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-gap-xs); padding: var(--spacing-gap-lg); border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   background: var(--bg-brand); color: var(--fg-on-emphasis); text-align: center; }
 .ps-hero__amount { font: var(--font-weight-bold) var(--font-size-display-md)/calc(2.25rem * var(--ps-tx, 1)) var(--font-family-display); letter-spacing: -0.02em; }   /* Display/md-bold 36 −2 %, in Figma's 36 px text box (top = 92) */
-.ps-hero__body { display: flex; flex-direction: column; align-items: stretch; gap: var(--spacing-gap-lg); padding: var(--spacing-padding-lg); padding-top: var(--spacing-padding-lg);
-  padding-inline: calc(var(--spacing-padding-lg) - var(--stroke-width-medium)); padding-bottom: calc(var(--spacing-padding-lg) - var(--stroke-width-medium));
-  border: var(--stroke-width-medium) solid var(--border-selected); border-top: 0; border-radius: 0 0 var(--radius-xl) var(--radius-xl); background: var(--bg-default); text-align: center; }   /* the line is inside the 16 px padding (Figma: inside stroke, no top) */
+.ps-hero__body { display: flex; flex-direction: column; align-items: stretch; gap: var(--spacing-gap-lg); padding: var(--spacing-padding-lg);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl); background: var(--bg-default); text-align: center; }   /* no outline (PHL-1699, 2026-12-14: as production) */
 .ps-hero__tagline { color: var(--fg-muted); white-space: pre-line; }   /* Title/sm */
 .ps-hero__stats { display: flex; align-items: stretch; padding: var(--spacing-padding-sm) 0; border-radius: var(--radius-sm); background: var(--bg-inset); }   /* Figma 11187:19934 */
 .ps-hero__stats > div { flex: 1 1 0; display: flex; flex-direction: column; gap: var(--spacing-gap-xs); }

@@ -57,7 +57,7 @@
     }));
   };
   /* Hero: the first home page, before there is a limit (Figma 11187:19927) · label · amount · tagline (a line break: \n) · stats [{ value, label }] · action · onClick
-     Navy top (label + amount) over a white body with a 1.5 px brand line on its sides and bottom: tagline, stats on an inset panel, button. */
+     Navy top (label + amount) over a white body: tagline, stats on an inset panel, button. */
   PS.Hero = function Hero(p) {
     return h('div', { className: 'ps-hero' },
       h('div', { className: 'ps-hero__top' }, h('p', { className: 'ps-t-label-md' }, p.label), h(PS.Amount, { value: p.amount, dec: 0, className: 'ps-hero__amount' })),

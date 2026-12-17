@@ -4,6 +4,7 @@
 window.DM_STATUS = {
   default: { status: 'ready', since: 'v1.0' },
   pages: {
+    sec: { status: 'changed', since: 'v1-20261217-PHL-1699' },
     'bills-loans': { status: 'changed', since: 'v1-20261216-n1' },
     'bill-product': { status: 'changed', since: 'v1-20261216-n1' },
     'bill-repeat': { status: 'changed', since: 'v1-20261216-n1' },
@@ -35,8 +36,8 @@ window.DM_STATUS = {
     picker: { status: 'changed', since: 'v1-20261216-n1' },
     coupons: { status: 'changed', since: 'v1-20261216-n1' },
     keep: { status: 'changed', since: 'v1-20261209-n2' },
-    home: { status: 'changed', since: 'v1-20261216-n1' },
-    withdraw: { status: 'changed', since: 'v1-20261210-PHL-1699' },
+    home: { status: 'changed', since: 'v1-20261217-PHL-1699' },
+    withdraw: { status: 'changed', since: 'v1-20261217-PHL-1699' },
     loan: { status: 'changed', since: 'v1-20261210-PHL-1699' },
     plan: { status: 'changed', since: 'v1-20261116-n4' },
     payment: { status: 'changed', since: 'v1-20261216-n1' },
@@ -106,7 +107,7 @@ window.DM_STATUS = {
     InboxItem: { status: 'changed', since: 'v1-20261210-PHL-1699' },
     Menu: { status: 'changed', since: 'v1-20261210-PHL-1699' },
     CouponHint: { status: 'changed', since: 'v1-20261210-n1' },
-    CreditLimitIntro: { status: 'changed', since: 'v1-20261210-PHL-1699' },
+    CreditLimitIntro: { status: 'changed', since: 'v1-20261217-PHL-1699' },
     StateCard: { status: 'changed', since: 'v1-20261211-n1' },
     ReminderCarousel: { status: 'changed', since: 'v1-20261209-n4' },
     CouponPicker: { status: 'changed', since: 'v1-20261209-n3' },
@@ -148,7 +149,7 @@ window.DM_STATUS = {
     PayBar: { status: 'changed', since: 'v1-20261210-PHL-1699' },
     HistoryRow: { status: 'changed', since: 'v1-20261210-PHL-1699' },
     ActivityItem: { status: 'changed', since: 'v1-20261117-n1' },
-    Hero: { status: 'changed', since: 'v1-20261117-n1' },
+    Hero: { status: 'changed', since: 'v1-20261217-PHL-1699' },
     OfferCard: { status: 'changed', since: 'v1-20261117-n1' },
     CouponTicket: { status: 'changed', since: 'v1-20261117-n1' },
     CouponOption: { status: 'changed', since: 'v1-20261117-n1' }
