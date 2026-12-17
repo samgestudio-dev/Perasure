@@ -149,6 +149,8 @@ window.DM_PAGES = (function () {
         { name: '日历', en: 'Calendar', q: P, js: "APP.set({ billsView: 'calendar' })" },
         { name: '分析', en: 'Insights', q: P, js: "APP.set({ billsView: 'insights' })" },
         { name: '审核中', en: 'Bills in review', q: P + '&bills=review' },
+        /* a first Plus application sent with its bills: nothing on the calendar yet, so the tab shows what we're checking (PS.BillsInReview) */
+        { name: 'Plus · 申请后账单审核中', en: 'Plus · applied, bills in review', q: 'user=review&mode=plus&plus=review&bills=none', js: 'APP.set({ repay: null })' },
         { name: 'Express · Plus 介绍页（还没有账单）', en: 'Express · Plus pitch (no bills yet)', q: A },
         { name: 'Express · Plus 介绍页（没填完资料：Upgrade to Plus）', en: 'Express · Plus pitch (application not finished)', q: 'mode=express&user=new&loan=none' },
         { name: '只管账单 · 空', en: 'Bills only · empty', q: 'user=new&mode=bills&bills=none' },

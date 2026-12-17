@@ -92,6 +92,12 @@
         : h(PS.BillsPromo, { key: 'promo', preview: { month: { y: t.y, m: t.m }, marks: BD.marks(sample, t.y, t.m), selected: BD.TODAY, today: BD.TODAY }, onUpload: upload, onManual: manual });
       return h(PS.Screen, col, repay ? h('div', { className: 'app-stack-12' }, repay, promo) : promo);   /* version B: Bills is the only place to repay, so the loan stays on top */
     }
+    /* bills sent and still in review, nothing on the calendar yet (a Plus application with its bills, owner 2026-12-17): what we're
+       checking, not three empty view tabs (PS.BillsInReview) */
+    if (!occ.length && S.pending.length) {
+      return h(PS.Screen, col, h('div', { className: 'app-stack-20' }, repay, h(PS.BillsInReview, { items: S.pending }),
+        h(PS.Button, { block: true, onClick: add }, 'Add a bill')));
+    }
     /* Bills only with no bill yet */
     if (S.mode === 'bills' && !occ.length && !S.pending.length) {
       return h(PS.Screen, col, h(PS.EmptyState, { page: true, title: 'No bills yet', body: 'Upload a bill or add one by hand. It shows up on your calendar with its due date.' },

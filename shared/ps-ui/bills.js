@@ -154,6 +154,27 @@
         h('span', { className: 'ps-rsteps__text' }, h('span', { className: 'ps-t-label-md' }, st === 'back' ? 'Sent back' : it.title), sub ? h('span', { className: 'ps-t-caption-sm ' + (st === 'back' ? 'ps-rsteps__why' : 'ps-c-tertiary') }, sub) : null));
     }));
   };
+  /* BillsInReview: the Bills tab while every bill someone sent is still with us and nothing is on the calendar yet (a Plus application with its
+     bills, or bills uploaded before anything was added): a white card — a clock on a tile, what is happening and how long it takes, then one
+     row per sent bill (what it is, how many files, an "In review" tag), lines between them, and what happens once they're checked.
+     items [{ id, kind, files }] · title · sub (overrides) */
+  PS.BillsInReview = function BillsInReview(p) {
+    var items = p.items || [];
+    return h('section', { className: 'ps-breview', 'aria-label': p.title || 'Bills in review' },
+      h('div', { className: 'ps-breview__head' },
+        h('span', { className: 'ps-breview__tile' }, h(PS.Icon, { name: 'history', size: 20, color: 'primary' })),
+        h('span', { className: 'ps-breview__text' },
+          h('span', { className: 'ps-t-title-14' }, p.title || 'We\u2019re checking your bills'),
+          h('span', { className: 'ps-t-caption-sm ps-c-tertiary' }, p.sub || 'Usually within 2\u2060\u2013\u206012 hours'))),
+      items.length ? h('ul', { className: 'ps-breview__rows' }, items.map(function (x) {
+        var n = x.files || 1;
+        return h('li', { key: x.id, className: 'ps-breview__row' },
+          h('span', { className: 'ps-breview__icon' }, h(PS.Icon, { name: 'receipt', size: 16, color: 'secondary' })),
+          h('span', { className: 'ps-breview__text' }, h('span', { className: 'ps-t-label-md' }, x.kind), h('span', { className: 'ps-t-caption-sm ps-c-tertiary' }, n + (n === 1 ? ' file' : ' files'))),
+          h(PS.Tag, { tone: 'neutral' }, 'In review'));
+      })) : null,
+      h('p', { className: 'ps-breview__foot ps-t-caption-sm ps-c-secondary' }, 'Once they\u2019re checked, their due dates go on your calendar and we\u2019ll remind you before each one.'));
+  };
   /* PlusBadge: the small "Plus" mark next to a name or the logo, once we've checked someone's bills · size sm | md */
   PS.PlusBadge = function PlusBadge(p) { return h('span', { className: PS.cx('ps-plusbadge', 'ps-plusbadge--' + (p.size || 'sm'), p.size === 'md' ? 'ps-t-label-sm' : 'ps-t-label-xs') }, 'Plus'); };
 

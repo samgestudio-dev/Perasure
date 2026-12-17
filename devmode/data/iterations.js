@@ -19,6 +19,16 @@
    The page ids are devmode/data/pages.js's; the component names are PS.<Name> without "PS.". */
 window.DM_ITERATIONS = [
   {
+    id: 'v1-20261217-n1', label: 'v1 · 2026-12-17 · 无 Jira 单号', major: 1, date: '2026-12-17', jira: null,
+    title: { zh: 'Bills tab：申请 Plus 后账单在审核时，显示审核中的状态', en: 'Bills tab: bills in review after a Plus application' },
+    summary: { zh: '用户在申请的最后一步上传账单、提交后，首页照旧显示 “We’re checking your bills”。之前账单 tab 只有一条 “1 bill in review”，下面是空的 List / Calendar / Insights。现在账单 tab 显示一张审核中的卡片：在查什么、大概多久，每份账单一行带 “In review” 标签，以及审核通过后会怎样。日历上有东西时（比如正在还的借款），账单 tab 和以前一样。',
+      en: 'When someone sends bills at the end of their application, Home still shows “We’re checking your bills”. The Bills tab used to show one “1 bill in review” strip over empty List, Calendar and Insights tabs. Now it shows what we’re checking and how long it takes, one row per bill with an “In review” tag, and what happens once they’re checked. When there is something on the calendar (a loan being repaid, say), the tab stays as it was.' },
+    changes: [
+      { type: 'ui', action: 'add', pages: ['bills'], components: ['BillsInReview'], scenarios: ['apply-plus', 'bills-only-check-limit'],
+        title: { zh: '新组件 BillsInReview：账单审核中', en: 'New component BillsInReview: bills in review' },
+        detail: { zh: '之前：日历上什么都没有、只有待审核账单时，账单 tab 是一条 “1 bill in review” 加三个空的视图标签。之后（负责人 12-17）：一张白卡（Radius/xl，Padding/lg）——时钟图标、“We’re checking your bills · Usually within 2–12 hours”，每份账单一行（类型、文件数、灰色 “In review” 标签），底部一句审核后会怎样；下面是 “Add a bill”。不显示 List / Calendar / Insights。触发条件：日历上没有任何账单且有待审核的账单（任何模式）。首页不变。',
+          en: 'Before: with nothing on the calendar and only bills in review, the Bills tab was a “1 bill in review” strip and three empty view tabs. After (owner, Dec 17): a white card (Radius/xl, Padding/lg) with a clock, “We’re checking your bills · Usually within 2–12 hours”, one row per bill (kind, number of files, a grey “In review” tag) and a line on what happens once they’re checked; “Add a bill” under it. No List / Calendar / Insights. Shown when nothing is on the calendar and bills are in review (any mode). Home is unchanged.' } }] },
+  {
     id: 'v1-20261216-n1', label: 'v1 · 2026-12-16 · 无 Jira 单号', major: 1, date: '2026-12-16', jira: null,
     title: { zh: '补记（12-11 下午 → 12-16）：Bills 工具页、Express 的 Plus 介绍页、Plus 账单清单、账单被退回、空状态、sheet 手势、Tune → Pages、4 px 间距',
       en: 'Catch-up (Dec 11 afternoon → Dec 16): the Bills tool, the case for Plus, the Plus bills checklist, bills sent back, empty states, sheet gestures, Tune → Pages and 4 px spacing' },
