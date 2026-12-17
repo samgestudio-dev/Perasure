@@ -268,8 +268,9 @@
       })),
       h('span', { className: 'ps-ppitch__stage' }, h('span', { className: 'ps-ppitch__coupon', ref: mount })));
   }
-  /* WelcomeArt: the welcome envelope (owner, 2026-12-17; animations/welcome-choice): a navy envelope drops in closed, its flap opens, a
-     cream letter rises with "Welcome" written in a serif and a gold rule, a gold wax seal with the PeraSure mark stamps on, stars come in;
+  /* WelcomeArt: the welcome envelope (owner, 2026-12-17; animations/welcome-choice): a navy envelope sealed with gold wax (the PeraSure
+     mark pressed in) drops in; its flap is pulled up from under the seal (the paper bows, its top edge stays), then turns open on its
+     hinge; a cream letter rises with "Welcome" written in a serif and a gold rule, stars come in;
      then the letter floats and a glint crosses the seal. The picture on the product choice after sign-up, which is also the welcome.
      Reduced motion: the resting frame. size (px, default 120) */
   PS.WelcomeArt = function WelcomeArt(p) {

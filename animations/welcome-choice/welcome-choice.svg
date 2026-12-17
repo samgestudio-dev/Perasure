@@ -24,8 +24,8 @@
     <circle cx="10" cy="56" r="1.4" fill="#B2B3BE"/><circle cx="80" cy="6" r="1.4" fill="#8FB8A8"/>
     <circle cx="106" cy="104" r="1.6" fill="#B2B3BE"/>
   </g>
-  <!-- the top flap, open: hinged on the whole top edge, its inside facing us -->
-  <path d="M18 58 L58.6 27.6 Q60 26.6 61.4 27.6 L102 58 Z" fill="#1F1F42"/>
+  <!-- the top flap, open: hinged on the whole top edge, its inside facing us; 17 deep, so closed its tip sits just under the seal -->
+  <path d="M18 58 L59 41.7 Q60 41.2 61 41.7 L102 58 Z" fill="#1F1F42"/>
   <!-- inside: the front panel -->
   <rect x="18" y="58" width="84" height="44" rx="1.5" fill="#1F1F42"/>
   <!-- the letter -->
