@@ -119,8 +119,8 @@
   /* ProductChoice: the one-time choice after sign-up (owner, 2026-12-17: version B of two, after Mobbin plan pickers). On top the moving
      PlusArt of PS.PlusPitch (one Plus look everywhere), then a centred title and line that only ask which product, and say both are free
      to apply for: Plus just asks for one more file (owner). Then the Plus pitch's With Plus vs Express grid: Plus white and lifted with
-     "Recommended" small on the right of its name, Express grey; "Free to apply" under each name; the same four rows in the same order (limit · approval · time · files),
-     the two buttons in its last row. A note and a text link for people who only want the bill tool under it. No amounts: nothing is promised.
+     "Recommended" small, white on green, 8 px on the right of its name, Express grey; "Free to apply" under each name; the same four rows in the same order (limit · approval · time · files),
+     the two buttons in its last row (Express: white, no border). A note and a text link for people who only want the bill tool under it. No amounts: nothing is promised.
      onExpress · onPlus · onBillsOnly · art (true; false = no picture) · title · sub (override the head) · note (the line under the grid; none = no line) */
   var CHOICE_ROWS = [['trend-up', 'A higher limit', 'Our standard limit'], ['badge-check', 'A better chance of approval', 'Standard review'],
     ['clock', 'Checked by hand in 2\u2060\u2013\u206012 hours', 'Money in about 15 minutes'], ['bill', 'One more file: a credit card or loan app bill', 'No extra files']];
@@ -132,7 +132,7 @@
         body: p.sub || 'Both are free to apply for. Plus asks for one more file: a credit card or loan app bill.' }),
       plusCompare({ plus: h('span', { className: 'ps-t-title-sm' }, 'Plus'), plusTag: 'Recommended', plusSub: free(), expressSub: free(), rows: CHOICE_ROWS,
         foot: [h(PS.Button, { key: 'p', block: true, size: 'sm', className: 'ps-ppitch__cta', onClick: p.onPlus }, 'Choose Plus'),
-          h(PS.Button, { key: 'e', block: true, size: 'sm', variant: 'secondary', onClick: p.onExpress }, 'Choose Express')] }),
+          h(PS.Button, { key: 'e', block: true, size: 'sm', variant: 'plain', onClick: p.onExpress }, 'Choose Express')] }),
       p.note ? h('p', { className: 'ps-pchoice__note ps-t-caption-sm' }, p.note) : null,
       h(PS.Button, { variant: 'text', block: true, onClick: p.onBillsOnly }, 'Only track my bills'));
   };
@@ -293,8 +293,9 @@
     var cells = [h('span', { key: 'bp', className: 'ps-ppitch__cbg ps-ppitch__cbg--plus', 'aria-hidden': true }),
       h('span', { key: 'be', className: 'ps-ppitch__cbg ps-ppitch__cbg--express', 'aria-hidden': true }),
       h('div', { key: 'hp', className: 'ps-ppitch__chead ps-ppitch__c--plus' },
-        h('span', { className: 'ps-ppitch__ctitle' }, o.plus, h('span', { className: 'ps-ppitch__csparks', 'aria-hidden': true }, sparkle(), sparkle()),
-          o.plusTag ? h('span', { className: 'ps-pchoice__ctag' }, o.plusTag) : null),
+        h('span', { className: 'ps-ppitch__ctitle' },
+          o.plusTag ? h('span', { className: 'ps-pchoice__cname' }, o.plus, h('span', { className: 'ps-pchoice__ctag' }, o.plusTag)) : o.plus,   /* the tag 8 px after the name */
+          h('span', { className: 'ps-ppitch__csparks', 'aria-hidden': true }, sparkle(), sparkle())),
         o.plusSub ? h('span', { className: 'ps-t-caption-xs ps-ppitch__csub' }, o.plusSub) : null),
       h('div', { key: 'he', className: 'ps-ppitch__chead ps-ppitch__c--express' },
         h('span', { className: 'ps-ppitch__ctitle' }, h('span', { className: 'ps-t-label-md' }, 'Express')),

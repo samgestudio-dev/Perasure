@@ -1653,7 +1653,8 @@ html.ps-landing body { -webkit-text-size-adjust: 100%; }
 .ps-pchoice__free { display: inline-flex; align-items: center; gap: var(--spacing-gap-2xs); color: var(--fg-success); }   /* "Free to apply" under both names: a tick, green */
 .ps-pchoice__note { color: var(--fg-subtle); text-align: center; text-wrap: pretty; }
 /* the Recommended pill on the right of Plus's name, small; the two buttons in the grid's last row */
-.ps-pchoice__ctag { flex: none; padding: 0 var(--spacing-padding-xs); border-radius: var(--radius-full); background: var(--bg-success-emphasis); color: var(--fg-default); white-space: nowrap;
+.ps-pchoice__cname { display: inline-flex; align-items: center; gap: var(--spacing-gap-sm); }   /* Plus, 8 px, the tag */
+.ps-pchoice__ctag { flex: none; padding: 0 var(--spacing-padding-xs); border-radius: var(--radius-full); background: var(--bg-success-emphasis); color: var(--fg-on-emphasis); white-space: nowrap;
   font: var(--font-weight-semi-bold) calc(var(--ps-pchoice-tag-size) * var(--ps-tx, 1))/calc(1rem * var(--ps-tx, 1)) var(--font-family-body); }
 .ps-ppitch__cfoot { padding-top: var(--spacing-padding-md); }
 .ps-ppitch__cfoot > .ps-btn { flex: 1 1 0; min-width: 0; }
