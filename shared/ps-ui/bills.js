@@ -116,49 +116,25 @@
         p.onClose ? null : h(PS.Icon, { name: 'chevron-right', size: 16, color: 'tertiary' })),
       p.onClose ? h('button', { type: 'button', className: 'ps-bnudge__close', 'aria-label': p.closeLabel || 'Close', onClick: p.onClose }, h(PS.Icon, { name: 'close', size: 16, color: 'tertiary' })) : null);
   };
-  /* ProductChoice: the one-time choice after sign-up, leaning to Plus (owner, 2026-12-17: Mobbin plan pickers, a little ornament, Plus is the
-     pick). A centred title and line on top (no hero card: owner 2026-12-17), the same four facts in the same order for both (limit ·
-     approval · time · what you need), then a note and a text link for people who only want the bill tool. No amounts: nothing is promised.
-     layout 'plans' (default, version A, after ChatGPT's and Claude's plan pickers): the moving PlusArt over the title, a Plus | Express
-     switch (Plus first and picked), then what the picked plan gives as an open list, no card round it (owner 2026-12-17; Mobbin: Paramount+,
-     Meetup, Structured): "What you get" (+ "Recommended" on Plus) over rows split by hairlines, each an icon round (green on Plus, grey on
-     Express) and a line, the rows coming in one after another; Express picked greys the picture out. One button that says which plan it goes
-     on with; the title and line follow the switch. | 'compare' (version B): the same picture over the head, then the Plus pitch's With Plus
-     vs Express grid, the two buttons in its last row.
-     onExpress · onPlus · onBillsOnly · plan ('plus' | 'express': the one picked first; plans only) · art (true; false = no picture)
-     · title · sub (override the head) · note (the line under the buttons; none = no line) */
+  /* ProductChoice: the one-time choice after sign-up (owner, 2026-12-17: version B of two, after Mobbin plan pickers). On top the moving
+     PlusArt of PS.PlusPitch (one Plus look everywhere), then a centred title and line that only ask which product, and say both are free
+     to apply for: Plus just asks for one more file (owner). Then the Plus pitch's With Plus vs Express grid: Plus white and lifted with
+     "Recommended", Express grey; "Free to apply" under each name; the same four rows in the same order (limit · approval · time · files),
+     the two buttons in its last row. A note and a text link for people who only want the bill tool under it. No amounts: nothing is promised.
+     onExpress · onPlus · onBillsOnly · art (true; false = no picture) · title · sub (override the head) · note (the line under the grid; none = no line) */
   var CHOICE_ROWS = [['trend-up', 'A higher limit', 'Our standard limit'], ['badge-check', 'A better chance of approval', 'Standard review'],
-    ['clock', 'Checked by hand in 2\u2060\u2013\u206012 hours', 'Money in about 15 minutes'], ['bill', 'Add one credit card or loan app bill', 'Nothing to upload']];
-  var PLANS = {
-    plus: { name: 'Plus', line: 'For a higher limit', title: 'Get more with Plus', sub: 'Add one credit card or loan app bill, and your limit can go higher.', button: 'Continue with Plus', col: 1 },
-    express: { name: 'Express', line: 'Start right away', title: 'Start with Express', sub: 'Fill in your details and borrow with our standard limit.', button: 'Continue with Express', col: 2 } };
+    ['clock', 'Checked by hand in 2\u2060\u2013\u206012 hours', 'Money in about 15 minutes'], ['bill', 'One more file: a credit card or loan app bill', 'No extra files']];
+  function free() { return h('span', { className: 'ps-pchoice__free ps-t-label-sm' }, h(PS.Icon, { name: 'check', size: 12, color: 'var(--fg-success)' }), 'Free to apply'); }
   PS.ProductChoice = function ProductChoice(p) {
-    var st = R.useState(p.plan || 'plus'), at = st[0], plan = PLANS[at], plus = at === 'plus', compare = p.layout === 'compare';
-    var on = { express: p.onExpress, plus: p.onPlus };
-    var head = h(PS.PageHead, { center: true, title: p.title || (compare ? PLANS.plus.title : plan.title), body: p.sub || (compare ? PLANS.plus.sub : plan.sub) });
-    var art = p.art === false ? null : h('div', { className: PS.cx('ps-pchoice__art', !compare && !plus && 'is-quiet') }, h(PlusArt));
-    var foot = [p.note ? h('p', { key: 'n', className: 'ps-pchoice__note ps-t-caption-sm' }, p.note) : null,
-      h(PS.Button, { key: 'b', variant: 'text', block: true, onClick: p.onBillsOnly }, 'Only track my bills')];
-    if (compare) return h('div', { className: 'ps-pchoice' }, art, head,
-      plusCompare({ plus: h('span', { className: 'ps-t-title-sm' }, 'Plus'), plusTag: 'Recommended', expressSub: 'Start right away', rows: CHOICE_ROWS,
+    return h('div', { className: 'ps-pchoice' },
+      p.art === false ? null : h('div', { className: 'ps-pchoice__art' }, h(PlusArt)),
+      h(PS.PageHead, { center: true, title: p.title || 'How do you want to start?',
+        body: p.sub || 'Both are free to apply for. Plus asks for one more file: a credit card or loan app bill.' }),
+      plusCompare({ plus: h('span', { className: 'ps-t-title-sm' }, 'Plus'), plusTag: 'Recommended', plusSub: free(), expressSub: free(), rows: CHOICE_ROWS,
         foot: [h(PS.Button, { key: 'p', block: true, size: 'sm', className: 'ps-ppitch__cta', onClick: p.onPlus }, 'Choose Plus'),
-          h(PS.Button, { key: 'e', block: true, size: 'sm', variant: 'secondary', onClick: p.onExpress }, 'Choose Express')] }), foot);
-    return h('div', { className: 'ps-pchoice ps-pchoice--plans' },
-      art, head,
-      h(PS.Segmented, { id: 'ps-pchoice', value: at, onChange: st[1], items: [
-        { id: 'plus', label: h(R.Fragment, null, 'Plus', h('span', { className: 'ps-ppitch__csparks ps-pchoice__tabspark', 'aria-hidden': true }, sparkle(), sparkle())) },
-        { id: 'express', label: 'Express' }] }),
-      h('section', { key: at, className: PS.cx('ps-pchoice__list', plus && 'is-pick'), 'aria-label': plan.name },
-        h('p', { className: 'ps-pchoice__lhead' }, h('span', { className: 'ps-t-label-md ps-c-secondary' }, 'What you get'),
-          plus ? h('span', { className: 'ps-pchoice__ctag ps-t-label-xs' }, 'Recommended') : null),
-        h('ul', { className: 'ps-pchoice__facts' }, CHOICE_ROWS.map(function (r, i) {
-          return h(m.li, { key: r[0], className: 'ps-pchoice__fact', initial: PS.reduce ? false : { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 },
-              transition: Object.assign({}, MT.SPRING, { delay: i * 0.05 }) },
-            h('span', { className: 'ps-pchoice__chip' }, h(PS.Icon, { name: r[0], size: 16, color: plus ? 'primary' : 'secondary' })),
-            h('span', { className: 'ps-t-body-md' }, r[plan.col]));
-        }))),
-      h(PS.Button, { block: true, className: plus ? 'ps-ppitch__cta' : null, onClick: on[at] }, plan.button),
-      foot);
+          h(PS.Button, { key: 'e', block: true, size: 'sm', variant: 'secondary', onClick: p.onExpress }, 'Choose Express')] }),
+      p.note ? h('p', { className: 'ps-pchoice__note ps-t-caption-sm' }, p.note) : null,
+      h(PS.Button, { variant: 'text', block: true, onClick: p.onBillsOnly }, 'Only track my bills'));
   };
 
   /* ReviewSteps: where something we check by hand stands — three steps down a line: Sent, In review (with how long it takes), done. A done

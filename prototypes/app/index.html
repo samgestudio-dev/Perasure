@@ -33,7 +33,6 @@ PSTune.setup({ key: 'perasure.app.tune',
 
     { heading: 'Bills', note: 'The bill manager (spec 2026-12-11). Defaults keep the app as it was.', lock: true },
     { key: 'mode', label: 'Product', desc: 'Picked once after sign-up. “Not chosen yet” opens on the choice page. Bills only and Not chosen yet set Account to New and Loan to No loan. Express has no bills yet: its Bills tab is the intro page.', options: [['express', 'Express'], ['plus', 'Plus'], ['bills', 'Bills only'], ['choose', 'Not chosen yet (shows the choice page)']], def: 'express' },
-    { key: 'choice', label: 'Product choice layout', desc: 'Two versions of the choice page to compare (owner, 2026-12-17): A, a Plus | Express switch with one plan panel (after ChatGPT and Claude); B, the Plus pitch’s With Plus vs Express grid.', options: [['plans', 'A · Plan switch'], ['compare', 'B · Comparison grid']], def: 'plans' },
     { key: 'plus', label: 'Plus bills check', desc: 'The bills a Plus applicant sent us.', options: [['none', '—'], ['review', 'Bills in review'], ['approved', 'Approved'], ['rejected', 'Sent back']], def: 'none' },
     { key: 'bills', label: 'Bills from other platforms', desc: 'Plus and Bills only (Express hasn’t added any).', options: [['some', 'Sample bills'], ['none', 'No bills'], ['review', 'Sample + 2 in review']], def: 'some' },
     { key: 'nav', label: 'Bottom tabs', desc: 'A: Payment stays (Express and Plus: 4 tabs). B: repayment moves into Bills (3 tabs for everyone).', options: [['a', 'A · 4 tabs'], ['b', 'B · 3 tabs']], def: 'a' },

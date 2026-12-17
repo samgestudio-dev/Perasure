@@ -1646,23 +1646,12 @@ html.ps-landing body { -webkit-text-size-adjust: 100%; }
 .ps-breview__icon { flex: none; width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-full); background: var(--bg-inset); }
 .ps-breview__foot { padding-top: var(--spacing-padding-lg); border-top: var(--stroke-width-default) solid var(--border-muted); }
 .ps-pchoice { display: flex; flex-direction: column; gap: var(--spacing-gap-lg); }
-/* layout 'plans' (A): picture, centred head, the switch, one panel, one button */
+/* the moving Plus picture over the head */
 .ps-pchoice__art { display: flex; justify-content: center; margin-bottom: calc(-1 * var(--spacing-gap-md)); }
 .ps-pchoice__art .ps-ppitch__art { margin: 0; }
-.ps-pchoice__tabspark { display: inline-block; height: 1rem; margin-left: var(--spacing-gap-xs); vertical-align: middle; }   /* two sparkles after Plus on the switch */
-.ps-pchoice__art .ps-ppitch__art { transition: filter 0.3s var(--motion-easing-standard), opacity 0.3s var(--motion-easing-standard); }
-.ps-pchoice__art.is-quiet .ps-ppitch__art { filter: grayscale(1); opacity: 0.5; }   /* Express picked: the Plus picture greys out */
-/* the picked plan's list: open, no card (hairlines between rows) */
-.ps-pchoice__list { display: flex; flex-direction: column; gap: var(--spacing-gap-xs); }
-.ps-pchoice__lhead { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-gap-sm); padding: 0 var(--spacing-padding-xs); }
-.ps-pchoice__facts { display: flex; flex-direction: column; }
-.ps-pchoice__fact { display: flex; gap: var(--spacing-gap-md); align-items: center; padding: var(--spacing-padding-md) var(--spacing-padding-xs); color: var(--fg-default); }
-.ps-pchoice__fact + .ps-pchoice__fact { border-top: var(--stroke-width-default) solid var(--border-muted); }
-.ps-pchoice__chip { flex: none; width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-full); background: var(--bg-muted); }
-.ps-pchoice__list.is-pick .ps-pchoice__chip { background: linear-gradient(180deg, var(--palette-alpha-white-40), var(--palette-alpha-white-0) 60%), var(--bg-success-emphasis);
-  box-shadow: inset 0 0.0625rem 0 var(--palette-alpha-white-60); }
+.ps-pchoice__free { display: inline-flex; align-items: center; gap: var(--spacing-gap-2xs); color: var(--fg-success); }   /* "Free to apply" under both names: a tick, green */
 .ps-pchoice__note { color: var(--fg-subtle); text-align: center; text-wrap: pretty; }
-/* the Recommended pill (beside "What you get" in A, over Plus's name in B); B's two buttons in the grid's last row */
+/* the Recommended pill over Plus's name; the two buttons in the grid's last row */
 .ps-pchoice__ctag { flex: none; align-self: flex-start; padding: var(--spacing-padding-2xs) var(--spacing-padding-sm); border-radius: var(--radius-full); background: var(--bg-success-emphasis); color: var(--fg-default); }
 .ps-ppitch__cfoot { padding-top: var(--spacing-padding-md); }
 .ps-ppitch__cfoot > .ps-btn { flex: 1 1 0; min-width: 0; }
