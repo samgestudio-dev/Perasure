@@ -124,17 +124,19 @@
      onExpress · onPlus · onBillsOnly · art (true; false = no picture) · title · sub (override the head) · note (the line under the grid; none = no line)
      artSize (px, 120) · rest (the envelope starts resting on its loop: coming back to the page)
      intro (the welcome intro, owner 2026-12-17, spec docs/superpowers/specs/2026-12-17-welcome-intro-design.md): only the envelope shows,
-     280 px wide (at most 72% of the screen) at 45% of the screen's height, dropping onto the table and playing; it holds 0.3 s on the
-     finished letter, then moves and shrinks into its place (0.7 s); from 60% of the move the rest builds in: title and line, Plus, Express
+     320 px wide (at most 86% of the screen) at 45% of the screen's height, dropping onto the table and playing; it holds 0.3 s on the
+     finished letter, then moves and shrinks into its place on the Smooth spring (PS.MT.SPRING, owner 2026-12-17); from 60% of the move
+     the rest builds in: title and line, Plus, Express
      (0.06 s apart), the note and the link, each fading up 12 px over 0.4 s. A tap anywhere while it plays: finished letter, move at once.
      Not loaded within 1 s, or reduced motion: the page whole. onIntroDone(): when the page is whole (the top bar can come in) */
   var CHOICE_ROWS = [['trend-up', 'A higher limit', 'Our standard limit'], ['badge-check', 'A better chance of approval', 'Standard review'],
     ['clock', 'Checked by hand in 2\u2060\u2013\u206012 hours', 'Money in about 15 minutes'], ['bill', 'One more file: a credit card or loan app bill', 'No extra files']];
   function free() { return h('span', { className: 'ps-pchoice__free ps-t-label-sm' }, h(PS.Icon, { name: 'check', size: 12, color: 'var(--fg-success)' }), 'Free to apply'); }
   var INTRO_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
-  /* the welcome intro's steps (ms): the hold on the finished letter, the move, when the rest starts (60% of the move), each piece's
-     delay from there (title and line · Plus · Express · note · link) and the moment the top bar can come in */
-  var INTRO = { hold: 300, move: 700, reveal: 420, rise: 400, at: [0, 100, 160, 260, 320], bar: 380 };
+  /* the welcome intro's steps (ms): the hold on the finished letter, when the rest starts (60% of the move: the Smooth spring is 60% of
+     the way at ≈ 130 ms, 95% at ≈ 290 ms), each piece's delay from there (title and line · Plus · Express · note · link) and the moment
+     the top bar can come in; the envelope full screen: 320 px wide, at most 86% of the screen (owner, 2026-12-17: bigger) */
+  var INTRO = { hold: 300, reveal: 130, rise: 400, at: [0, 100, 160, 260, 320], bar: 380, width: 320, widthMax: 0.86 };
   function useWelcomeIntro(on, cb) {
     var ph = R.useState(on ? 'full' : 'done'), root = R.useRef(null), fly = R.useRef(null), run = R.useRef({ state: on ? 'full' : 'done', timers: [], anims: [] });
     var r = run.current;
@@ -165,11 +167,14 @@
     function move() {
       if (r.state !== 'full' && r.state !== 'hold') return;
       r.state = 'move'; stop();
-      var el = fly.current, from = el.style.transform;
+      var el = fly.current, f = r.from, Mo = window.Motion;
       el.style.transform = '';
-      if (el.animate) {
-        var a = el.animate([{ transform: from }, { transform: 'translate(0, 0) scale(1)' }], { duration: INTRO.move, easing: INTRO_EASE });
-        a.onfinish = function () { if (r.api) r.api.hold(false); };   /* the loop starts once it has landed */
+      if (Mo && Mo.animate) {   /* the Smooth spring (stretched past 378 px of travel, as every long move); scale settles to a hair */
+        var sp = PS.MT.stretch(Math.hypot(f.x, f.y));
+        var a = Mo.animate(el, { x: [f.x, 0], y: [f.y, 0], scale: [f.s, 1] },
+          { x: sp, y: sp, scale: Object.assign({}, sp, { restDelta: 0.001, restSpeed: 0.01 }) });
+        r.anims.push({ cancel: function () { a.stop(); } });
+        a.then(function () { if (r.api && r.state !== 'gone') r.api.hold(false); });   /* the loop starts once it has landed */
       } else if (r.api) r.api.hold(false);
       later(reveal, INTRO.reveal);
     }
@@ -181,15 +186,16 @@
       if (PS.reduce) { whole(); return; }
       var el = fly.current, scr = root.current.closest('.ps-screen');
       var sr = scr ? scr.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight }, ar = el.getBoundingClientRect();
-      var s = Math.min(280, sr.width * 0.72) / ar.width;
-      el.style.transform = 'translate(' + (sr.left + sr.width / 2 - (ar.left + ar.width / 2)) + 'px, ' + (sr.top + sr.height * 0.45 - (ar.top + ar.height / 2)) + 'px) scale(' + s + ')';
+      var s = Math.min(INTRO.width, sr.width * INTRO.widthMax) / ar.width;
+      r.from = { x: sr.left + sr.width / 2 - (ar.left + ar.width / 2), y: sr.top + sr.height * 0.45 - (ar.top + ar.height / 2), s: s };
+      el.style.transform = 'translate(' + r.from.x + 'px, ' + r.from.y + 'px) scale(' + s + ')';
       later(function () { if (!r.api) whole(); }, 1000);   /* not loaded within 1 s: the page whole */
       function tap() {   /* a tap anywhere while it plays: the finished letter, then into place at once */
         if (r.state === 'hold') { r.skipped = true; move(); }
         else if (r.state === 'full') { if (!r.api) whole(); else { r.skipped = true; r.api.finishIntro(); } }
       }
       document.addEventListener('pointerdown', tap, true);
-      return function () { document.removeEventListener('pointerdown', tap, true); stop(); };
+      return function () { document.removeEventListener('pointerdown', tap, true); stop(); r.state = 'gone'; };
     }, []);
     return { phase: ph[0], root: root, fly: fly, onReady: function (api) { r.onReady(api); }, onIntroEnd: function () { r.onIntroEnd(); } };
   }
