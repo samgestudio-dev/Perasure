@@ -6,9 +6,9 @@
 // PeraSure mark pressed in (a darker edge up-left and a lighter edge down-right of every shape read as a dent; no shadow).
 // Flat: no SVG filters or gradients. Source still: ../welcome-choice.svg (the resting frame; preview.png is drawn from it).
 // The seal is on the envelope the whole time, holding the closed flap's tip under its wax (owner, 2026-12-17: a real envelope,
-// physically right). Intro: the envelope drops in closed; the flap is pulled up — its top edge stays on the hinge, its tip
-// stays pressed under the wax and slides up, so the paper buckles out towards us; once the tip is clear of the seal, the paper
-// springs flat and the flap turns open on its hinge (ease in-out) showing the letter inside, which then slides up partway; "Welcome" is written
+// physically right). Intro: the envelope drops in closed; the flap turns open on its hinge (ease in-out) while its tip is
+// drawn out from under the wax, the paper bowing a little and flattening again before the flap stands up (one motion, owner
+// 2026-12-17), showing the letter inside, which then slides up partway; "Welcome" is written
 // with a pen, letter by letter, the rule grows, the stars come in one by one. Loop: the letter floats, a glint crosses the seal, the stars twinkle.
 // The flap is real paper, drawn each frame by flapRenderer below: a 3D sheet (a buckle, a turn on the hinge), seen through a
 // camera in front, lit from above.
@@ -18,11 +18,11 @@
 import { gsap } from "gsap";
 
 export const FPS = 60;
-export const FRAMES = 486;
-export const MARKERS = {"intro":0,"loop":246}; // frame numbers: intro plays once, loop → end repeats
+export const FRAMES = 474;
+export const MARKERS = {"intro":0,"loop":234}; // frame numbers: intro plays once, loop → end repeats
 const F = 1 / FPS;
-const L = MARKERS.loop * F; // loop start, seconds (4.1)
-const END = FRAMES * F;     // 8.1: a 4 s loop
+const L = MARKERS.loop * F; // loop start, seconds (3.9)
+const END = FRAMES * F;     // 7.9: a 4 s loop
 
 function cubicBezier(x1, y1, x2, y2) {
   const ax = 1 - 3 * x2 + 3 * x1, bx = 3 * x2 - 6 * x1, cx = 3 * x1;
@@ -94,7 +94,7 @@ function flapRenderer(front, back, gloom) {
   const edge = mk(front, 1, { fill: "none", stroke: "#6B5530", "stroke-width": "0.7", "stroke-linejoin": "round" })[0];
   return function draw(bend, theta) {
     // little light gets into the opening while the flap is over it: the letter there is in shadow, lit as the flap turns away
-    gloom.setAttribute("opacity", ff(0.8 * Math.max(0, Math.cos(theta))));
+    gloom.setAttribute("opacity", ff(0.4 * Math.pow(Math.max(0, Math.cos(theta)), 3)));
     const h = bend > 0 ? buckleFor(FLAP - bend * (FLAP - CHORD_FREE)) : 0;
     const line = centreLine(h), c = Math.cos(theta), sn = Math.sin(theta);
     const pt = line.map(([a, b], i) => {
@@ -148,17 +148,19 @@ export function createWelcomeChoice(container, { autoplay = true } = {}) {
       get theta() { return theta; }, set theta(v) { theta = v; redraw(); },
     };
 
-    // ---- intro (0 → 4.1 s) ----
+    // ---- intro (0 → 3.9 s) ----
     // the envelope drops in, closed and sealed: the flap's tip lies under the wax
     tl.fromTo(drop, { y: -16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, ease: E.out }, 0);
-    // the flap is pulled up: its top edge stays on the hinge, its tip stays under the wax and slides up, the paper buckles out
-    tl.fromTo(paper, { bend: 0 }, { bend: 1, duration: 0.55, ease: E.io }, 0.6);
-    // the tip is clear of the seal: the paper springs flat as the flap turns open on its hinge (ease in-out)
-    tl.fromTo(paper, { theta: 0 }, { theta: Math.PI, duration: 0.75, ease: E.io }, 1.15);
-    tl.to(paper, { bend: 0, duration: 0.4, ease: E.out }, 1.15);
+    // the flap bends and opens in one motion (owner, 2026-12-17): it turns on its hinge (ease in-out) while its tip is drawn out
+    // from under the wax, so the paper bows out at first, most as the tip slips free, then springs flat as the turn goes on
+    tl.fromTo(paper, { theta: 0 }, { theta: Math.PI, duration: 1.1, ease: E.io }, 0.6);
+    // a gentle bow (bend 0.3: the sheet 10% shorter end to end): a deeper buckle would lift the paper by the fold past upright
+    // it is flat again before the flap stands up (about 75°), so the bowed sheet is never seen edge-on
+    tl.fromTo(paper, { bend: 0 }, { bend: 0.3, duration: 0.25, ease: E.out }, 0.6);
+    tl.to(paper, { bend: 0, duration: 0.25, ease: E.io }, 0.85);
     // the letter is in the envelope all along, its top edge just under the envelope's: it shows through the opening as the flap
     // turns (owner, 2026-12-17), then slides up partway
-    tl.fromTo(letter, { y: 27.5 }, { y: 0, duration: 0.6, ease: E.io }, 1.9);
+    tl.fromTo(letter, { y: 27.5 }, { y: 0, duration: 0.6, ease: E.io }, 1.72);
     // "Welcome" is written with a pen (owner, 2026-12-17): a wide stroke along each letter's centre line, in writing order, uncovers
     // the script (its thick and thin parts stay the font's). The W first, a pen lift, then "elcome" in one joined line whose speed
     // swells and settles like a hand's. Then the rule grows from its diamond.
@@ -166,7 +168,7 @@ export function createWelcomeChoice(container, { autoplay = true } = {}) {
     // the gap is longer than the line and the start offset sits inside it, so an unwritten line shows no round pen tip
     pens.forEach((p, i) => p.setAttribute("stroke-dasharray", ff(lens[i]) + " " + ff(lens[i] + 20)));
     const hide = (i) => lens[i] + 10;
-    tl.fromTo(pens[0], { attr: { "stroke-dashoffset": hide(0) } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.5, ease: "sine.inOut" }, 2.3);
+    tl.fromTo(pens[0], { attr: { "stroke-dashoffset": hide(0) } }, { attr: { "stroke-dashoffset": 0 }, duration: 0.5, ease: "sine.inOut" }, 2.12);
     const run = gsap.timeline({ paused: true });
     const runLen = lens.slice(1).reduce((a, b) => a + b, 0);
     let pos = 0;
@@ -175,9 +177,9 @@ export function createWelcomeChoice(container, { autoplay = true } = {}) {
       run.fromTo(p, { attr: { "stroke-dashoffset": hide(i + 1) } }, { attr: { "stroke-dashoffset": 0 }, duration: d, ease: "none" }, pos);
       pos += d;
     });
-    tl.fromTo(run, { progress: 0 }, { progress: 1, duration: 0.8, ease: "sine.inOut" }, 2.86);
-    tl.fromTo(gem, { scale: 0, svgOrigin: "60 60" }, { scale: 1, svgOrigin: "60 60", duration: 0.25, ease: E.out }, 3.62);
-    tl.fromTo(rule, { scaleX: 0, svgOrigin: "60 60" }, { scaleX: 1, svgOrigin: "60 60", duration: 0.35, ease: E.out }, 3.66);
+    tl.fromTo(run, { progress: 0 }, { progress: 1, duration: 0.8, ease: "sine.inOut" }, 2.68);
+    tl.fromTo(gem, { scale: 0, svgOrigin: "60 60" }, { scale: 1, svgOrigin: "60 60", duration: 0.25, ease: E.out }, 3.44);
+    tl.fromTo(rule, { scaleX: 0, svgOrigin: "60 60" }, { scaleX: 1, svgOrigin: "60 60", duration: 0.35, ease: E.out }, 3.48);
     // the stars come in one by one, at uneven gaps
     const all = [stars[0], dots[1], stars[3], dots[0], stars[1], dots[4], stars[2], dots[2], dots[3]];
     const at = [0.6, 0.8, 0.95, 1.2, 1.4, 1.62, 1.85, 2.1, 2.35];
@@ -185,7 +187,7 @@ export function createWelcomeChoice(container, { autoplay = true } = {}) {
       { autoAlpha: 1, scale: 1, transformOrigin: "50% 50%", duration: 0.4, ease: E.out }, at[i]));
     gsap.set(glint, { x: -14 });
 
-    // ---- loop (4.1 → 8.1 s), ends where it starts ----
+    // ---- loop (3.9 → 7.9 s), ends where it starts ----
     tl.addLabel("loop", L);
     // the letter floats up a little and back
     tl.to(letter, { y: -1.6, duration: 2, ease: E.io }, L);
