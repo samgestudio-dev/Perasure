@@ -231,7 +231,7 @@ window.DM_SCENARIOS = (function () {
       na: [{ exception: 'empty', why: t('没有优惠券时，借款页直接不显示优惠券区，这条路径上也没有别的列表，所以不会出现空状态。', 'With no coupons the order page leaves the coupons block out, and nothing else on this path is a list, so there is no empty state to show.') }],
       steps: [
         { id: 'home', page: 'home', state: 'Credit ready · no loan', cost: { inputs: 0 } },
-        { id: 'amount', page: 'withdraw', state: 'Amount entry', cost: { inputs: 2 }, action: tap('Withdraw'), notes: [N.borrowStart] },
+        { id: 'amount', page: 'withdraw', state: 'Amount entry', cost: { inputs: 1 }, action: tap('Withdraw'), notes: [N.borrowStart] },
         { id: 'order', page: 'withdraw', state: 'Order page', cost: { inputs: 1 }, action: t('输入金额，点期数 "4 Term" / "6 Term" / "8 Term"', 'Type an amount, tap a term: "4 Term" / "6 Term" / "8 Term"') },
         { id: 'notice', page: 'agreenotice', from: 'order', cost: { inputs: 0 }, action: tap('Confirm', '（还没勾协议）', ' (agreement not ticked)'), notes: [N.agree] },
         { id: 'otp', page: 'loan-otp', from: 'order', cost: { inputs: 1, wait: true }, action: t('勾选协议，点 "Confirm"', 'Tick the agreement, tap "Confirm"') },
@@ -249,7 +249,7 @@ window.DM_SCENARIOS = (function () {
       na: [{ exception: 'empty', why: t('“See all” 只在有优惠券时才显示，所以选券页不会是空的；没有券时整个优惠券区都不显示。', '“See all” only shows when there are coupons, so the coupon picker is never empty; with none, the whole coupons block is left out.') }],
       steps: [
         { id: 'home', page: 'home', state: 'Credit ready · no loan', cost: { inputs: 0 } },
-        { id: 'amount', page: 'withdraw', state: 'Amount entry', cost: { inputs: 2 }, action: tap('Withdraw') },
+        { id: 'amount', page: 'withdraw', state: 'Amount entry', cost: { inputs: 1 }, action: tap('Withdraw') },
         { id: 'order', page: 'withdraw', state: 'Order page', cost: { inputs: 1 }, action: t('输入金额，点期数', 'Type an amount, tap a term') },
         { id: 'picker', page: 'picker', from: 'order', cost: { inputs: 1 }, action: t('点优惠券区的 "See all 3"', 'Tap "See all 3" in the coupons') },
         { id: 'picked', page: 'withdraw', state: 'Order page', cost: { inputs: 0 }, action: t('选一张券，点 "Confirm"（金额或期数按券的要求调整）', 'Pick a coupon, tap "Confirm" (the amount or term moves to what it needs)') },
@@ -265,17 +265,17 @@ window.DM_SCENARIOS = (function () {
       steps: [
         { id: 'home', page: 'home', state: 'Credit ready · repaying', cost: { inputs: 0 } },
         { id: 'coupons', page: 'coupons', state: 'Three', cost: { inputs: 0 }, action: tap('Coupons for your next loan', ' 卡片', ' card') },
-        { id: 'use', page: 'withdraw', state: 'Amount entry', cost: { inputs: 2 }, action: tap('Use', '（某张券上）', ' on a coupon'),
+        { id: 'use', page: 'withdraw', state: 'Amount entry', cost: { inputs: 1 }, action: tap('Use', '（某张券上）', ' on a coupon'),
           notes: [dev('点 Use 的券在选好金额和期数后自动用上；不满足条件时借款会调到券要求的金额 / 期数。', 'The coupon tapped is put on the loan once the amount and term are chosen; if it doesn’t fit, the loan moves to what it needs.')] },
         { id: 'never', page: 'nocoupon', cost: { inputs: 0 }, action: t('点期数（这张券要求的借款额高于可借额度）', 'Tap a term (this coupon needs more than can be borrowed now)') },
         { id: 'inbox', page: 'inbox', state: 'Unread', from: 'home', cost: { inputs: 0 }, action: t('点右上角 "Inbox"', 'Tap "Inbox" at the top'),
           notes: [N.reminder] },
         { id: 'msg', page: 'message', state: 'Credit limit ready', cost: { inputs: 0 }, action: tap('Your credit limit is ready') },
-        { id: 'go', page: 'withdraw', state: 'Amount entry', cost: { inputs: 2 }, action: tap('Go to borrow'),
+        { id: 'go', page: 'withdraw', state: 'Amount entry', cost: { inputs: 1 }, action: tap('Go to borrow'),
           notes: [dev('只有额度可用的用户点了进入借款，其他状态点了回首页。', 'Only a user with credit ready goes to ordering; anyone else goes home.')] },
         { id: 'acc', page: 'account', state: 'Logged in', from: 'home', cost: { inputs: 0 }, action: tab('Account') },
         { id: 'hub', page: 'hub', cost: { inputs: 0 }, action: t('点额度卡（"Available credit"）', 'Tap the credit card ("Available credit")'), notes: [N.hubFail] },
-        { id: 'hub-wd', page: 'withdraw', state: 'Amount entry', cost: { inputs: 2 }, action: tap('Withdraw'), notes: [N.borrowStart] }] },
+        { id: 'hub-wd', page: 'withdraw', state: 'Amount entry', cost: { inputs: 1 }, action: tap('Withdraw'), notes: [N.borrowStart] }] },
 
     { id: 'coupon-centre', group: 'express',
       title: t('查看优惠券', 'Look at coupons'),
@@ -297,7 +297,7 @@ window.DM_SCENARIOS = (function () {
       goal: t('换成另一个电子钱包或银行卡', 'Switch to another e-wallet or bank'),
       steps: [
         { id: 'home', page: 'home', state: 'Credit ready · no loan', cost: { inputs: 0 } },
-        { id: 'amount', page: 'withdraw', state: 'Amount entry', cost: { inputs: 2 }, action: tap('Withdraw') },
+        { id: 'amount', page: 'withdraw', state: 'Amount entry', cost: { inputs: 1 }, action: tap('Withdraw') },
         { id: 'order', page: 'withdraw', state: 'Order page', cost: { inputs: 1 }, action: t('输入金额，点期数', 'Type an amount, tap a term') },
         { id: 'method', page: 'method', cost: { inputs: 2 }, action: t('点收款方式卡片（GCash · Ending in 4057）', 'Tap the withdrawal method card (GCash · Ending in 4057)'), notes: [N.method] },
         { id: 'wallet', page: 'withdraw', state: 'Order page', cost: { inputs: 0 }, action: t('选电子钱包，输入账号，点 "Continue"', 'Pick an e-wallet, type the account number, tap "Continue"') },
@@ -340,7 +340,7 @@ window.DM_SCENARIOS = (function () {
         { id: 'amount', page: 'amount', cost: { inputs: 2 }, exception: 'fail', action: tap('Withdraw', '（Withdraw 页面没加载出来）', ' (the Withdraw screen didn’t load)') },
         { id: 'loan', page: 'loan', cost: { inputs: 1 }, action: t('输入金额，点期数', 'Type an amount, tap a term'),
           notes: [dev('这里没勾协议点 Confirm 会滚到协议处提示，而 Withdraw 订单页弹 Notice；正式规则（PHL-1699）是 Notice。', 'Here Confirm before the agreement scrolls down to it and nudges, while the Withdraw order page opens a Notice; the production rule (PHL-1699) is the Notice.')] },
-        { id: 'edit', page: 'amount', from: 'loan', cost: { inputs: 2 }, action: t('点金额旁的铅笔', 'Tap the pencil next to the amount') },
+        { id: 'edit', page: 'amount', from: 'loan', cost: { inputs: 1 }, action: t('点金额旁的铅笔', 'Tap the pencil next to the amount') },
         { id: 'picker', page: 'picker', from: 'loan', cost: { inputs: 1 }, action: t('点优惠券区的 "See all"', 'Tap "See all" in the coupons') },
         { id: 'keep', page: 'keep', from: 'loan', cost: { inputs: 1 }, action: t('拖动金额，或点一个券不支持的期数', 'Drag the amount, or tap a term the coupon doesn’t take') },
         { id: 'plan', page: 'plan', from: 'loan', cost: { inputs: 0 }, action: tap('View payment schedule') },
@@ -360,7 +360,7 @@ window.DM_SCENARIOS = (function () {
             'FOR DEVELOPERS: the demo hides Next payment and the coupons card here only to keep the screen on the strip; it is not a rule. In the real app both follow the business logic: show them whenever there is a payment due or coupons (pages.js → home → handoff).'),
             dev('额度主卡照常显示、可以借款；主卡下方的提示条 “We couldn’t use your bills for Plus” 只显示到第一次点击为止，之后不再出现（按账号记住，例如后端记已读标记）；再次提交账单后按新的审核结果显示（handoff）。',
               'The credit card shows as usual and they can borrow; the strip under it, “We couldn’t use your bills for Plus”, shows until it is tapped once, then never again (remember it per account, e.g. a seen flag on the server); new bills sent: show by the new result (handoff).')] },
-        { id: 'borrow', page: 'withdraw', state: 'Amount entry', cost: { inputs: 2 }, action: tap('Withdraw') },
+        { id: 'borrow', page: 'withdraw', state: 'Amount entry', cost: { inputs: 1 }, action: tap('Withdraw') },
         { id: 'bills', page: 'bills', state: 'Express · Plus pitch (no bills yet)', from: 'home', cost: { inputs: 0 }, action: tap('We couldn’t use your bills for Plus', ' 提示条', ' strip') },
         { id: 'upload', page: 'plus-upload', state: 'After bills were sent back', cost: { inputs: 1 }, action: tap('Upload a bill'),
           notes: [dev('这里的 “Upload a bill” 直接打开 Plus 上传账单页（Add your bills for Plus），不是 Bills 记账用的单张上传页（handoff）。',
@@ -394,6 +394,7 @@ window.DM_SCENARIOS = (function () {
       steps: [
         { id: 'home', page: 'home', state: 'Limit expired', cost: { inputs: 0 } },
         { id: 'est', page: 'kyc-estimate', cost: { inputs: 0 }, action: tap('Reapply now') },
+        /* one step for the whole application: cost = basic information 11 + ID 3 + check the details 3 + selfie 1 (and its wait) + trusted contact 2 */
         { id: 'contact', page: 'kyc-contact', cost: { inputs: 20, wait: true }, action: N.fillApp },
         { id: 'sent', page: 'home', state: 'Application in review', cost: { inputs: 0, wait: true }, action: tap('Submit'),
           notes: [dev('重新申请的人保留正在还的那笔借款（首页仍显示 Next payment）。', 'Someone reapplying keeps the loan they are repaying (Home still shows Next payment).')] },
