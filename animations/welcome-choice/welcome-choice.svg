@@ -32,17 +32,18 @@
   <g>
     <rect x="27" y="31" width="66" height="44" rx="1" fill="#F6EFE3"/>
     <rect x="30" y="34" width="60" height="38" rx="2" fill="none" stroke="#C9A35A" stroke-opacity="0.6" stroke-width="0.7"/>
-    <text x="60" y="51" text-anchor="middle" fill="#1F1F42" font-family="Didot, 'Bodoni 72', 'Playfair Display', Georgia, serif"
+    <text x="60" y="54" text-anchor="middle" fill="#1F1F42" font-family="Didot, 'Bodoni 72', 'Playfair Display', Georgia, serif"
       font-style="italic" font-size="13">Welcome</text>
-    <path d="M48 57 H57 M63 57 H72" stroke="#C9A35A" stroke-width="0.5" stroke-linecap="round"/>
-    <path d="M60 55.5 L61.5 57 L60 58.5 L58.5 57 Z" fill="#C9A35A"/>
+    <path d="M48 60 H57 M63 60 H72" stroke="#C9A35A" stroke-width="0.5" stroke-linecap="round"/>
+    <path d="M60 58.5 L61.5 60 L60 61.5 L58.5 60 Z" fill="#C9A35A"/>
   </g>
-  <!-- the side flaps, then the bottom flap folded over them, meeting at the centre -->
-  <path d="M18 59.5 Q18 58 19.3 58.8 L60 80 L18 100.5 Z" fill="#1F1F42"/>
-  <path d="M102 59.5 Q102 58 100.7 58.8 L60 80 L102 100.5 Z" fill="#1F1F42"/>
+  <!-- the side flaps (their top edges make the opening's V, inside the closed flap so a sealed envelope hides the letter), then the bottom flap folded over them -->
+  <path d="M18 58 L60 74.5 L60 80 L18 100.5 Z" fill="#1F1F42"/>
+  <path d="M102 58 L60 74.5 L60 80 L102 100.5 Z" fill="#1F1F42"/>
   <path d="M18 100.5 Q18 102 19.5 102 H100.5 Q102 102 102 100.5 L60 76 Z" fill="#1F1F42"/>
-  <!-- one dark-gold line, on the bottom flap's edges (owner: fewer gold lines; dark gold on the envelope, the bright gold is the seal's) -->
+  <!-- dark-gold lines on the bottom flap's edges and on the opening's V (the side flaps' top edges); dark gold on the envelope, the bright gold is the seal's -->
   <path d="M18.6 101.4 L60 76 L101.4 101.4" fill="none" stroke="#6B5530" stroke-width="0.7" stroke-linejoin="round"/>
+  <path d="M18.6 58.25 L60 74.5 L101.4 58.25" fill="none" stroke="#6B5530" stroke-width="0.7" stroke-linejoin="round"/>
   <!-- gold wax seal (no shadow): a wavy wax edge, a pressed ring, the PeraSure mark pressed in -->
   <path d="M69.71 80.00 L70.08 80.88 L70.01 81.76 L69.47 82.54 L68.75 83.18 L68.19 83.82 L67.93 84.58 L67.78 85.44 L67.43 86.23 L66.77 86.77 L65.93 87.07 L65.15 87.35 L64.55 87.88 L64.04 88.66 L63.43 89.42 L62.63 89.83 L61.72 89.75 L60.82 89.42 L60.00 89.19 L59.19 89.24 L58.34 89.43 L57.47 89.43 L56.71 89.03 L56.11 88.35 L55.56 87.70 L54.87 87.32 L53.98 87.18 L53.02 86.98 L52.27 86.49 L51.88 85.69 L51.75 84.76 L51.59 83.92 L51.19 83.21 L50.64 82.51 L50.26 81.72 L50.30 80.85 L50.71 80.00 L51.15 79.23 L51.30 78.47 L51.11 77.62 L50.89 76.68 L50.97 75.79 L51.48 75.08 L52.21 74.55 L52.88 74.02 L53.33 73.33 L53.72 72.51 L54.25 71.79 L55.05 71.43 L56.01 71.44 L56.93 71.57 L57.72 71.47 L58.42 71.04 L59.17 70.49 L60.00 70.19 L60.85 70.31 L61.64 70.72 L62.39 71.08 L63.21 71.18 L64.14 71.13 L65.06 71.24 L65.77 71.76 L66.19 72.62 L66.45 73.55 L66.82 74.28 L67.44 74.79 L68.21 75.26 L68.81 75.89 L69.04 76.71 L68.99 77.59 L68.97 78.42 L69.23 79.19 Z" fill="#F5BC2F"/>
   <circle cx="60" cy="80" r="7" fill="#EBAE24"/>
