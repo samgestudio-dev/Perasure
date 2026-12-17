@@ -136,9 +136,9 @@
   /* the welcome intro's steps (ms): the hold on the finished letter, when the rest starts (60% of the move: the Smooth spring is 60% of
      the way at ≈ 130 ms, 95% at ≈ 290 ms), each piece's delay from there (title and line · Plus · Express · note · link) and the moment
      the top bar can come in; the envelope full screen: 320 px wide, at most 86% of the screen (owner, 2026-12-17: bigger).
-     slow: the shrink is the Smooth spring stretched 1.8× (owner, 2026-12-17: slower) — the same curve, no bounce, 95% at ≈ 0.52 s,
-     rest ≈ 1 s; the rest starts when it is 60% of the way (130 ms × 1.8) */
-  var INTRO = { hold: 300, slow: 1.8, reveal: 235, rise: 400, at: [0, 100, 160, 260, 320], bar: 380, width: 320, widthMax: 0.86 };
+     slow: the shrink takes 0.75 s (owner, 2026-12-17) — the Smooth spring (rest ≈ 0.57 s) stretched 1.32×: the same curve, no bounce,
+     95% of the way at ≈ 0.38 s, at rest at 0.75 s; the rest starts when it is 60% of the way (130 ms × 1.32) */
+  var INTRO = { hold: 300, slow: 1.32, reveal: 170, rise: 400, at: [0, 100, 160, 260, 320], bar: 380, width: 320, widthMax: 0.86 };
   function useWelcomeIntro(on, cb) {
     var ph = R.useState(on ? 'full' : 'done'), root = R.useRef(null), fly = R.useRef(null), run = R.useRef({ state: on ? 'full' : 'done', timers: [], anims: [] });
     var r = run.current;
