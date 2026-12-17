@@ -24,9 +24,9 @@ window.LOTTIES = [
   {
     slug: 'welcome-choice',
     title: 'Welcome envelope',
-    desc: 'A sealed navy envelope drops in; its flap bows as it is drawn out from under the gold seal and turns open in one motion, on the letter inside, which slides up partway and Welcome is written with a pen, letter by letter; then it floats and a glint crosses the seal.',
+    desc: 'A sealed navy envelope drops in; its flap bows as it is drawn out from under the gold seal and turns open in one motion, on the letter inside, which is drawn up partway and Welcome is written with a pen, letter by letter, then a few gold stars come in; a calm 8 s loop: the letter floats, one fine glint crosses the seal.',
     preview: 'preview.png', gsap: 'gsap/welcome-choice.js',
-    intro: [0, 234], loop: [234, 474]
+    intro: [0, 240], loop: [240, 720]
   },
   {
     slug: 'coupon-percentage',
