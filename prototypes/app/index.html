@@ -32,7 +32,7 @@ PSTune.setup({ key: 'perasure.app.tune',
     { key: 'repayCoupons', label: 'Repayment coupons', desc: 'Coupons that take money off a payment. “Only ones you can’t use”: none fits while Repaying.', options: [['3', 'Three'], ['1', 'One'], ['6', 'Six'], ['0', 'None'], ['bad', 'Only ones you can’t use']], def: '3' },
 
     { heading: 'Bills', note: 'The bill manager (spec 2026-12-11). Defaults keep the app as it was.', lock: true },
-    { key: 'mode', label: 'Product', desc: 'Picked once after sign-up. “Not chosen yet” opens on the choice page. Bills only and Not chosen yet set Account to New and Loan to No loan. Express has no bills yet: its Bills tab is the intro page.', options: [['express', 'Express'], ['plus', 'Plus'], ['bills', 'Bills only'], ['choose', 'Not chosen yet (shows the choice page)']], def: 'express' },
+    { key: 'mode', label: 'Product', desc: 'Picked once after sign-up. “Not chosen yet” opens on the choice page. Bills only and Not chosen yet set Account to New (Not chosen yet keeps Logged out: log in to see the welcome) and Loan to No loan. Express has no bills yet: its Bills tab is the intro page.', options: [['express', 'Express'], ['plus', 'Plus'], ['bills', 'Bills only'], ['choose', 'Not chosen yet (shows the choice page)']], def: 'express' },
     { key: 'plus', label: 'Plus bills check', desc: 'The bills a Plus applicant sent us.', options: [['none', '—'], ['review', 'Bills in review'], ['approved', 'Approved'], ['rejected', 'Sent back']], def: 'none' },
     { key: 'bills', label: 'Bills from other platforms', desc: 'Plus and Bills only (Express hasn’t added any).', options: [['some', 'Sample bills'], ['none', 'No bills'], ['review', 'Sample + 2 in review']], def: 'some' },
     { key: 'nav', label: 'Bottom tabs', desc: 'A: Payment stays (Express and Plus: 4 tabs). B: repayment moves into Bills (3 tabs for everyone).', options: [['a', 'A · 4 tabs'], ['b', 'B · 3 tabs']], def: 'a' },
@@ -52,7 +52,8 @@ PSTune.setup({ key: 'perasure.app.tune',
     { key: 'text', label: 'Text size', desc: 'System: the phone’s setting. Up to 130 % the whole layout follows; above it, only text.', options: [[0, 'System'], [85, '85%'], [100, '100%'], [115, '115%'], [130, '130%'], [150, '150%'], [200, '200%']], def: 0 }
   ] });
 /* Bills only has no application and no loan yet (spec §8), and Not chosen yet is someone who just signed up: Account and Loan follow from it */
-if (window.PS_TUNE && /^(bills|choose)$/.test(String(PS_TUNE.mode))) Object.assign(PS_TUNE, { user: 'new', loan: 'none' });
+/* Logged out stays logged out with Not chosen yet: first open → permissions → log in → code → the welcome and the choice (owner, 2026-12-17) */
+if (window.PS_TUNE && /^(bills|choose)$/.test(String(PS_TUNE.mode))) Object.assign(PS_TUNE, { user: PS_TUNE.mode === 'choose' && PS_TUNE.user === 'guest' ? 'guest' : 'new', loan: 'none' });
 /* the special case stands alone: it sets what it needs, whatever the other settings say (owner 2026-11-24) */
 if (window.PS_TUNE && String(PS_TUNE.credit) === 'low') Object.assign(PS_TUNE, { user: 'approved', loan: 'active', coupons: 'case', temp: 1, intro: 0, net: 'normal', otp: 'ok', kyc: 'pass', selfie: 'pass', inbox: 'unread', rating: 0 });
 window.PS_FIT = { max: 1.15, text: true };   /* Tune → Screen fit picks the mode (default capped zoom, at most 1.15× — owner); text: follow the phone's text size (Tune → Text size) */

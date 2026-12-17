@@ -14,7 +14,9 @@
         if (T.intro && +T.intro && APP.S.user === 'approved' && CS.credit.temporary > 0) APP.set({ intro: 'play' });
         APP.home(deep === 'payment' || deep === 'account' || deep === 'bills' ? deep : 'home', 0);
         if (deep && APP.screens[deep]) APP.go(deep);
-        else if (APP.S.mode === 'choose') APP.choose();   /* Tune → Product: Not chosen yet — straight to the choice page, as right after sign-up (owner, 2026-12-14) */
+        /* the first time the app opens (logged out), it asks for permissions before anything else (owner, 2026-12-17) */
+        else if (APP.S.user === 'guest' && !APP.S.permsAsked) APP.go('permission');
+        else if (APP.S.mode === 'choose' && APP.S.user !== 'guest') APP.choose();   /* Tune → Product: Not chosen yet — straight to the choice page (owner, 2026-12-14) */
         else if (String(T.credit) === 'low' && APP.S.user === 'approved') APP.go('coupons');   /* Tune → Coupon you can’t use: start where it happens */
       }, APP.q.get('page') ? 60 : APP.rnd(900, 1500));
       return function () { clearTimeout(t); };
@@ -69,7 +71,10 @@
         if (!live.current) return;
         if (v !== '122436') { setSt(function (x) { return Object.assign({}, x, { busy: false, err: 'Incorrect code. Please try again.', tries: x.tries + 1 }); }); return; }
         if (p.params.then) { p.params.then(); return; }
-        APP.set({ user: APP.S.user === 'guest' ? 'new' : APP.S.user }); APP.swap('permission', null, 1);
+        /* logged in: someone who hasn't picked a product gets the welcome and the product choice, everyone else home (owner, 2026-12-17:
+           permissions are asked when the app first opens, before log in) */
+        APP.set({ user: APP.S.user === 'guest' ? 'new' : APP.S.user });
+        if (APP.S.mode === 'choose') APP.choose({ intro: true }); else APP.home('home', 1);
       }, APP.rnd(450, 1000));
     }
     var ph = p.params.phone || APP.S.phone;   /* a new number being confirmed (phone change), else the one logging in */
@@ -80,11 +85,10 @@
         onResend: function () { set({ code: '', err: null, left: 59 }); APP.say('We sent you a new code.'); } }));
   });
 
-  /* Permission: what we ask for and why, before the first use */
+  /* Permission: what we ask for and why — the first time the app opens, before log in (owner, 2026-12-17); either button goes back to home */
   APP.screen('permission', function Permission() {
     var s = R.useState(true), agree = s[0], setAgree = s[1];
-    /* someone who hasn't picked a product yet (Tune → Product: Not chosen yet) picks it next; everyone else goes home as before */
-    function next() { if (APP.S.mode === 'choose') APP.choose(); else APP.home('home', 1); }
+    function next() { APP.set({ permsAsked: true }); if (APP.S.stack.length > 1) APP.back(); else APP.home('home', 1); }
     function done() { if (!agree) { APP.say('Tick the box to agree first.'); return; } APP.run(next); }
     return h(PS.Screen, { secondary: true, colBottom: 180, top: { left: h(PS.Glass, { round: false }, 'Permissions we need'), right: APP.tune() },
       bottom: h(PS.BottomBar, null,
