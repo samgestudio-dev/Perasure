@@ -118,6 +118,7 @@ Quick search that skips them: `git grep -n "<text>" -- . ':!devmode' ':!rebrand'
 - **Index:** decide whether the file index or a topic guide needs an edit (see "Keep this index current" below); if it does,
   update it in this commit. Then run `python3 tools/check-agent-docs.py` (every link in the agent docs must exist).
 - **Cache stamp:** a change to the Playground pages, `animations/`, `assets/` or `shared/` → `python3 tools/stamp.py` (see "Caching").
+- **Dev Mode's description:** `node tools/devmode-live.mjs --check` (a screen, sheet, state or Tune setting added, renamed or deleted is written into `devmode/data/pages.js` in the same commit).
 - **Iteration:** a change to a page, a component or a motion → record it in Dev Mode (skill `perasure-iteration-log`,
   [docs/agents/devmode.md](docs/agents/devmode.md)).
 - Open the picker and every new link at a phone viewport (e.g. 390×664, touch, DPR 3) and confirm the demo

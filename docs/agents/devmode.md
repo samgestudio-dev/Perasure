@@ -20,6 +20,10 @@ at the version's tag), Figma nodes, statuses, the iteration record and version c
 - **Nothing is tagged by hand**: components are found in React's tree (`PS.*`, and the app's own `APP.*` pieces), pages come from
   `devmode/data/pages.js` (how each page and state is opened) and `devmode/data/index.js` (made by `tools/devmode-index.py` from the code).
   A new screen → add it to `pages.js`; a new component → its gallery entry (it then has states in Dev Mode).
+- **Dev Mode keeps up by itself** (owner, 2026-12-24: the demos change all the time, and he must not have to say so there). After every push to `main` the workflow *Dev Mode live* (`tools/devmode-live.mjs`)
+  makes the index from the code, and Dev Mode and its MCP show it, pages nobody has described yet included. What no program can know belongs into the change that causes it: a screen, sheet or state
+  added, renamed or deleted, a new Tune setting. `node tools/devmode-live.mjs --check` lists what is missing: run it before a push, nothing may be left. What is none on purpose is said once:
+  `NOT_PAGES`, `NOT_STATES` in `pages.js`. Scenarios, texts or a change record appear in Dev Mode as soon as their file is in `devmode/data/`.
 - **The platform's own look is not PeraSure's** (owner): PeraSure tokens are data inside it (Inspect, the Tokens tab), never its styling.
   It is bilingual (中 / EN, every text in devmode-platform's `js/i18n.js`, data as `{ zh, en }`) and has light and dark themes.
 - Don't read `tokens/tokens.css` into context for it: the Tokens tab parses the file in the browser.

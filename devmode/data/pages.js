@@ -1,7 +1,8 @@
 /* PeraSure Dev Mode — the app's pages: how each one is opened in the canvas, grouped like Figma sections.
    q: Tune / URL settings for the app (added to BASE) · page: a screen opened by ?page= · tab: home | payment | account
    js: run in the app once it has started (opens a page with params, a sheet, a state) · states: other states of the same page.
-   The component list, file, lines and Figma nodes of each page come from devmode/data/index.js (tools/devmode-index.py). */
+   The component list, file, lines and Figma nodes of each page come from devmode/data/index.js (tools/devmode-index.py).
+   A page, a sheet or a setting of the app that is missing here shows up in Dev Mode as "new" and fails node tools/devmode-live.mjs --check. What is none on purpose is said in notPages and notStates. */
 window.DM_PAGES = (function () {
   var BASE = 'fast=1&auto=0&blur=0&intro=0&temp=1&coupons=6&net=normal&otp=ok&kyc=pass&selfie=pass&inbox=unread&rating=0';
   var A = 'user=approved&loan=active';
@@ -27,7 +28,9 @@ window.DM_PAGES = (function () {
         { name: '申请未通过', en: 'Not approved', q: 'user=declined' },
         { name: '额度已过期', en: 'Limit expired', q: 'user=expired' },
         { name: '额度冻结', en: 'Credit on hold', q: 'user=hold' },
-        { name: '额度提升动画', en: 'Credit limit increase', q: A + '&intro=1' }] }] },
+        { name: '额度提升动画', en: 'Credit limit increase', q: A + '&intro=1' },
+        { name: '今天到期', en: 'Due today', q: 'user=approved&loan=today' },
+        { name: '没有临时额度', en: 'No temporary credit', q: A + '&temp=0' }] }] },
     { id: 'loan', name: '借款', en: 'Borrow', pages: [
       { id: 'withdraw', name: '借款金额（Withdraw）', en: 'Amount (Withdraw)', q: A + '&loan=none', tab: 'home', js: 'APP.borrow()', host: true, note: '这一段运行的是 Withdraw demo 自己的代码（prototypes/withdraw-fund-flow/withdraw.js）', noteEn: 'This part runs the Withdraw demo’s own code (prototypes/withdraw-fund-flow/withdraw.js)' },
       { id: 'amount', name: '输入金额（备用页）', en: 'Amount (fallback)', q: A, page: 'amount', note: 'Withdraw 加载失败时才出现', noteEn: 'Shows only when the Withdraw demo can’t load' },
@@ -35,10 +38,14 @@ window.DM_PAGES = (function () {
       { id: 'method', name: '收款方式', en: 'Withdrawal method', q: A, page: 'method' },
       { id: 'order', name: '借款申请状态', en: 'Loan application', q: 'user=approved&loan=reviewing', page: 'order', states: [
         { name: '审核中', en: 'In review', q: 'user=approved&loan=reviewing' }, { name: '放款失败', en: 'Transfer failed', q: 'user=approved&loan=failed' }] },
-      { id: 'coupons', name: '优惠券中心', en: 'Coupon centre', q: A, page: 'coupons', states: [{ name: '3 张', en: 'Three', q: A + '&coupons=all' }, { name: '1 张', en: 'One', q: A + '&coupons=1' }, { name: '没有', en: 'None', q: A + '&coupons=0' }] },
+      { id: 'coupons', name: '优惠券中心', en: 'Coupon centre', q: A, page: 'coupons', states: [{ name: '3 张', en: 'Three', q: A + '&coupons=all' }, { name: '1 张', en: 'One', q: A + '&coupons=1' }, { name: '没有', en: 'None', q: A + '&coupons=0' }, { name: '有两张用不了', en: 'Two you can’t use', q: 'user=approved&credit=low' }] },
       { id: 'picker', name: '选择优惠券', en: 'Choose coupons', kind: 'sheet', q: A + '&loan=none', tab: 'home', js: 'APP.borrow()', note: '在借款页点优惠券的 See all 打开', noteEn: 'Opened from “See all” in the loan page’s coupons' },
       { id: 'keep', name: '保留优惠券？', en: 'Keep your coupon?', kind: 'sheet', q: A, page: 'loan', js: "APP.loanCheck({ amount: 3000, term: 6, disc: 'd20' })",
         note: '借款页把金额改成 ₱3,000 后打开（券不再满足条件）', noteEn: 'Opens after the loan page’s amount changes to ₱3,000 (the coupon no longer fits)' },
+      { id: 'nocoupon', name: '这张券用不了', en: 'Can’t use this coupon', kind: 'sheet', q: 'user=approved&credit=low', page: 'coupons', js: sheet('nocoupon', "{ id: 'd20' }"),
+        note: '点一张怎么借都用不了的券的 Use 打开', noteEn: 'Opens when “Use” is tapped on a coupon no loan can meet' },
+      { id: 'agreenotice', name: '请先同意借款协议', en: 'Accept the agreements first', kind: 'sheet', q: A + '&loan=none', page: 'loan', js: sheet('agreenotice'),
+        note: '没勾选借款协议就点确认时打开', noteEn: 'Opens when Confirm is tapped before the loan agreements are ticked' },
       { id: 'plan', name: '还款计划', en: 'Repayment plan', kind: 'sheet', q: A, page: 'loan', js: "(function t() { if (APP.S.L) APP.open('plan'); else setTimeout(t, 50); })()", note: '借款页的数据就绪后打开（要用到这笔借款的金额和期数）', noteEn: 'Opens once the loan page has its loan (it needs the amount and the terms)' },
       { id: 'banks', name: '选择银行', en: 'Choose your bank', kind: 'sheet', q: A, page: 'method', js: sheet('banks') },
       { id: 'rebind', name: '换绑卡成功', en: 'New card linked', q: A, page: 'method', js: "APP.set({ rebinding: { then: function () { APP.back(); } } })",
@@ -47,7 +54,8 @@ window.DM_PAGES = (function () {
       { id: 'payment', name: '还款', en: 'Repay', q: A, tab: 'payment', states: [
         { name: '还款中', en: 'Repaying', q: A }, { name: '逾期', en: 'Overdue', q: 'user=approved&loan=overdue' }, { name: '逾期已罚息', en: 'Overdue with penalty', q: 'user=approved&loan=penalty' },
         { name: '还款券 · 6 张', en: 'Repayment coupons · six', q: 'user=approved&loan=penalty&repayCoupons=6' }, { name: '没有还款券', en: 'No repayment coupons', q: 'user=approved&repayCoupons=0' },
-        { name: '没有待还', en: 'Nothing to repay', q: 'user=approved&loan=none' }, { name: '未登录', en: 'Logged out', q: 'user=guest' }] },
+        { name: '没有待还', en: 'Nothing to repay', q: 'user=approved&loan=none' }, { name: '未登录', en: 'Logged out', q: 'user=guest' },
+        { name: '还款券 · 1 张', en: 'Repayment coupons · one', q: 'user=approved&loan=penalty&repayCoupons=1' }, { name: '还款券 · 都用不了', en: 'Repayment coupons · none you can use', q: A + '&repayCoupons=bad' }] },
       { id: 'repaycoupon', name: '选择还款券（单期）', en: 'Choose a coupon (one payment)', kind: 'sheet', q: 'user=approved&loan=penalty&repayCoupons=6', tab: 'payment',
         js: "(function t() { var e = document.querySelector('.ps-instc:not(.is-none)'); if (e) e.click(); else setTimeout(t, 50); })()",
         note: '点期次卡片上的券行打开', noteEn: 'Opens from a payment’s coupon line' },
@@ -117,5 +125,9 @@ window.DM_PAGES = (function () {
     if (v && (!root || root === top)) q.set('v', v[1]);
     return (root || top) + 'prototypes/app/index.html?' + q.toString();
   }
-  return { BASE: BASE, sections: SECTIONS, byId: BY, url: url, js: function (p, st) { return (st && st.js) || p.js || ''; } };
+  /* pages of the code that are no page of their own: tabs holds the three tabs (home, payment, account) */
+  var NOT_PAGES = ['tabs'];
+  /* settings of the app no state here needs: the way into something that is a page here (the "ID already in use" sheet, the rating …), and the demo's own tools. A value at a time, so a new one is noticed */
+  var NOT_STATES = ['otp=wrong', 'otp=fail', 'kyc=inuse', 'kyc=failed', 'selfie=fail', 'rating=1', 'net=slow', 'net=error', 'fit', 'text'];
+  return { BASE: BASE, notPages: NOT_PAGES, notStates: NOT_STATES, sections: SECTIONS, byId: BY, url: url, js: function (p, st) { return (st && st.js) || p.js || ''; } };
 })();

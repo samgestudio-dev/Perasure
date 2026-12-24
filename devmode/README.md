@@ -56,8 +56,9 @@ local MCP). The descriptions below still say what each part does; the platform's
 | `data/iterations.js`, `data/status.js` | the iteration record and the dev statuses (rules: skill `perasure-iteration-log`) |
 | `data/figma-links.js` | design-system components (Figma) ↔ PS components |
 | `inspector.js` | a copy of the platform's `js/inspector.js`, used by `tools/devmode-visual.mjs` and the local MCP server: keep it the same |
+| `upkeep.js` | a copy of the platform's `js/upkeep.js`: holds `pages.js` against the code (used by `tools/devmode-live.mjs`): never change it here |
 | `../tools/devmode-visual.mjs`, `../.github/workflows/devmode-visual.yml` | the visual check and the workflow that publishes it (branch `devmode-visual`) |
-| `../tools/devmode-mcp-data.mjs`, `../.github/workflows/devmode-live.yml` | `data/*.js` as JSON on the branch `devmode-mcp`, for the hosted MCP server |
+| `../tools/devmode-live.mjs`, `../tools/devmode-mcp-data.mjs`, `../.github/workflows/devmode-live.yml` | on every push: the index made from the code and `data/*.js` as JSON, on the branch `devmode-mcp`, for Dev Mode and the hosted MCP server; `node tools/devmode-live.mjs --check`: what somebody still has to write down |
 | platform: `index.html`, `devmode.css`, `js/*.js`, `mcp/`, `worker/` | the page, its look, inspector, canvas, panels, compare, notes, AI setup; the MCP tools; the Worker (all in `devmode-platform`) |
 | `snapshots/<id>/` | a runnable copy of each iteration (`tools/devmode-snapshot.py <id>`); the *Dev Mode* workflow tags its commit `devmode-<id>` |
 

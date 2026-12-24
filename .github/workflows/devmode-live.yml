@@ -1,13 +1,12 @@
-# PeraSure in Dev Mode (samge.studio/devmode, repo devmode-platform). The site needs no deploy: the Worker reads main straight from
-# GitHub, so a push is live within about 20 seconds. This workflow publishes devmode/data/pages.js, iterations.js and status.js as JSON
-# on the branch devmode-mcp, for the hosted MCP server (Cloudflare Workers can't run those scripts) — on every change to them.
-# The Worker itself lives in devmode-platform (worker/) and is deployed from there.
+# PeraSure in Dev Mode (samge.studio/devmode, repo devmode-platform). The site needs no deploy: the Worker reads main straight from GitHub, so the
+# code of a push is live within about 20 seconds. What Dev Mode lists of it (components, pages, scenarios, texts and where they show) is made from
+# that code here, on every push, and published on the branch devmode-mcp with the same as JSON for the MCP server: nobody has to run a tool for it.
+# tools/devmode-live.mjs says what is made. The Worker itself lives in devmode-platform (worker/) and is deployed from there.
 name: Dev Mode live
 
 on:
   push:
     branches: [main]
-    paths: ['devmode/data/**', 'tools/devmode-mcp-data.mjs', '.github/workflows/devmode-live.yml']
   workflow_dispatch:
 
 permissions:
@@ -15,25 +14,34 @@ permissions:
 
 concurrency:
   group: devmode-live
-  cancel-in-progress: false
+  cancel-in-progress: true   # the newest push is the one to show
 
 jobs:
   data:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the commits since the last one, and the branch devmode-mcp as it was
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - name: Publish the MCP data (branch devmode-mcp)
+          node-version: 22
+      - name: Make what Dev Mode shows and publish it (branch devmode-mcp)
         run: |
-          mkdir out && node tools/devmode-mcp-data.mjs out/data.json
-          cd out
-          echo "Dev Mode data of ${GITHUB_SHA} for the hosted MCP server (devmode-platform worker/index.js). Made by the Dev Mode live workflow; replaced each time." > README.md
-          git init -q -b devmode-mcp
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -q -m "Dev Mode data of ${GITHUB_SHA::7}"
-          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" devmode-mcp
-          echo "MCP data published for ${GITHUB_SHA::7}" >> "$GITHUB_STEP_SUMMARY"
+          publish() {
+            cd out
+            echo "Dev Mode data of ${GITHUB_SHA} (devmode-platform worker/index.js). Made by the Dev Mode live workflow; replaced each time." > README.md
+            git init -q -b devmode-mcp
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -q -m "Dev Mode data of ${GITHUB_SHA::7}"
+            git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" devmode-mcp
+            cd ..
+          }
+          # first what takes seconds, then where every text shows (opens each page in Chrome, minutes; only when something on the pages changed)
+          node tools/devmode-live.mjs out
+          publish
+          echo "Published for ${GITHUB_SHA::7}" >> "$GITHUB_STEP_SUMMARY"
+          if node tools/devmode-live.mjs out --places; then publish; fi

@@ -39,7 +39,7 @@ tools/tests/               node --test tools/tests/*.test.mjs — data-model tes
 .github/workflows/tokens.yml  applies exports dropped in tokens/inbox/, tags tokens-v<version>, checks generated files
 .github/workflows/devmode.yml tags each Dev Mode snapshot's commit devmode-<id>
 .github/workflows/devmode-visual.yml  the Dev Mode visual check on every push (tools/devmode-visual.mjs) → branch devmode-visual
-.github/workflows/devmode-live.yml    Dev Mode data as JSON → branch devmode-mcp (for the hosted MCP in devmode-platform)
+.github/workflows/devmode-live.yml    on every push to main: what Dev Mode shows of the code (tools/devmode-live.mjs) → branch devmode-mcp
 vendor/<lib>@<version>/    pinned libraries: lottie-web, gsap (+ plugins; esm/ = ES modules), react, react-dom, mui-material,
                            motion (motion-react.js = React API, motion.js = vanilla; both set window.Motion), matter-js,
                            react-wheel-picker (the package's dist/index.js unchanged in a small wrapper → window.WheelPicker; + style.css)
