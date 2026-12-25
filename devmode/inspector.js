@@ -178,13 +178,20 @@
     return 'h(' + (node.app ? '' : DM.NS + '.') + node.name + ', ' + (parts.length ? '{ ' + parts.join(', ') + ' }' : 'null') + (typeof ch === 'string' ? ', ' + JSON.stringify(ch) : ch ? ', /* children */' : '') + ')';
   };
 
+  /* a colour as the browser writes it (rgb(…)); null for anything else: a length, a time, inherit, currentcolor */
+  I.colour = function (win, v) {
+    fresh(win); var C = win.__dmColour || (win.__dmColour = Object.create(null)); v = String(v || '').trim(); if (v in C) return C[v];
+    if (!v || /^(inherit|initial|unset|revert|revert-layer|currentcolor)$/i.test(v) || !win.CSS.supports('color', v)) return (C[v] = null);
+    var p = win.document.createElement('i'); p.style.cssText = 'display:none'; p.style.color = v; win.document.body.appendChild(p); var c = win.getComputedStyle(p).color; p.remove();
+    return (C[v] = c);
+  };
   /* ---- tokens: every custom property of the app's stylesheets, resolved once per window ---- */
   I.tokens = function (win) {
-    if (win.__dmTokens) return win.__dmTokens;
+    fresh(win); if (win.__dmTokens) return win.__dmTokens;
     var doc = win.document, names = {};
     Array.prototype.forEach.call(doc.styleSheets, function (sh) {
       var rules; try { rules = sh.cssRules; } catch (e) { return; }
-      (function each(rs) { Array.prototype.forEach.call(rs || [], function (r) { if (r.cssRules) each(r.cssRules); if (r.style) for (var i = 0; i < r.style.length; i++) { var n = r.style[i]; if (n.indexOf('--') === 0) names[n] = 1; } }); })(rules);
+      (function each(rs) { Array.prototype.forEach.call(rs || [], function (r) { if (r.cssRules) each(r.cssRules); if (r.style) for (var i = 0; i < r.style.length; i++) { var n = r.style[i]; if (n.indexOf('--') === 0) names[n] = names[n] === 2 || /var\(/.test(r.style.getPropertyValue(n)) ? 2 : 1; } }); })(rules);   /* 2: it points at another token */
     });
     var probe = doc.createElement('div'); probe.style.cssText = 'position:absolute;visibility:hidden;left:-999px;top:0;'; doc.body.appendChild(probe);
     var cs = win.getComputedStyle(probe), color = {}, len = {}, shadow = {}, all = {};
@@ -192,14 +199,29 @@
       var raw = win.getComputedStyle(doc.documentElement).getPropertyValue(n).trim(); if (!raw) return;
       all[n] = raw;
       if (/shadow/.test(n)) { probe.style.boxShadow = 'var(' + n + ')'; var s = cs.boxShadow; probe.style.boxShadow = ''; (shadow[s] = shadow[s] || []).push(n); return; }
-      if (/color|gradient|^--ps-(inset|countdown|expire)/.test(n) && !/gradient/.test(n)) { probe.style.color = 'rgb(1, 2, 3)'; probe.style.color = 'var(' + n + ')'; var c = cs.color; if (c !== 'rgb(1, 2, 3)') (color[c] = color[c] || []).push(n); probe.style.color = ''; return; }
+      var c = I.colour(win, raw); if (c) { (color[c] = color[c] || []).push(n); return; }   /* by what it holds, not by its name: --bg-primary is a colour, --cs-dur-color is none */
       if (/spacing|radius|size|line-height|stroke|blur|gap|padding/.test(n)) { probe.style.width = '0px'; probe.style.width = 'var(' + n + ')'; var w = parseFloat(cs.width); probe.style.width = ''; if (!isNaN(w)) { var cat = /radius/.test(n) ? 'radius' : /font-size/.test(n) ? 'font' : /line-height/.test(n) ? 'line' : /stroke/.test(n) ? 'stroke' : /blur/.test(n) ? 'blur' : 'space'; var m = len[cat] = len[cat] || {}; (m[w] = m[w] || []).push(n); } }
     });
     probe.remove();
-    var rank = function (a, b) { var sc = function (n) { return /^--color-(text|surface|icon|stroke|action|gradient)/.test(n) ? 0 : /^--color-/.test(n) ? 2 : /^--ps-/.test(n) ? 3 : 1; }; return sc(a) - sc(b) || a.length - b.length; };
+    var rank = function (a, b) { var sc = function (n) { return /^--color-(text|surface|icon|stroke|action|gradient)/.test(n) ? 0 : /^--ps-/.test(n) ? 3 : names[n]; }; return sc(a) - sc(b) || a.length - b.length; };
     Object.keys(color).forEach(function (k) { color[k].sort(rank); });
     Object.keys(len).forEach(function (c) { Object.keys(len[c]).forEach(function (k) { len[c][k].sort(function (a, b) { return (/^--spacing-(padding|gap)/.test(a) ? 0 : 1) - (/^--spacing-(padding|gap)/.test(b) ? 0 : 1) || a.length - b.length; }); }); });
     return (win.__dmTokens = { color: color, len: len, shadow: shadow, all: all, count: Object.keys(all).length });
+  };
+  /* another theme or text size on a page that stands: every value kept above (a colour may be a var(…) too) is worked out again */
+  function fresh(win) { var e = win.document.documentElement, at = e.getAttribute('data-theme') + '|' + e.getAttribute('data-dm-text'); if (win.__dmLooks !== at) { win.__dmLooks = at; win.__dmTokens = win.__dmColour = null; } }
+  /* Text size, for an app that doesn't take it from its address: the tokens its text is made of (names: what they start with, --font-size- …) times pct / 100, as Android makes a page's font sizes and
+     line heights bigger. Nothing else grows. 100: as the app has them */
+  I.textSize = function (win, names, pct) {
+    var el = win.document.documentElement, st = el.style, had = win.__dmText || [];
+    had.forEach(function (n) { st.removeProperty(n); }); win.__dmText = []; if (!pct || +pct === 100) { el.removeAttribute('data-dm-text'); return; }
+    var all = {}; Array.prototype.forEach.call(win.document.styleSheets, function (sh) {
+      var rules; try { rules = sh.cssRules; } catch (e) { return; }
+      (function each(rs) { Array.prototype.forEach.call(rs || [], function (r) { if (r.cssRules) each(r.cssRules); if (r.style) for (var i = 0; i < r.style.length; i++) if (names.some(function (n) { return r.style[i].indexOf(n) === 0; })) all[r.style[i]] = 1; }); })(rules);
+    });
+    var cs = win.getComputedStyle(el), v = {}; Object.keys(all).forEach(function (n) { v[n] = cs.getPropertyValue(n).trim(); });
+    Object.keys(v).forEach(function (n) { if (v[n]) { st.setProperty(n, 'calc(' + v[n] + ' * ' + pct / 100 + ')'); win.__dmText.push(n); } });
+    el.setAttribute('data-dm-text', pct);
   };
 
   /* specs(win, node): what the component measures, with the token each value matches (as Figma lists a layer's properties) */
@@ -213,15 +235,18 @@
       var tk = I.tokenOf ? I.tokenOf(d) : null;
       return { token: tk || (d && /var\(/.test(d) ? null : lenTok(px, cat)), expr: d && /var\(/.test(d) && !tk ? d : null };
     }
+    /* the token a colour is written with: of the names in the declaration the one that is the colour drawn (a border names its width's token too), else the first that is a colour;
+       currentcolor means the text's. With no name in it, the token that has this value */
     function colTok(c, prop, from) {
-      var tk = null, e = from || el;
-      if (prop && I.declared) {
-        for (var k = 0; e && e.nodeType === 1 && k < (prop === 'color' ? 40 : 1); k++, e = e.parentElement) {   /* text colour is inherited */
-          var d = I.declared(win, e, prop) || (prop === 'background-color' ? I.declared(win, e, 'background') : prop === 'border-top-color' ? I.declared(win, e, 'border') || I.declared(win, e, 'border-top') : '');
-          if (d) { var m = /var\((--color-[\w-]+)\)/.exec(d) || /var\((--[\w-]+)\)/.exec(d); tk = m && !/^(?:inherit|currentcolor)$/i.test(d) ? m[1] : null; break; }
-        }
+      for (var e = from || el, k = 0; I.declared && e && e.nodeType === 1 && k < (prop === 'color' ? 40 : 1); k++, e = e.parentElement) {   /* text colour is inherited */
+        var d = I.declared(win, e, prop); if (!d || (prop === 'color' && /^(inherit|unset|currentcolor)$/i.test(d))) continue;
+        if (prop !== 'color' && /\bcurrentcolor\b/i.test(d)) return colTok(c, 'color', e);
+        var on = win.getComputedStyle(e), first = null, same = null;
+        (d.match(/--[\w-]+/g) || []).forEach(function (n) { var v = I.colour(win, on.getPropertyValue(n)); if (v) { first = first || n; if (v === c) same = same || n; } });
+        if (first) return same || first;
+        break;
       }
-      return tk || (T.color[c] || [])[0] || null;
+      return (T.color[c] || [])[0] || null;
     }
     var rows = [], add = function (group, label, value, token, px, expr) { rows.push({ group: group, label: label, value: value, token: token, px: px, expr: expr || null }); };
     add('layout', 'w', r.width, null, true); add('layout', 'h', r.height, null, true);
@@ -287,6 +312,8 @@
      A shorthand counts too — with var() in it, CSSOM leaves its longhands empty, so the shorthand's value is split here */
   var SHORT = { 'padding-top': ['padding', 0], 'padding-right': ['padding', 1], 'padding-bottom': ['padding', 2], 'padding-left': ['padding', 3], 'row-gap': ['gap', 0], 'column-gap': ['gap', 1],
     'border-top-left-radius': ['border-radius', 0], 'border-top-right-radius': ['border-radius', 1], 'border-bottom-right-radius': ['border-radius', 2], 'border-bottom-left-radius': ['border-radius', 3] };
+  /* a colour written in a shorthand: the whole value (specs finds the colour in it) */
+  var WHOLE = { 'background-color': ['background'], 'border-top-color': ['border-color', 'border-top', 'border'] };
   function part(v, prop) {
     var sh = SHORT[prop], ps = splitTop(v); if (!sh) return v;
     if (sh[0] === 'gap') return ps[sh[1]] || ps[0];
@@ -295,6 +322,7 @@
   }
   function ruleValue(st, prop) {
     var v = st.getPropertyValue(prop); if (v) return { v: v.trim(), imp: st.getPropertyPriority(prop) === 'important' };
+    for (var i = 0, all = WHOLE[prop] || []; i < all.length; i++) { v = st.getPropertyValue(all[i]); if (v) return { v: v.trim(), imp: st.getPropertyPriority(all[i]) === 'important' }; }
     var sh = SHORT[prop], w = sh && st.getPropertyValue(sh[0]);
     return w ? { v: part(w.trim(), prop), imp: st.getPropertyPriority(sh[0]) === 'important' } : null;
   }
