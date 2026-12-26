@@ -119,6 +119,8 @@ Quick search that skips them: `git grep -n "<text>" -- . ':!devmode' ':!rebrand'
   update it in this commit. Then run `python3 tools/check-agent-docs.py` (every link in the agent docs must exist).
 - **Cache stamp:** a change to the Playground pages, `animations/`, `assets/` or `shared/` → `python3 tools/stamp.py` (see "Caching").
 - **Dev Mode's description:** `node tools/devmode-live.mjs --check` (a screen, sheet, state or Tune setting added, renamed or deleted is written into `devmode/data/pages.js` in the same commit).
+- **What it really does to the pages:** `node tools/devmode-moves.mjs` opens every state of every page and component as it is on `origin/main` and as it is here (Chrome, about two minutes) and lists every
+  element that is another one, by its cause. A page you didn't mean to change needs another look before the push.
 - **Iteration:** a change to a page, a component or a motion → record it in Dev Mode (skill `perasure-iteration-log`,
   [docs/agents/devmode.md](docs/agents/devmode.md)).
 - Open the picker and every new link at a phone viewport (e.g. 390×664, touch, DPR 3) and confirm the demo

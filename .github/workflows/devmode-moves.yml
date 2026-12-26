@@ -1,0 +1,46 @@
+# What each push really changed on the app's pages (tools/devmode-moves.mjs says how). Every state of every page and of every component is opened as it was
+# before and as it is now, compared element by element, and what is different goes to the branch devmode-moves. Dev Mode shows it in Changes, with the pages
+# that don't open any more, and its MCP server answers from it what became of an element. On its own, not in "Dev Mode live": neither waits for the other.
+name: Dev Mode moves
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: devmode-moves   # one after the other, none is stopped half way: each goes on from the commit the last one read. Of several that wait only the newest runs
+
+jobs:
+  moves:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30   # a few minutes as a rule, twice that when the runner has a new Chrome: then the last commit is read again with it
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main        # as it is by now: an old run that somebody starts again must not turn the lists back
+          fetch-depth: 0   # the commit that was read last, the branch devmode-moves as it is, and which commit a line is from
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compare with the last push and publish what changed (branch devmode-moves)
+        env:
+          BEFORE: ${{ github.event.before }}   # only for the very first run
+        run: |
+          code=0; node tools/devmode-moves.mjs --out out > said.txt || code=$?
+          cat said.txt; { echo '```'; head -c 60000 said.txt; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" = 3 ]; then exit 0; fi   # nothing new
+          if [ "$code" != 0 ]; then exit "$code"; fi
+          at=$(git rev-parse HEAD)   # not GITHUB_SHA: main can be further on than the push that started this
+          cd out
+          echo "What each push really changed on the pages, up to ${at}. Read by Dev Mode (samge.studio/devmode → Changes) and its MCP server. Made by the Dev Mode moves workflow; replaced each time." > README.md
+          git init -q -b devmode-moves
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "What changed on the pages, up to ${at::7}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" devmode-moves
