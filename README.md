@@ -1,0 +1,1 @@
+What each push really changed on the pages, up to c25a7ef2b8b3449ded6b0e2aa336a6c65a1cbb01. Read by Dev Mode (samge.studio/devmode → Changes) and its MCP server. Made by the Dev Mode moves workflow; replaced each time.
